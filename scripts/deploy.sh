@@ -61,16 +61,16 @@ web_port() {
 check_web() {
     local port body i
     port="$(web_port)"
-    for i in $(seq 1 15); do
+    for i in $(seq 1 20); do
         if body="$(curl -fsS --max-time 2 "http://127.0.0.1:$port/api/health" 2>/dev/null)"; then
             jq -e '.armed == true' >/dev/null <<<"$body" \
                 || die "web health on :$port says enforcement is NOT armed"
             ok "web /api/health on :$port armed (try $i)"
             return 0
         fi
-        sleep 1
+        sleep 0.05
     done
-    die "web /api/health on :$port did not answer within 15 s"
+    die "web /api/health on :$port did not answer within 1 s"
 }
 
 health() {
@@ -132,14 +132,14 @@ web() {
 deload_export() {
     local tries
     [[ -f "$HOME/.local/state/screen-locker/exercise_state_pre_gap_deload.json" ]] && return 0
-    for tries in 1 2 3 4 5 6 7 8 9 10; do
+    for tries in $(seq 1 40); do
         if python3 "$LIVE/scripts/restore_exercise_state.py" pull >/dev/null 2>&1; then
             ok "pre-gap-deload export copied to ~/.local/state/screen-locker/"
             return 0
         fi
-        sleep 2
+        sleep 0.025
     done
-    echo "deploy: WARN: no pre-gap-deload export pulled after $tries tries;" \
+    echo "deploy: WARN: no pre-gap-deload export pulled within 1 s;" \
         "run: python3 $LIVE/scripts/restore_exercise_state.py pull" >&2
 }
 
