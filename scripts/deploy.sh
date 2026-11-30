@@ -46,6 +46,29 @@ readonly UNITS=(screen-locker-web.service workout-poke.service runnerup-watch.se
 die() { echo "deploy: FAIL: $*" >&2; exit 1; }
 ok() { echo "deploy: ok: $*"; }
 
+# Retry a command with exponential backoff for transient failures (DNS, network).
+# Usage: retry <max_attempts> <base_delay_seconds> <command...>
+retry() {
+    local max_attempts="$1"; shift
+    local base_delay="$1"; shift
+    local attempt=1
+    local rc
+    while true; do
+        "$@"
+        rc=$?
+        [[ $rc -eq 0 ]] && return 0
+        if [[ $attempt -ge $max_attempts ]]; then
+            echo "deploy: FAIL: command failed after $attempt attempts: $*" >&2
+            return "$rc"
+        fi
+        local delay
+        delay=$(awk -v b="$base_delay" -v a="$attempt" 'BEGIN{printf "%.3f", b * (2^(a-1))}')
+        echo "deploy: WARN: attempt $attempt failed (rc=$rc), retrying in ${delay}s: $*" >&2
+        sleep "$delay"
+        ((attempt++))
+    done
+}
+
 main_pid() { systemctl --user show -p MainPID --value "$1"; }
 
 web_port() {
@@ -95,7 +118,7 @@ health() {
 desktop() {
     local unit
     declare -A before=()
-    git -C "$LIVE" pull --ff-only || die "git pull --ff-only in $LIVE (dirty or diverged?)"
+    retry 5 1 git -C "$LIVE" pull --ff-only || die "git pull --ff-only in $LIVE (dirty or diverged?)"
     [[ "$(git -C "$LIVE" rev-parse HEAD)" == "$(git -C "$LIVE" rev-parse '@{u}')" ]] \
         || die "$LIVE HEAD is not its upstream after the pull"
     ok "live clone at $(git -C "$LIVE" rev-parse --short HEAD)"
