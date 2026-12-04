@@ -36,7 +36,7 @@ dependencies:
   # rings even if the Flutter isolate is busy.
   flutter_local_notifications: 23.0.4
   # The run map and its tile disk cache.
-  flutter_map: 8.3.2
+  flutter_map: 8.4.0
   flutter_map_cache: 2.1.2
   flutter_secure_storage: 11.2.0
   # One-tap sign-in for the sync account (AccountManager ID token; no Play
@@ -48,7 +48,7 @@ dependencies:
       ref: google_account_token-v0.1.0
       path: google_account_token
   http: 1.6.0
-  http_cache_file_store: 3.0.0
+  http_cache_file_store: 3.1.0
   # kuhy's shared "Created by kuhy" logo credit, at the end of Settings.
   kuhy_credit:
     git:
@@ -82,7 +82,7 @@ dependencies:
   uuid: 4.6.0
   vibration: 3.2.1
   # TCX read/write (lib/services/tcx_codec.dart).
-  xml: 7.1.0
+  xml: 7.2.0
 
 dev_dependencies:
   audioplayers_platform_interface: 7.2.0
@@ -97,7 +97,7 @@ dev_dependencies:
   # path_provider faked as well. Without it the play fails with
   # MissingPluginException and is swallowed by _playBreakEndCue's catch.
   path_provider_platform_interface: 2.1.3
-  very_good_analysis: ^11.0.0
+  very_good_analysis: 11.1.0
 
 flutter:
   uses-material-design: true

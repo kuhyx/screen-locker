@@ -1,0 +1,13 @@
+# Repo-local additions to the fleet-wide allowlist in ~/src/utils.
+exceptions:
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.11.1"
+    latest_known: "1.12.0"
+    reason: >-
+      workout_app depends on sync_settings_ui from git (tag sync_settings_ui-v0.8.6),
+      which pins material_ui 1.11.1 exactly; pub refuses material_ui 1.12.0 ("every
+      version of sync_settings_ui from git depends on material_ui 1.11.1"). The
+      successor release (sync_settings_ui 0.8.7, material_ui 1.12.0) is not tagged
+      upstream yet. Clears itself once the lockfile no longer carries 0.8.6.
+    blocked_by: "transitive:sync_settings_ui@0.8.6"
