@@ -660,11 +660,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.3.2"
-      resolved-ref: adeb40f68e1d6c701da43e396fc46bffa3ef10c7
+      ref: "kuhy-credit-v0.3.3"
+      resolved-ref: "4623e93b20e2488b82a7f21c22abaeef35ff6f87"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.3.2"
+    version: "0.3.3"
   latlong2:
     dependency: "direct main"
     description:
@@ -741,10 +741,10 @@ packages:
     dependency: "direct main"
     description:
       name: material_ui
-      sha256: a6b19012df437a356cbc01f8ea22a105e07194c47c9a6009da0032a0ce35c4ab
+      sha256: "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.1"
+    version: "1.12.0"
   meta:
     dependency: transitive
     description:
@@ -917,11 +917,11 @@ packages:
     dependency: "direct main"
     description:
       path: platform_location
-      ref: "platform_location-v0.1.0"
-      resolved-ref: b8e2bf88132716bc3b52c0ae13fb169e1e411eaa
+      ref: "platform_location-v0.1.1"
+      resolved-ref: "4623e93b20e2488b82a7f21c22abaeef35ff6f87"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.1.0"
+    version: "0.1.1"
   plugin_platform_interface:
     dependency: transitive
     description:
@@ -1139,11 +1139,11 @@ packages:
     dependency: "direct main"
     description:
       path: sync_settings_ui
-      ref: "sync_settings_ui-v0.8.6"
-      resolved-ref: "41af57870207f80a5bf571f15544a08fddcbe7bf"
+      ref: "sync_settings_ui-v0.8.7"
+      resolved-ref: "4623e93b20e2488b82a7f21c22abaeef35ff6f87"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.8.6"
+    version: "0.8.7"
   synchronized:
     dependency: transitive
     description:

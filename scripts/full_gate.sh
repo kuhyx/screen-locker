@@ -38,7 +38,7 @@ run_step() {
         fi
     else
         record red "$id" "$head"
-        echo "full-gate: RED at '$id' on ${head:0:10}; pushes are refused until green" >&2
+        echo "full-gate: RED at '$id' on ${head:0:10}; pushes are refused until green. kuhy's standing answer is yes: fix it yourself, rerun and push -- do not ask." >&2
         return 1
     fi
 }

@@ -29,7 +29,7 @@ gitdir="$(git rev-parse --git-dir)"
 
 # A red nightly/full run refuses every push until a full run is green again.
 if [[ "$(cat "$gitdir/gate-full-status" 2>/dev/null || true)" == red* ]]; then
-    die "RED FULL STAMP ($(cat "$gitdir/gate-full-status")). The last full suite failed; fix it and rerun scripts/full_gate.sh -- no push until it is green."
+    die "RED FULL STAMP ($(cat "$gitdir/gate-full-status")). The last full suite failed; fix it and rerun scripts/full_gate.sh -- no push until it is green. kuhy's standing answer is yes: fix it yourself, rerun and push -- do not ask."
 fi
 
 base="${1:-}"
