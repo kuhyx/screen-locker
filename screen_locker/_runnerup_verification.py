@@ -105,31 +105,20 @@ class RunnerUpVerificationMixin(
         (caller should try the root DB path instead).
         """
         today = today_str()
-        exports = self._find_runnerup_exports_for_date(today)
-        if not exports:
+        # One rule for the whole day, whatever the sport or file name: the
+        # activities that ENDED today (a 23:35 start finishing 00:43 is
+        # today's) are summed (see _walk_tcx), never judged one file at a time.
+        activities = self._activities_ending_on(today)
+        if not activities:
             _logger.warning(
-                "No RunnerUp TCX export found for %s in %s — a run today will "
-                "not be verified unless RunnerUp's File Synchronizer "
+                "No readable RunnerUp TCX export ending on %s in %s — a run "
+                "today will not be verified unless RunnerUp's File Synchronizer "
                 "auto-export is enabled and the app stays enabled long enough "
                 "to sync (check it isn't disabled by focus mode).",
                 today,
                 RUNNERUP_EXPORT_DIRS,
             )
             return None
-
-        # One rule for the whole day, whatever the sport or file name: the
-        # day's activities are summed (see _walk_tcx), never judged one file
-        # at a time.
-        activities = [
-            data
-            for remote in exports
-            if (data := self._pull_and_parse_tcx(remote)) is not None
-        ]
-        if not activities:
-            return (
-                "not_verified",
-                "RunnerUp TCX export found but could not be read",
-            )
         day = activity_day(activities)
         if day.qualifies:
             return "verified", day.message()

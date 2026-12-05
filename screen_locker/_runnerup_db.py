@@ -103,6 +103,9 @@ class RunnerUpDbMixin:
     def _query_todays_run(self, db_path: str) -> dict[str, Any] | None:
         """Query the pulled RunnerUp DB for today's most recent activity.
 
+        "Today's" means it ENDED today (start + recorded time), the same rule
+        as the TCX path: a run from 23:35 to 00:43 is the later day's.
+
         Runs ``PRAGMA wal_checkpoint`` first so that uncommitted WAL entries
         are visible (important for runs just finished before connecting).
         """
@@ -117,8 +120,8 @@ class RunnerUpDbMixin:
                     SELECT start_time, distance, time, type
                     FROM activity
                     WHERE deleted = 0
-                      AND start_time >= ?
-                      AND start_time < ?
+                      AND start_time + COALESCE(time, 0) >= ?
+                      AND start_time + COALESCE(time, 0) < ?
                     ORDER BY start_time DESC
                     LIMIT 1
                     """,

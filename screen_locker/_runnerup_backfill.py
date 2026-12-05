@@ -10,10 +10,12 @@ filled in from whatever RunnerUp kept rather than only from today's check.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
+from screen_locker._day import today_str
+from screen_locker._log_io import load_workout_log
 from screen_locker._log_mixin import write_signed_entry
 from screen_locker._progress_row import record_progress
 from screen_locker._walk_tcx import activity_day, activity_shortfall
@@ -47,6 +49,30 @@ def _record(
     return True
 
 
+def _as_stamp(raw: object) -> float | None:
+    """A unix time from a float, an int or a numeric string; None otherwise."""
+    if isinstance(raw, bool) or not isinstance(raw, int | float | str):
+        return None
+    try:
+        return float(raw)
+    except ValueError:
+        return None
+
+
+def _credited_run_ends(log_file: Path) -> dict[float, str]:
+    """``completed_at -> day`` of every RunnerUp credit already in the log."""
+    ends: dict[float, str] = {}
+    for day, entries in load_workout_log(log_file).items():
+        for entry in entries:
+            data = entry.get("workout_data") or {}
+            if data.get("type") != "runnerup_verified":
+                continue
+            stamp = _as_stamp(data.get("completed_at"))
+            if stamp is not None:
+                ends.setdefault(stamp, day)
+    return ends
+
+
 class RunnerUpBackfillMixin:
     """Fills the log from RunnerUp exports for a date or a whole week."""
 
@@ -73,12 +99,58 @@ class RunnerUpBackfillMixin:
 
         Returns True if a new verified entry was appended for ``date_str``.
         """
-        activities = [
-            data
-            for remote in self._find_runnerup_exports_for_date(date_str)
-            if (data := self._pull_and_parse_tcx(remote)) is not None
-        ]
+        activities = self._activities_ending_on(date_str, log_file)
         return self._try_fill_day(date_str, activities, log_file, on_ingested)
+
+    def _activities_ending_on(
+        self, date_str: str, log_file: Path | None = None
+    ) -> list[dict[str, Any]]:
+        """Parsed RunnerUp activities that FINISHED on ``date_str`` (local day).
+
+        A run belongs to the day it ended, not the day it started. Exports are
+        named by their start, and the day used to come from that name: on
+        2026-12-05 a run from 23:35 to 00:43 was filed under the 4th, after
+        that evening's shutdown had passed, so it paid +0h and the 5th never
+        got its workout bonus. The day before's exports are therefore read too,
+        and each activity is placed by its last trackpoint (``ended_at``). One
+        with no trackpoints keeps its file name's day.
+
+        With ``log_file``, an activity whose end is already credited under
+        another day is skipped: a midnight run filed under its start day
+        before this rule must not earn a second credit on its end day.
+        """
+        previous = (date.fromisoformat(date_str) - timedelta(days=1)).isoformat()
+        own = self._find_runnerup_exports_for_date(date_str)
+        candidates = [(remote, date_str) for remote in own] + [
+            (remote, previous)
+            for remote in self._find_runnerup_exports_for_date(previous)
+            if remote not in own
+        ]
+        credited = _credited_run_ends(log_file) if log_file is not None else {}
+        activities: list[dict[str, Any]] = []
+        for remote, named_day in candidates:
+            data = self._pull_and_parse_tcx(remote)
+            if data is None:
+                continue
+            ended = _as_stamp(data.get("ended_at"))
+            if ended is not None:
+                end_day = today_str(datetime.fromtimestamp(ended, tz=UTC))
+            else:
+                end_day = named_day
+            if end_day != date_str:
+                continue
+            elsewhere = credited.get(ended) if ended is not None else None
+            if elsewhere is not None and elsewhere != date_str:
+                _logger.warning(
+                    "RunnerUp activity %s ended on %s but is already credited "
+                    "under %s -- not counting it a second time",
+                    remote,
+                    date_str,
+                    elsewhere,
+                )
+                continue
+            activities.append(data)
+        return activities
 
     @staticmethod
     def _try_fill_day(

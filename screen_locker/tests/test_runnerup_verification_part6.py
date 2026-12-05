@@ -75,8 +75,9 @@ class TestQueryTodaysRun:
                 "CREATE TABLE activity "
                 "(start_time REAL, distance REAL, time REAL, type INTEGER, deleted INTEGER)"
             )
-            # Insert a valid activity for today (sport=0, Running).
-            now_ms = time.time()
+            # A valid activity that ENDED just now (sport=0, Running): the
+            # query places runs by start + recorded time.
+            now_ms = time.time() - 2400.0
             conn.execute(
                 "INSERT INTO activity VALUES (?, ?, ?, ?, ?)",
                 (now_ms, 6000.0, 2400.0, 0, 0),
