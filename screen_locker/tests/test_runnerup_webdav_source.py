@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 # A 5.8 km / 70 min run WITH its trackpoints: lap totals alone credit nothing.
-_TCX = tcx("Running", "18:58", moving_min=70, metres=5800)
+_TCX = tcx("Running", "18:58", moving_min=70, metres=5800, day="2026-09-16")
 
 
 def _webdav_tree(tmp_path: Path) -> tuple[Path, Path]:

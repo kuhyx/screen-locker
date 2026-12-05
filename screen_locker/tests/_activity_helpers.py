@@ -22,6 +22,7 @@ def tcx(
     moving_min: float,
     metres: float,
     pause_min: float = 0.0,
+    day: str = DAY,
 ) -> str:
     """A RunnerUp-shaped export: ``moving_min`` of steady motion covering ``metres``.
 
@@ -29,7 +30,7 @@ def tcx(
     two trackpoints (the clock runs, the distance does not), so the lap's
     wall-clock time is ``moving_min + pause_min``.
     """
-    begin = datetime.fromisoformat(f"{DAY}T{start}:00+00:00")
+    begin = datetime.fromisoformat(f"{day}T{start}:00+00:00")
     speed = metres / (moving_min * 60)
     total = int(moving_min * 60)
     half = total // 2 // 5 * 5
@@ -43,7 +44,7 @@ def tcx(
         )
     return (
         f'<TrainingCenterDatabase xmlns="{_NS}"><Activities>'
-        f'<Activity Sport="{sport}"><Id>{DAY}T{start}</Id><Lap>'
+        f'<Activity Sport="{sport}"><Id>{day}T{start}</Id><Lap>'
         f"<TotalTimeSeconds>{total + pause}</TotalTimeSeconds>"
         f"<DistanceMeters>{metres}</DistanceMeters>"
         f"<Track>{points}</Track></Lap></Activity></Activities>"

@@ -110,6 +110,14 @@ class RunnerUpVerificationMixin(
         # today's) are summed (see _walk_tcx), never judged one file at a time.
         activities = self._activities_ending_on(today)
         if not activities:
+            exports = self._find_runnerup_exports_for_date(today)
+            if exports and all(self._pull_and_parse_tcx(r) is None for r in exports):
+                # Today's exports exist but none parsed: say so, never guess.
+                _logger.warning("RunnerUp TCX export for %s unreadable", today)
+                return (
+                    "not_verified",
+                    "RunnerUp TCX export found but could not be read",
+                )
             _logger.warning(
                 "No readable RunnerUp TCX export ending on %s in %s — a run "
                 "today will not be verified unless RunnerUp's File Synchronizer "
