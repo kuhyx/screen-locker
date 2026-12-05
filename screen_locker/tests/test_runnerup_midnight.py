@@ -149,4 +149,20 @@ class TestRootDb:
     ) -> None:
         """Started 22:00 yesterday, an hour recorded: yesterday's."""
         midnight = _local_midnight_today()
-        assert verifier._query_todays_run(self._db(tmp_path, midnight - 7200, 3600)) is None
+        assert (
+            verifier._query_todays_run(self._db(tmp_path, midnight - 7200, 3600))
+            is None
+        )
+
+
+def test_non_numeric_completed_at_is_ignored_with_a_warning(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A garbled ``completed_at`` is no credit, and the log says why."""
+    from screen_locker._runnerup_backfill import _as_stamp
+
+    with caplog.at_level(logging.WARNING):
+        assert _as_stamp("not-a-time") is None
+    assert "non-numeric completed_at" in caplog.text
+    assert _as_stamp("12.5") == 12.5
+    assert _as_stamp(True) is None

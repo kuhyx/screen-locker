@@ -56,6 +56,7 @@ def _as_stamp(raw: object) -> float | None:
     try:
         return float(raw)
     except ValueError:
+        _logger.warning("Ignoring non-numeric completed_at %r in the log", raw)
         return None
 
 
