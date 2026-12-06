@@ -27,9 +27,9 @@ _RUN = {"type": "runnerup_verified", "distance_km": 4.7, "duration_minutes": 54.
 _WRITERS = 4
 
 
-def _slow_loader(log_file: Path) -> dict:
+def _slow_loader(log_file: Path, *, include_superseded: bool = False) -> dict:
     """Load the log, then stall so racing writers all read before any writes."""
-    logs = load_workout_log(log_file)
+    logs = load_workout_log(log_file, include_superseded=include_superseded)
     time.sleep(0.05)
     return logs
 

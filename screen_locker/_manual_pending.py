@@ -153,7 +153,7 @@ def pending_ledger_records(path: Path | None = None) -> dict[str, Record]:
 def _logged_ids(log_file: Path) -> set[str]:
     """Every workout id already in ``log.json`` (stored, derived or synced)."""
     ids: set[str] = set()
-    for day, entries in load_workout_log(log_file).items():
+    for day, entries in load_workout_log(log_file, include_superseded=True).items():
         for entry in entries:
             if (own := _entry_workout_id(day, entry)) is not None:
                 ids.add(own)

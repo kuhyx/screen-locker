@@ -18,6 +18,7 @@ import logging
 from typing import TYPE_CHECKING, Any, Final
 
 from screen_locker._bonus_lock import bonus_lock
+from screen_locker._walk_supersede import drop_superseded_day
 from screen_locker._weekly_check import count_day_credits
 
 if TYPE_CHECKING:
@@ -51,9 +52,11 @@ def credit_slot(
         workout_data: The new entry's ``workout_data``.
     """
     new_entry = {"workout_data": dict(workout_data)}
-    day = [e for e in prior_entries if isinstance(e, dict)]
+    day = drop_superseded_day(e for e in prior_entries if isinstance(e, dict))
     before = count_day_credits(_SAME_DAY, day)
-    with_new = count_day_credits(_SAME_DAY, [*day, new_entry])
+    # A manual walk and the GPS walk that replaces it are one walk, whichever
+    # landed first (see _walk_supersede): the second earns nothing.
+    with_new = count_day_credits(_SAME_DAY, drop_superseded_day([*day, new_entry]))
     if with_new == before:
         # No new slot: either it earns nothing at all, or its slot is taken.
         return CreditSlot.OCCUPIED if _counts_alone(new_entry) else CreditSlot.NONE

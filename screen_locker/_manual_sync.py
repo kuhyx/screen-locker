@@ -126,7 +126,10 @@ def _new_valid_draft(
     date = _due_date(record_id, payload, reference)
     if date is None:
         return None
-    if _already_ingested(load_workout_log(log_file), record_id):
+    # A manual walk a GPS walk superseded is still "already here": hidden
+    # from the counters, but re-ingesting it would bring the credit back.
+    logs = load_workout_log(log_file, include_superseded=True)
+    if _already_ingested(logs, record_id):
         return None
     draft = _draft_or_report(record_id, payload)
     if draft is None:

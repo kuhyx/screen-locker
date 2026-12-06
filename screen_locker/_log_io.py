@@ -8,10 +8,15 @@ per-day list:
   one-element list, and
 * new ``{date: [entry, ...]}`` — returned as-is.
 
-Kept dependency-free (stdlib only) so any module — including the low-level
-``_log_mixin`` and ``_compliance_state`` — can import it without risking an
-import cycle. Every consumer reads through :func:`load_workout_log` and
-iterates the per-day list rather than assuming one entry per day.
+Kept dependency-free (stdlib only, plus the stdlib-only
+``_walk_supersede``) so any module — including the low-level ``_log_mixin``
+and ``_compliance_state`` — can import it without risking an import cycle.
+Every consumer reads through :func:`load_workout_log` and iterates the
+per-day list rather than assuming one entry per day.
+
+It is also where a planned manual walk gives way to the GPS walk that
+happened (:mod:`screen_locker._walk_supersede`): hidden here, it stops
+counting everywhere at once, diet-guard's kcal included.
 """
 
 from __future__ import annotations
@@ -19,6 +24,8 @@ from __future__ import annotations
 import json
 import logging
 from typing import TYPE_CHECKING
+
+from screen_locker._walk_supersede import drop_superseded
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -57,7 +64,9 @@ def read_raw_log(log_file: Path) -> dict:
     return data
 
 
-def load_workout_log(log_file: Path) -> dict[str, list[dict]]:
+def load_workout_log(
+    log_file: Path, *, include_superseded: bool = False
+) -> dict[str, list[dict]]:
     """Load ``log.json`` normalized to ``{date: [entry, ...]}``.
 
     Accepts BOTH the legacy day-keyed shape (``{date: entry}``) and the new
@@ -65,6 +74,10 @@ def load_workout_log(log_file: Path) -> dict[str, list[dict]]:
     states all read correctly. Each entry is the usual
     ``{timestamp, workout_data, hmac[, workout_id]}`` dict; malformed values
     are dropped. Missing/corrupt file → ``{}``.
+
+    Manual walks a GPS walk superseded are left out unless
+    ``include_superseded``: the writer (which rewrites the whole file) and
+    the "is this record already here?" checks must still see them.
     """
     normalized: dict[str, list[dict]] = {}
     for date, value in read_raw_log(log_file).items():
@@ -72,4 +85,4 @@ def load_workout_log(log_file: Path) -> dict[str, list[dict]]:
             normalized[date] = [entry for entry in value if isinstance(entry, dict)]
         elif isinstance(value, dict):
             normalized[date] = [value]
-    return normalized
+    return normalized if include_superseded else drop_superseded(normalized)

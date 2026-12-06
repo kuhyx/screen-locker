@@ -45,6 +45,7 @@ from screen_locker._log_mixin import _derive_workout_id
 from screen_locker._manual_pending import pending_ledger_records, settle_pending
 from screen_locker._sync_retry import with_sync_retry
 from screen_locker._sync_tombstones import tombstone_records
+from screen_locker._walk_supersede_settle import settle_superseded
 from screen_locker._weekly_check import COUNTED_WORKOUT_TYPES
 from screen_locker._workout_sync import _DEVICES_PREFIX, sync_client_or_reason
 
@@ -124,6 +125,10 @@ def records_from_workout_log(log_file: Path) -> dict[str, Record]:
     contract requires.
     """
     identity = device_identity()
+    # A manual walk a GPS walk replaced is hidden below; settling first puts
+    # its tombstone in the ledger merged in at the end, so the phone drops it
+    # from its budget too. Every tick, which is also what backfills history.
+    settle_superseded(load_workout_log(log_file, include_superseded=True))
     log: dict[str, Record] = {}
     for date, entries in load_workout_log(log_file).items():
         for entry in entries:

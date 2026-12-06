@@ -16,6 +16,8 @@ from screen_locker._bonus_lock import bonus_lock
 from screen_locker._day import today_str
 from screen_locker._log_io import load_workout_log
 from screen_locker._manual_workout import MANUAL_WORKOUT_TYPE, manual_sync_record_id
+from screen_locker._walk_supersede import drop_superseded
+from screen_locker._walk_supersede_settle import settle_superseded
 from screen_locker._workout_ledger import record_log_entry
 
 if TYPE_CHECKING:
@@ -138,9 +140,13 @@ def _write_signed_entry_locked(
     log_file: Path, date: str, workout_data: Mapping[str, object]
 ) -> RecordResult:
     """Body of :func:`write_signed_entry`; the caller holds the log lock."""
-    logs = load_workout_log(log_file)
+    # Everything, superseded manual walks included: this rewrites the whole
+    # file, and a hidden entry must neither vanish nor be appended twice.
+    logs = load_workout_log(log_file, include_superseded=True)
     entries = logs.setdefault(date, [])
-    prior = list(entries)
+    # The credit path compares against what COUNTS, so the day's view the
+    # readers see (see _walk_supersede).
+    prior = list(drop_superseded(logs).get(date, []))
 
     workout_id = _derive_workout_id(date, workout_data)
     if workout_id is not None and _is_logged_anywhere(logs, workout_id):
@@ -165,8 +171,12 @@ def _write_signed_entry_locked(
         _logger.warning("Could not save workout log: %s", e)
     else:
         # The one chokepoint every credit passes, so the signed workout
-        # ledger (earned_time's view of the workout) can never miss one.
-        record_log_entry(date, entries)
+        # ledger (earned_time's view of the workout) can never miss one. A
+        # manual walk its GPS walk already replaces earns no row.
+        record_log_entry(date, drop_superseded(logs).get(date, []))
+        # A GPS walk landing here may have just replaced a manual one: pull
+        # that one's ledger row and tombstone it for the phone right away.
+        settle_superseded(logs)
     return RecordResult(appended=True, prior_entries=prior)
 
 
