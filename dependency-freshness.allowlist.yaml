@@ -1,13 +1,2 @@
 # Repo-local additions to the fleet-wide allowlist in ~/src/utils.
-exceptions:
-  - ecosystem: gittag
-    package: kuhy-credit
-    pinned: "0.3.2"
-    latest_known: "0.3.3"
-    reason: >-
-      The Python side (pyproject.toml, requirements.txt) only. freedays 0.4.4 and
-      sickdays 0.5.10 -- both their latest releases -- pin kuhy-credit 0.3.2
-      exactly, so pip cannot resolve 0.3.3 next to them (ResolutionImpossible in
-      the clean CI venv, 2026-12-05). Clears once freedays and sickdays release
-      on kuhy-credit 0.3.3. The workout app's pub dependency is already 0.3.3.
-    blocked_by: "transitive:freedays@0.4.4"
+exceptions: []
