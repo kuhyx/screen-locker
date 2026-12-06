@@ -1,0 +1,24 @@
+# Long words that the README of screen-locker needs (see ~/src/utils/plain_docs).
+lang: en
+terms:
+  workout:
+    forms: [workout, workouts]
+    means: A workout means a run, a walk, or a lift that you log.
+  credit:
+    forms: [credit, credits]
+    means: A credit gives you the time of one checked workout.
+  bonus:
+    forms: [bonus]
+    means: A bonus moves the shut-down time of the PC back.
+  alarm:
+    forms: [alarm]
+    means: The alarm wakes you at a set time in the day.
+  ledger:
+    means: A ledger keeps a signed row for each act that earns time.
+  paper:
+    means: A paper book has real pages that you hold in your hands.
+  page:
+    forms: [page, pages]
+    means: A page holds one side of a sheet in a book.
+  moving:
+    means: The moving time counts just the spans of a track where you move.

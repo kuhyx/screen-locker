@@ -1,105 +1,169 @@
-# screen-locker
+# `screen-locker` locks the screen until you log a workout
 
-Tkinter/systemd screen locker with workout tracking, shared sick days, and
-wake-alarm integration. It enforces a workout cadence by locking the screen
-until a verified (RunnerUp, StrongLifts) or budgeted manual workout is logged.
+`screen-locker` builds its lock screen with `Tkinter` and `systemd`.
+It tracks each workout and shares the sick days of the fleet.
+It also shares its state with `wake-alarm`.
+It sets a pace for your workouts.
+It locks the screen until you log one.
+A checked workout from `RunnerUp` or `StrongLifts` lifts the lock.
+A workout that you log by hand lifts it too.
+A cap holds those logs back.
 
-## Sick days
+## A sick day lifts the locks
 
-A sick day is a date in the fleet-wide [`sickdays`](https://github.com/kuhyx/utils/tree/main/sickdays)
-pool, nothing else: no budget, countdown, justification or debt. The lock
-screen's **I'm sick** button (retry screen, no-phone screen and the Tue-Thu
-prompt) marks today with one tap and unlocks; `sickdays add` or the phone do
-the same. On a sick day the workout lock stands down,
-wake-alarm's workday penalty is void, and shutdown is 20:00 plus the gaming
-pay of everything credited that day, capped at 23:00
-(`earned_time.sick_shutdown_from`). A day marked after its daily reset is
-raised to it by the next live pass (`_sick_floor`), and every later credit
-that day raises it again.
+The [`sickdays`](https://github.com/kuhyx/utils/tree/main/sickdays) pool of the fleet holds each sick day as a date.
+The pool keeps no cap, count down, or debt for a sick day.
+You need not say why you feel sick.
 
-A credit landing after tonight's shutdown adds its reward to that shutdown,
-like any other (18:00 + 2h = 20:00 even for a run ending at 19:58); unpaid
-evening gates hold the PC until 23:00 instead. `install.sh` migrates the old
-`sick_history.json` dates into the pool once (`scripts/migrate_sick_history.py`).
+You tap the **I'm sick** button on the lock screen to mark the day.
+You can mark the day in one tap.
+Then it lifts the lock.
+The button shows on three screens: try again, no phone, and the `Tue-Thu` prompt.
+The `sickdays add` command and the phone do the same thing.
 
-A sick day may *keep* lockers (`sickdays add --keep workout`). A kept workout
-lock behaves exactly as on a normal day (lock, quota, relaxed-day penalty on
-that date); only the 20:00 shutdown floor still applies, since it belongs to
-the day, not to a locker. The one-tap button keeps nothing. The missed-alarm
-penalty is void on its ring day only if `alarm` is off, and on its penalty day
-only if `workout` is off. All of it goes through `_sick.stands_down_workout`.
+A sick day stands the workout lock down.
+A sick day also drops the work-day fine of `wake-alarm`.
+On a sick day, the PC sets its shut-down time to 20:00.
+It adds the game pay of each credit that day to that time.
+A cap holds that shut-down time to 23:00 at most (`earned_time.sick_shutdown_from`).
+You may mark a sick day past the hour when that day starts fresh.
+Then the next live pass lifts the shut-down time to that floor (`_sick_floor`).
+Each later credit that day lifts the time once more.
 
-## Shutdown time
+A run can earn a credit past the shut-down time of this night.
+It still adds its hours to that time, as all credits do.
+A run that ends at 19:58 still moves the time from 18:00 to 20:00 (`+2h`).
+Each night gate that you have not paid holds the PC until 23:00 instead.
+`install.sh` moves the old `sick_history.json` dates to the pool once.
+The `scripts/migrate_sick_history.py` script does that move.
 
-Every day starts at **19:00** from 2026-10-01, 20:00 before it (`base_minutes()` in
-`screen_locker/_shutdown_base.py`)
-and bonuses push it later, capped at 23:00: the first counted workout +2h,
-each further one +1h, an accepted LeetCode submission that day +1h (flat,
-read from leetcode-guard's ledger, once per day), and a credited paper-book
-reading session of 20+ pages / 20+ minutes +1h (flat, read from
-[book-guard](https://github.com/kuhyx/book-guard)'s ledger, once per day, keyed
-on when the reading ended). The config is re-derived from
-those sources on each new day, so nothing has to be "remembered" across reboots.
+A sick day can keep some locks on, with `sickdays add --keep workout`.
+A kept workout lock works the same as on a plain day.
+It still locks, and it still checks the goal.
+It still sets the fine for a slow day on that date.
+The sick day keeps the 20:00 floor of the shut-down time.
+The day sets that floor, and no lock does.
+The one-tap button keeps no lock on.
 
-A RunnerUp run is credited from its TCX export, found in the WebDAV drop
-directory RunnerUp uploads to on this machine (`~/data/cloud/RunnerUp/`, plus
-`processed/` once endurain-import has taken it) or, when a phone is adb-visible,
-in `/sdcard/Documents/RunnerUp/`. The 15-minute `workout-sync.timer` scans both,
-so a run finished after 20:00 pushes the hour later without the phone being
-plugged in; the per-minute shutdown check then lifts the night lockdown on its
-own once the hour is past "now" (digital-wellbeing's check script).
+A missed alarm brings a fine with two dates.
+One date marks the ring day, and one marks the fine day.
+The sick day drops the fine on the ring day when `alarm` is off.
+The sick day drops the fine on the fine day when `workout` is off.
+The code runs all of these rules through `_sick.stands_down_workout`.
 
-Runs and walks are credited by ONE rule, whatever the TCX sport or the
-`_Walking` file-name suffix (RunnerUp's files and the workout app's alike): a
-day's activities are summed, and the day counts once their distance reaches
-3.5 km (5% GPS tolerance) OR their *moving* time reaches the shared duration
-bar (30 min minus the hidden leeway). Both are summed over the track cut into
-windows of at least 10 s, each judged by its average speed: faster than 25 km/h
-(a vehicle or a GPS jump) counts neither time nor distance; moving time needs
-0.5 m/s or more (1 m/s across a signal dropout longer than 30 s, so a pause
-earns nothing but a run through a dropout keeps its time). Files without
-trackpoints earn nothing (the lap totals are never used). The reward is the usual one
-workout credit per day (`runnerup_verified:<date>`); the log's `activity`
-field is display only. Code: `screen_locker/_walk_tcx.py`.
+## Each bonus moves the shut-down time back
 
-**Retiring RunnerUp.** A week after the PC first credits a run recorded by the
-workout app (TCX author `kuhy workout_app`), `runnerup-retire.timer` (daily, retries
-until the phone is attached) backs `/sdcard/Documents/RunnerUp` up to
-`~/data/cloud/RunnerUp/runnerup_phone_backup_<date>/` and uninstalls `org.runnerup.free`,
-once the app's `.workout_app_import.json` matches `processed/`; no app run, no uninstall.
-`python3 -m screen_locker.runnerup_retire --status` / `--dry-run` change nothing.
+Since 2026-10-01, each day takes **19:00** as its first shut-down time.
+Days before that date took 20:00 for that time.
+The `base_minutes()` code in `screen_locker/_shutdown_base.py` sets this base time.
+Each bonus then moves the time back, up to 23:00 at most.
 
-## Error reports
+- The first workout that counts adds `2h`.
+- Each next workout adds `1h`.
+- A `LeetCode` task that the site takes that day adds a flat `1h`.
+  The tool reads it from the ledger of `leetcode-guard`, once per day.
+- A read in a paper book adds a flat `1h`, once per day.
+  The read needs 20+ pages and 20+ minutes.
+  The tool reads it from the ledger of [book-guard](https://github.com/kuhyx/book-guard).
+  It keys the read on the time when the read ends.
 
-Every uncaught, thread or Tk callback error, and any freeze of the lock window
-over 1 s, goes to the shared app-errors spool through `gatelock.error_report`
-(`screen_locker/_errors.py`, installed by the CLI for every mode). The PC's
-`app-errors` timer turns each one into a ticket on the todoImplementer board
-(kuhyx/utils `DOCS-app-errors.md`). Nothing shows on screen.
+The tool builds the config from those logs fresh on each new day.
+So the config needs no notes that last through a boot.
 
-## MCP server (Claude Code integration)
+The tool gives a `RunnerUp` run its credit from the `TCX` file.
+It finds that file in the `WebDAV` drop folder on this PC.
+`RunnerUp` sends its files to `~/data/cloud/RunnerUp/`.
+The tool also checks `processed/` once `endurain-import` has moved the file there.
+If `adb` can see a phone, the tool also checks `/sdcard/Documents/RunnerUp/`.
+The `workout-sync.timer` scans both spots each 15 minutes.
+So a run that ends past 20:00 still moves the hour back.
+The phone needs no plug for that.
+The check script of `digital-wellbeing` runs the shut-down check each minute.
+Once the new hour lies past "now", the check lifts the night lock.
+It does that on its own.
 
-screen-locker exposes a **read-only** MCP server (`screen_locker._mcp`) so
-Claude Code and its subagents can query workout compliance and the
-lock-decision state through typed tools — without shelling out to the
-`screen-locker-status` CLI or opening the Tk window.
+ONE rule gives runs and walks their credit.
+The `TCX` sport of a file does not change that rule.
+The `_Walking` end of the file name does not change it.
+The rule takes the files of both `RunnerUp` and the workout app.
+The rule sums the runs and walks of each day.
+The runs and walks of a day earn it once they sum to `3.5 km`.
+That length gets `5%` of play for `GPS` drift.
+A day also earns it once their *moving* time hits the shared time bar.
+That bar takes `30 min` and drops a bit of play that you can't see.
+The tool cuts the track into spans of `10 s` or more.
+It sums both counts on those spans.
+It weighs each span by its mean speed.
+A span past `25 km/h` counts no time and no length.
+A ride or a `GPS` jump makes such a speed.
+A span needs `0.5 m/s` or more to count as *moving* time.
+A gap in the `GPS` feed can last more than `30 s`.
+A span with such a gap needs `1 m/s`.
+So a pause earns nothing, but a run through a gap keeps its time.
+A file with no track points earns nothing.
+The tool skips the lap sums.
+The tool gives each day one workout credit, as for all workouts.
+The tool tags that credit with `runnerup_verified:<date>`.
+The log shows the `activity` field, but no rule reads it.
+`screen_locker/_walk_tcx.py` holds this code.
 
-- **Read-only tools:** `get_status` (full status snapshot), `get_summary`
-  (one-line i3blocks summary + `ok`/`warn`/`lock` state word), `explain_lock`
-  (why the screen is / isn't locked right now), `get_flags` (the individual
-  boolean lock-decision predicates for today).
-- There are **no write/action tools**, by design. Nothing here logs a workout
-  or mutates state — workouts are logged only from RunnerUp-verified TCX data,
-  never from a caller's claim. No tool exposes the sync token or any HMAC key.
+## The PC drops `RunnerUp` in time
 
-The `mcp` SDK is an optional dependency (`pip install -e '.[mcp]'`), kept out of
-the CLI/systemd system-python path. One-time setup of the dedicated venv that
-Claude Code spawns:
+The workout app can log a run too.
+The source field of its `TCX` files holds `kuhy workout_app`.
+The PC first gives such a run its credit on some day.
+A week past that day, `runnerup-retire.timer` starts its work.
+That job takes one turn each day.
+The job keeps its tries up until you plug in the phone.
+It checks first that the `.workout_app_import.json` file of the app fits `processed/`.
+Then it backs up the `/sdcard/Documents/RunnerUp` folder to a new folder.
+It puts the backup in `~/data/cloud/RunnerUp/runnerup_phone_backup_<date>/`.
+Then it wipes `org.runnerup.free` from the phone.
+With no run from the app, it wipes nothing.
+The `--status` and `--dry-run` flags of `python3 -m screen_locker.runnerup_retire` change nothing.
+
+## The tool sends each crash to a shared spot
+
+`gatelock.error_report` sends each error to the shared `app-errors` pool.
+That pool gets each error that no code caught.
+It gets each error in a thread or in a `Tk callback` too.
+It also gets each freeze of the lock window that lasts more than `1 s`.
+`screen_locker/_errors.py` sets this up.
+The CLI puts it in place for each mode.
+The `app-errors` job of the PC turns each error into a task.
+The `todoImplementer` board shows that task.
+The `DOCS-app-errors.md` file in `kuhyx/utils` tells more.
+The screen shows nothing.
+
+## An MCP server lets Claude Code read the state
+
+`screen-locker` runs a **read-only** `MCP` server, `screen_locker._mcp`.
+Claude Code and its child agents use it through tools with types.
+They read the state of your workouts and of each lock choice.
+They skip the `screen-locker-status` CLI and the `Tk` window.
+
+- These **read-only** tools read the state:
+  - `get_status` gives the full state at a glance.
+  - `get_summary` gives a one-line `i3blocks` text and a state word.
+    That word reads `ok`, `warn`, or `lock`.
+  - `explain_lock` tells why the screen has a lock right now, or not.
+  - `get_flags` gives each yes-or-no test for the lock choice of this day.
+- The server has **no** tools that write or act, by design.
+  No tool here logs a workout or edits the state.
+  The tool logs a workout just from checked `RunnerUp` `TCX` data.
+  It never logs one on the word of the one who asks.
+  No tool shows the sync key or a `HMAC` key.
+
+You add the optional `mcp SDK` with `pip install -e '.[mcp]'`.
+The `CLI` and `systemd` use the `system-python` path, and that path lacks it.
+You set up the own `venv` that Claude Code starts once, with this script.
 
 ```bash
 ./scripts/setup_mcp.sh
 ```
 
-Registration lives in the checked-in [`.mcp.json`](./.mcp.json) (project scope).
-Restart Claude Code in this repo and approve the project MCP-server prompt for it
-to load. Verify with `claude mcp list`.
+The checked-in [`.mcp.json`](./.mcp.json) file adds the server to this repo.
+You start Claude Code in this repo once more.
+Then you grant the prompt for the `MCP` server of this repo.
+That step lets the server load.
+You check the steps with the `claude mcp list` command.
