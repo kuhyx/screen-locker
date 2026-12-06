@@ -19,6 +19,8 @@ from unittest.mock import MagicMock, patch
 from gatelock import Output, OutputRect
 import pytest
 
+from screen_locker.tests._inline_executor import InlineExecutor
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
@@ -66,6 +68,7 @@ def _hermetic_gatelock(
         patch("gatelock._outputs.RandrBackend.create", return_value=None),
         patch("gatelock._outputs.scan_xrandr", return_value=FAKE_OUTPUTS),
         patch("gatelock._detect._RandrEventSource.start", return_value=False),
+        patch("screen_locker._unlock_view.ThreadPoolExecutor", InlineExecutor),
     ):
         yield
 

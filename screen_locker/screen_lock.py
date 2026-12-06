@@ -21,7 +21,7 @@ from gatelock import (
 )
 from gatelock.error_report import watch_stalls
 
-from screen_locker import _errors, _instance
+from screen_locker import _errors, _instance, _vt_guard
 from screen_locker._auto_upgrade import AutoUpgradeMixin
 from screen_locker._carrot_watch import watch_for_carrot
 from screen_locker._constants import (
@@ -176,10 +176,10 @@ class ScreenLocker(
         self.demo_mode = demo_mode
         self.lockout_time = 10 if demo_mode else 1800
         self._lock: LockWindow | None = None
-        # One shared token source for every window/widget this app creates,
-        # lock or not -- see the `unified-design-system` skill. `mode`/`grab`/
-        # `disable_vt` only matter for the fullscreen lock window itself; the
-        # color/font fields apply everywhere, so this is built unconditionally.
+        _vt_guard.install()  # VT re-assert off the Tk thread (c890f31a21)
+        # One shared token source for every window/widget this app creates
+        # (`unified-design-system`); `mode`/`grab`/`disable_vt` only matter to
+        # the lock window, so this is built unconditionally.
         self._colors = LockConfig(
             mode="hard",
             grab=GrabPolicy(

@@ -12,21 +12,67 @@ glyph and amount, then the streak as week bars and their count.
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from typing import TYPE_CHECKING
+
 from screen_locker import _glyphs as g
 from screen_locker._constants import EXTRA_BENEFITS_FILE
 from screen_locker._earned import span
 from screen_locker._extra_benefits import current_streak
 
+if TYPE_CHECKING:
+    from concurrent.futures import Future
+
+    from screen_locker._workout_credit import WorkoutCreditResult
+
 _UNLOCK_DELAY_MS = 1500
+_POLL_MS = 100
 
 
 class UnlockViewMixin:
     """Paints the unlock screen, then closes it."""
 
-    def unlock_screen(self) -> None:
-        """Apply workout credit and display the success glyphs."""
-        credit = self._apply_workout_credit()
+    #: The credit running off the Tk thread; None before and after an unlock.
+    _unlock_future: Future[WorkoutCreditResult] | None = None
 
+    @property
+    def unlock_in_progress(self) -> bool:
+        """Whether a credit is being applied for the unlock screen."""
+        return self._unlock_future is not None
+
+    def unlock_screen(self) -> None:
+        """Apply workout credit, then display the success glyphs.
+
+        The credit shells out to ``sudo`` and ``notify-send``, which took
+        seconds and froze the Tk loop (``perf.slow`` on ``tk.mainloop``). It
+        runs on a worker; the Tk loop polls it and paints the same screen when
+        it is done. The "unlocking" glyph stays up meanwhile.
+        """
+        if self._unlock_future is not None:
+            return
+        executor = ThreadPoolExecutor(max_workers=1)
+        self._unlock_future = executor.submit(self._apply_workout_credit)
+        executor.shutdown(wait=False)
+        self._poll_unlock()
+
+    def _poll_unlock(self) -> None:
+        """Paint the unlock screen once the credit worker is done."""
+        future = self._unlock_future
+        if future is None:  # pragma: no cover - set by unlock_screen
+            return
+        if not future.done():
+            self.root.after(_POLL_MS, self._poll_unlock)
+            return
+        try:
+            credit = future.result()
+        except BaseException:
+            # Let the next unlock try again, and the credit watch close us.
+            self._unlock_future = None
+            raise
+        self._paint_unlock(credit)
+
+    def _paint_unlock(self, credit: WorkoutCreditResult) -> None:
+        """Paint the credit's result, then close after the unlock delay."""
         self.clear_container()
         self._label(
             f"{g.UNLOCK} {g.OK}",

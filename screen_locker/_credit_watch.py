@@ -103,6 +103,10 @@ class CreditStandDownMixin:
         window released, instance lock dropped, exit 0. No row, no credit, no
         penalty -- the logger of the workout already did all of that.
         """
+        if self.unlock_in_progress:
+            # This run's own credit just landed in the log. Its unlock screen
+            # closes the window once it has painted; closing here would cut it.
+            return
         record_decision(
             LockDecision(
                 locked=False,
