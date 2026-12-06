@@ -32,6 +32,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
+import logging
+import re
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -42,6 +44,10 @@ RUNNERUP_TYPE = "runnerup_verified"
 # Matches every activity kuhy has typed for one: "walking", "Walked for over
 # 100 minutes", "walked from theatre to home".
 _WALK_WORD = "walk"
+# A log day key; the live credit check labels its one day with a placeholder.
+_ISO_DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+_logger = logging.getLogger(__name__)
 
 
 def is_manual_walk(data: object) -> bool:
@@ -70,16 +76,36 @@ def _start_day(day: str, data: Mapping[str, Any]) -> str | None:
 
     ``completed_at`` minus ``duration_minutes`` (moving time, so never earlier
     than the real start). Only a day before ``day`` is interesting: the entry
-    already covers its own day.
+    already covers its own day. Older credits carry no ``completed_at``
+    (or no ``duration_minutes``): they cover only the day they are filed under.
     """
-    try:
-        end = float(data["completed_at"])
-        minutes = float(data["duration_minutes"])
-    except KeyError, TypeError, ValueError:
+    end = _as_number(data.get("completed_at"), "completed_at")
+    minutes = _as_number(data.get("duration_minutes"), "duration_minutes")
+    if end is None or minutes is None:
         return None
     started = datetime.fromtimestamp(end - minutes * 60, tz=UTC).astimezone()
     start = started.date().isoformat()
     return start if start < day else None
+
+
+def _as_number(value: object, field: str) -> float | None:
+    """``value`` as a float; None when absent or not a number."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, int | float):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            _logger.warning(
+                "RunnerUp %s %r is not a number; the credit covers only the "
+                "day it is filed under",
+                field,
+                value,
+            )
+            return None
+    return None
 
 
 def _gps_id(day: str, entry: Mapping[str, Any]) -> str:
@@ -111,9 +137,17 @@ def walked_days(log: Mapping[str, Sequence[Mapping[str, Any]]]) -> dict[str, str
 
 
 def _is_iso_day(value: str) -> bool:
+    """Whether a log day key is a real date (not the live check's placeholder)."""
+    if not _ISO_DAY.fullmatch(value):
+        return False
     try:
         date.fromisoformat(value)
     except ValueError:
+        _logger.warning(
+            "Log day %r is shaped like a date but is not one; its GPS walk "
+            "covers only that key",
+            value,
+        )
         return False
     return True
 

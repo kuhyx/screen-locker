@@ -12,6 +12,8 @@ import json
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
+import pytest
+
 from screen_locker import _walk_supersede_settle
 from screen_locker._credit_slot import CreditSlot, credit_slot
 from screen_locker._log_io import load_workout_log
@@ -97,6 +99,21 @@ class TestRule:
         gps = _gps("2026-12-05")
         gps["workout_data"]["completed_at"] = "soon"
         assert set(walked_days({"2026-12-05": [gps]})) == {"2026-12-05"}
+
+    def test_numeric_string_stamp_still_reaches_back(self) -> None:
+        gps = _gps("2026-12-05", end="2026-12-05T00:43", minutes=59.0)
+        data = gps["workout_data"]
+        data["completed_at"] = str(data["completed_at"])
+        assert set(walked_days({"2026-12-05": [gps]})) == {"2026-12-04", "2026-12-05"}
+
+    @pytest.mark.parametrize("bad", [None, True, [1]])
+    def test_missing_or_odd_stamp_covers_only_its_own_day(self, bad: object) -> None:
+        gps = _gps("2026-12-05")
+        gps["workout_data"]["completed_at"] = bad
+        assert set(walked_days({"2026-12-05": [gps]})) == {"2026-12-05"}
+
+    def test_date_shaped_non_date_key_covers_only_itself(self) -> None:
+        assert set(walked_days({"2026-13-45": [_gps("2026-13-45")]})) == {"2026-13-45"}
 
     def test_other_sports_and_gps_free_days_stay(self) -> None:
         padel = _walk("2026-11-30", activity="padel")
