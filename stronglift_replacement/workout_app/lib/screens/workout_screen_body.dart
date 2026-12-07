@@ -33,6 +33,7 @@ class _WorkoutBody extends StatelessWidget {
     required this.onTapWarmup,
     required this.onSettingsChanged,
     required this.onDeload,
+    required this.onTargetChange,
     this.gapDeloads = const {},
   });
 
@@ -95,6 +96,15 @@ class _WorkoutBody extends StatelessWidget {
   /// the exercise's new state, or null when nothing changed.
   final Future<ExerciseState?> Function(int exIdx) onDeload;
 
+  /// Lowers exercise `exIdx`'s target from its settings sheet.
+  final Future<ExerciseState?> Function(
+    int exIdx,
+    double weight,
+    int reps,
+    TargetEditSession session,
+  )
+  onTargetChange;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -149,6 +159,7 @@ class _WorkoutBody extends StatelessWidget {
       onTapWarmup: () => onTapWarmup(i),
       onSettingsChanged: onSettingsChanged,
       onDeload: () => onDeload(i),
+      onTargetChange: (w, r, session) => onTargetChange(i, w, r, session),
       deloadedFrom: switch (gapDeloads[ex.name]) {
         null => null,
         final e => ProgressionTarget(e.fromWeight, e.fromReps),

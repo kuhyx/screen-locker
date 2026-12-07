@@ -59,7 +59,7 @@ dependencies:
   material_ui: 1.12.0
   path: 1.9.1
   path_provider: 2.1.6
-  permission_handler: 13.0.2
+  permission_handler: 13.1.1
   # GPS fixes over AOSP LocationManager, behind the PositionSource seam
   # (lib/services/position_source). No Google Play services: the previous
   # plugin linked non-free play-services-location on Android.

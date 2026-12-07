@@ -41,6 +41,7 @@ part 'workout_screen_dialogs.dart';
 part 'workout_screen_finish.dart';
 part 'workout_screen_intents.dart';
 part 'workout_screen_session.dart';
+part 'workout_screen_target.dart';
 part 'workout_screen_taps.dart';
 
 /// Screen that drives an active workout session with per-rep tracking.
@@ -94,6 +95,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   // it. See services/break_clock.dart for why a tick counter could not be.
   BreakClock? _breakClock;
   Timer? _breakTimer;
+
+  /// Pending progression push after stepper taps; one push per burst.
+  Timer? _progressionPushTimer;
   String _breakLabel = '';
   int _breakForExIdx = -1;
   int _breakForSetIdx = -1; // -1 = warmup break
@@ -158,6 +162,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   @override
   void dispose() {
     _breakTimer?.cancel();
+    // A push still waiting on the debounce must not be lost with the screen.
+    if (_progressionPushTimer?.isActive ?? false) {
+      _progressionPushTimer!.cancel();
+      _pushProgression();
+    }
     _lifecycle.dispose();
     // Deliberately NOT stopping the break service: the back button pops this
     // screen while the workout carries on in the database, and stopping it
@@ -232,6 +241,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
             onTapWarmup: _tapWarmup,
             onSettingsChanged: (s) => unawaited(_onSettingsChanged(s)),
             onDeload: _deloadExercise,
+            onTargetChange: _setTargetExercise,
           ),
         ),
       ),

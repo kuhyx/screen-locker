@@ -93,12 +93,7 @@ class _Stepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _btn(
-          context,
-          '$name down',
-          Icons.remove,
-          value > min ? value - step : null,
-        ),
+        _btn('$name down', Icons.remove, value > min ? value - step : null),
         SizedBox(
           width: fmt == null ? 28 : 44,
           child: Text(
@@ -111,12 +106,33 @@ class _Stepper extends StatelessWidget {
             ),
           ),
         ),
-        _btn(context, '$name up', Icons.add, value < max ? value + step : null),
+        _btn('$name up', Icons.add, value < max ? value + step : null),
       ],
     );
   }
 
-  Widget _btn(BuildContext context, String label, IconData icon, int? next) {
+  Widget _btn(String label, IconData icon, int? next) => _StepButton(
+    label: label,
+    icon: icon,
+    onTap: next == null ? null : () => onChanged(next),
+  );
+}
+
+/// One square `-` / `+` button; disabled when [onTap] is null.
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  /// Semantic name, as `android_ui` and screen readers see it.
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return Semantics(
       container: true,
@@ -124,7 +140,7 @@ class _Stepper extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: InkWell(
-        onTap: next == null ? null : () => onChanged(next),
+        onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: Container(
           width: 32,
@@ -137,7 +153,7 @@ class _Stepper extends StatelessWidget {
           child: Icon(
             icon,
             size: 16,
-            color: next != null
+            color: onTap != null
                 ? colorScheme.onSurface
                 : colorScheme.onSurfaceVariant,
           ),

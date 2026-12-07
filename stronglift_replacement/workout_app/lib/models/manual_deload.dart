@@ -25,6 +25,28 @@ enum DeloadSource {
 /// `progression_events.kind` of a manual deload.
 const String kManualDeloadKind = 'manual_deload';
 
+/// One open settings sheet's run of stepper edits of an exercise's target.
+///
+/// The first edit logs a `manual_deload` event; later edits of the same
+/// sheet update that row's `to_*` instead of adding six rows for six taps.
+/// [fromWeight] and [fromReps] are the target when the sheet (or the last
+/// "Deload now") started: the event's "from" and the cap the steppers may
+/// not go past.
+class TargetEditSession {
+  /// Starts a session at [fromWeight] x [fromReps].
+  TargetEditSession({required this.fromWeight, required this.fromReps});
+
+  /// Weight when the session started, in kg; also the upper bound.
+  final double fromWeight;
+
+  /// Reps when the session started; also the upper bound.
+  final int fromReps;
+
+  /// `progression_events.id` of this session's row; null until the first
+  /// edit that actually changed the target.
+  int? eventId;
+}
+
 /// The outcome of `StorageService.manualDeload`.
 class ManualDeloadResult {
   /// Creates a result; [state] is null when nothing was changed.

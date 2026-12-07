@@ -165,4 +165,36 @@ void main() {
     await closeSheet(tester);
     expect(await lungeWeight(tester), '5.0kg');
   });
+
+  testWidgets('sheet steppers persist the lowered target, source settings', (
+    tester,
+  ) async {
+    await pumpSettings(tester);
+    await openExercise(tester, _lunge);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.bySemanticsLabel('Target reps down'));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+    await tester.tap(find.bySemanticsLabel('Target kg down'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+
+    final s = await stored(tester, 'Dumbbell Lunge');
+    expect((s.weight, s.reps), (5, 9));
+    expect(pushes, 0);
+    await closeSheet(tester);
+    expect(pushes, 1);
+    expect(await lungeWeight(tester), '5.0kg');
+    final events = (await tester.runAsync(
+      () => StorageService.instance.getProgressionEvents(),
+    ))!;
+    expect(events, hasLength(1));
+    expect(events.single.source, 'settings');
+    expect((events.single.fromReps, events.single.toReps), (12, 9));
+  });
 }

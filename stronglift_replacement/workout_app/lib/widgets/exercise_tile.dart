@@ -31,6 +31,7 @@ class ExerciseTile extends StatelessWidget {
     required this.onTapWarmup,
     required this.onSettingsChanged,
     required this.onDeload,
+    required this.onTargetChange,
     super.key,
     this.deloadedFrom,
   });
@@ -69,6 +70,9 @@ class ExerciseTile extends StatelessWidget {
   /// Called when the user confirms "Deload now" in the settings sheet;
   /// returns the deloaded state, or null when nothing changed.
   final Future<ExerciseState?> Function() onDeload;
+
+  /// Persists and applies a stepper-lowered target from the settings sheet.
+  final TargetChange onTargetChange;
 
   /// Gap between circles in the set row.
   static const double circleGap = 8;
@@ -199,5 +203,6 @@ class ExerciseTile extends StatelessWidget {
         state: state,
         onChanged: onSettingsChanged,
         onDeload: onDeload,
+        onTargetChange: onTargetChange,
       );
 }

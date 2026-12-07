@@ -39,6 +39,7 @@ ExerciseTile _tile({
   onTapWarmup: onTapWarmup ?? () {},
   onSettingsChanged: onSettingsChanged ?? (_) {},
   onDeload: () async => null,
+  onTargetChange: (_, __, ___) async => null,
 );
 
 Color _cardColor(WidgetTester tester) =>

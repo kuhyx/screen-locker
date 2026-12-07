@@ -176,23 +176,9 @@ extension _WorkoutScreenBreaks on _WorkoutScreenState {
     });
     // The stored target moved whether or not this screen is still up, so the
     // remote copy is stale either way.
-    unawaited(
-      ProgressionSyncService().pushProgression().then((r) {
-        if (!r.changed) log('Progression not synced: ${r.reason}', level: 1000);
-      }),
-    );
+    _pushProgression();
     if (!mounted) return next;
-    _applyBreakState(() {
-      _exercises[exIdx] = from.copyWith(weight: next.weight, reps: next.reps);
-      _exerciseStates[from.name] = next;
-      for (var s = 0; s < _tapped[exIdx].length; s++) {
-        if (!_tapped[exIdx][s]) _doneReps[exIdx][s] = next.reps;
-      }
-      // A lower target can turn the set this rest belongs to into a success.
-      _recomputeBreakIfNeeded(exIdx, _breakForSetIdx);
-    });
-    // Also pushes the notification snapshot, which reads `_exercises`.
-    unawaited(_saveActiveSession(toFirebase: true));
+    _retarget(exIdx, next);
     return next;
   }
 

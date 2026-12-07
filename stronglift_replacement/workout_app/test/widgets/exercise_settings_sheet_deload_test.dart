@@ -23,6 +23,7 @@ Future<void> _pump(
           state: state,
           onChanged: (_) {},
           onDeload: onDeload,
+          onTargetChange: (_, __, ___) async => null,
         ),
       ),
     ),

@@ -96,6 +96,103 @@ extension StorageServiceDeload on StorageService {
     );
   }
 
+  /// Sets [name]'s target to [weight] x [reps] by hand, lowering only.
+  ///
+  /// Both are clamped to `[0 kg / 1 rep, session start]`, so a stepper can
+  /// walk back up to the value the sheet opened with but never past it. Like
+  /// [manualDeload] it clears the streaks and stamps `last_deloaded_at`.
+  ///
+  /// One [session] logs one `progression_events` row: the first call inserts
+  /// it (from = the session's start), later calls update its `to_*`, and a
+  /// call that lands back on the start deletes it. State and row change in
+  /// one transaction.
+  Future<ManualDeloadResult> manualDeloadTo(
+    String name, {
+    required double weight,
+    required int reps,
+    required DeloadSource source,
+    required TargetEditSession session,
+  }) async {
+    final state = await getExerciseState(name);
+    if (state == null) {
+      return _deloadRefused(
+        'No saved state for "$name", so its target cannot be lowered. '
+        'Reopen the app to re-seed the exercise defaults.',
+      );
+    }
+    final toWeight = weight.clamp(0.0, session.fromWeight);
+    final toReps = reps.clamp(1, session.fromReps);
+    final at = DateTime.now();
+    final back = toWeight == session.fromWeight && toReps == session.fromReps;
+    final changed = await _db.transaction((txn) async {
+      final rows = await txn.update(
+        'exercise_state',
+        {
+          'weight': toWeight,
+          'reps': toReps,
+          'success_streak': 0,
+          'fail_streak': 0,
+          'last_deloaded_at': at.toIso8601String(),
+          'updated_at': _nowMs(),
+        },
+        where: 'name = ?',
+        whereArgs: [name],
+      );
+      if (rows != 1) return false;
+      final id = session.eventId;
+      if (back) {
+        if (id != null) {
+          await txn.delete(
+            'progression_events',
+            where: 'id = ?',
+            whereArgs: [id],
+          );
+          session.eventId = null;
+        }
+      } else if (id == null) {
+        session.eventId = await txn.insert('progression_events', {
+          'at': at.toIso8601String(),
+          'exercise': name,
+          'kind': kManualDeloadKind,
+          'source': source.storageKey,
+          'from_weight': session.fromWeight,
+          'from_reps': session.fromReps,
+          'to_weight': toWeight,
+          'to_reps': toReps,
+        });
+      } else {
+        await txn.update(
+          'progression_events',
+          {'to_weight': toWeight, 'to_reps': toReps},
+          where: 'id = ?',
+          whereArgs: [id],
+        );
+      }
+      return true;
+    });
+    if (!changed) {
+      return _deloadRefused(
+        '$name disappeared from exercise_state while lowering its target; '
+        'nothing was changed or logged.',
+      );
+    }
+    unawaited(_backupNow());
+    final reason =
+        '$name: ${_deloadKg(session.fromWeight)} kg × ${session.fromReps} → '
+        '${_deloadKg(toWeight)} kg × $toReps';
+    log('StorageService: manual target (${source.storageKey}) $reason');
+    return ManualDeloadResult(
+      state: state.copyWith(
+        weight: toWeight,
+        reps: toReps,
+        successStreak: 0,
+        failStreak: 0,
+        lastDeloadedAt: at,
+      ),
+      reason: reason,
+    );
+  }
+
   /// Every logged target change, newest first; only [exercise]'s if given.
   ///
   /// A row whose `at` does not parse is skipped with a warning rather than

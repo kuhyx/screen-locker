@@ -22,6 +22,7 @@ Widget _tile(ProgressionTarget? from) => MaterialApp(
       onTapWarmup: () {},
       onSettingsChanged: (_) {},
       onDeload: () async => null,
+      onTargetChange: (_, __, ___) async => null,
       deloadedFrom: from,
     ),
   ),

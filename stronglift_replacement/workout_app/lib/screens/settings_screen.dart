@@ -55,7 +55,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _storageGranted = false;
   bool _soundEnabled = true;
 
-  // Set after a Sync settings visit restores progression; the banner stays.
   /// Exercises the last sync-settings visit restored; null until one did.
   int? _restoredCount;
 
@@ -116,11 +115,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// post-connect callback, and [ProgressionSyncService.pullProgression]
   /// already self-gates (no account => immediate return; never overwrites
   /// local state once [StorageService.hasSyncedProgression] is true), so an
-  /// unconditional call on pop is safe. The push-side guard (never overwrite
-  /// remote progression from an install that has not pulled yet) is the real
-  /// safety net against the reinstall-then-finish-a-workout race; this call
-  /// only restores progression now instead of at the next launch, which also
-  /// pulls unconditionally.
+  /// unconditional call on pop is safe.
   Future<void> _openSyncSettings() async {
     await _pushSyncSettingsScreen();
     if (!mounted) return;
@@ -172,6 +167,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final deloaded = await _deload(state.name);
         if (deloaded != null) edited = true;
         return deloaded;
+      },
+      onTargetChange: (weight, reps, session) async {
+        final lowered = await _setTarget(state.name, weight, reps, session);
+        if (lowered != null) edited = true;
+        return lowered;
       },
     );
     if (!edited) return;

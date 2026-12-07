@@ -4,43 +4,19 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_state.dart';
+import 'package:workout_app/models/manual_deload.dart';
 import 'package:workout_app/models/progression.dart';
 import 'package:workout_app/ui/theme.dart';
 
 part 'exercise_settings_sheet_deload.dart';
 part 'exercise_settings_sheet_rest.dart';
+part 'exercise_settings_sheet_show.dart';
 part 'exercise_settings_sheet_rows.dart';
-
-/// Opens the settings sheet for [state]; [onChanged] runs on every edit.
-///
-/// [onDeload] runs after the user confirms "Deload now". It is separate
-/// from [onChanged] because it moves weight and reps, which the settings
-/// write path deliberately never touches; the host persists it and returns
-/// the new state, or null when nothing changed.
-///
-/// Edits apply immediately rather than on a Save button: the sheet is a
-/// quick mid-workout adjustment, and a dismissed sheet losing its changes
-/// would be the surprising outcome.
-Future<void> showExerciseSettingsSheet(
-  BuildContext context, {
-  required ExerciseState state,
-  required ValueChanged<ExerciseState> onChanged,
-  required Future<ExerciseState?> Function() onDeload,
-}) => showModalBottomSheet<void>(
-  context: context,
-  // Taller than the default 9/16-of-the-screen cap once the rest rows are
-  // in; the sheet sizes to its content and scrolls on a short screen.
-  isScrollControlled: true,
-  builder: (_) => ExerciseSettingsSheet(
-    state: state,
-    onChanged: onChanged,
-    onDeload: onDeload,
-  ),
-);
 
 /// Upper bound for the double-progression rep ceiling `n`.
 const int _maxRepsHigh = 50;
@@ -55,6 +31,7 @@ class ExerciseSettingsSheet extends StatefulWidget {
     required this.state,
     required this.onChanged,
     required this.onDeload,
+    required this.onTargetChange,
     super.key,
   });
 
@@ -67,6 +44,9 @@ class ExerciseSettingsSheet extends StatefulWidget {
   /// Persists a manual deload; returns the new state, or null if none.
   final Future<ExerciseState?> Function() onDeload;
 
+  /// Persists a stepper-lowered target; null result means it was refused.
+  final TargetChange onTargetChange;
+
   @override
   State<ExerciseSettingsSheet> createState() => _ExerciseSettingsSheetState();
 }
@@ -74,6 +54,27 @@ class ExerciseSettingsSheet extends StatefulWidget {
 class _ExerciseSettingsSheetState extends State<ExerciseSettingsSheet> {
   late ExerciseState _s = widget.state;
   int _pauseDays = kDefaultPauseDays;
+
+  /// The stepper edits since the sheet opened (or the last "Deload now"):
+  /// its start is the cap, and it owns the one event row they share.
+  late TargetEditSession _session = _sessionFor(widget.state);
+
+  static TargetEditSession _sessionFor(ExerciseState s) =>
+      TargetEditSession(fromWeight: s.weight, fromReps: s.reps);
+
+  /// Applies a stepper tap to [_s] at once, then persists it; a refusal puts
+  /// the previous target back so the sheet never shows what was not saved.
+  Future<void> _setTarget(double weight, int reps) async {
+    final before = _s;
+    setState(() => _s = _s.copyWith(weight: weight, reps: reps));
+    final saved = await widget.onTargetChange(weight, reps, _session);
+    if (saved != null || !mounted) return;
+    if (_s.weight == weight && _s.reps == reps) {
+      setState(
+        () => _s = _s.copyWith(weight: before.weight, reps: before.reps),
+      );
+    }
+  }
 
   void _update(ExerciseState next) {
     setState(() => _s = next);
@@ -86,7 +87,10 @@ class _ExerciseSettingsSheetState extends State<ExerciseSettingsSheet> {
     if (!await _confirmDeload(context, _s)) return;
     final next = await widget.onDeload();
     if (next == null || !mounted) return;
-    setState(() => _s = next);
+    setState(() {
+      _s = next;
+      _session = _sessionFor(next);
+    });
   }
 
   // Numbers and symbols only. Was "+X kg per step; +1 rep once at the Y kg
@@ -221,6 +225,12 @@ class _ExerciseSettingsSheetState extends State<ExerciseSettingsSheet> {
                 _s.copyWith(pausedUntil: pauseEnd(DateTime.now(), _pauseDays)),
               ),
               onResume: () => _update(_s.copyWith(resume: true)),
+            ),
+            _TargetRow(
+              state: _s,
+              capWeight: _session.fromWeight,
+              capReps: _session.fromReps,
+              onChanged: (w, r) => unawaited(_setTarget(w, r)),
             ),
             _DeloadRow(state: _s, onDeload: () => unawaited(_deload())),
           ],

@@ -75,6 +75,7 @@ void main() {
             state: state,
             onChanged: (_) {},
             onDeload: () async => null,
+            onTargetChange: (_, __, ___) async => null,
           ),
         ),
       );

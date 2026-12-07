@@ -25,6 +25,7 @@ Widget _tile({required bool disableAnimations}) => MediaQuery(
         onTapWarmup: () {},
         onSettingsChanged: (_) {},
         onDeload: () async => null,
+        onTargetChange: (_, __, ___) async => null,
       ),
     ),
   ),
