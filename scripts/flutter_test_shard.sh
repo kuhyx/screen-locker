@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs one bucket of the Flutter app's test files, so one build-slot call holds the slot for a bounded time.
 #
-# Why: a whole-suite `flutter test` (~1450 tests, 77 files) held a build slot for more than 60 s, and the
+# Why: a whole-suite `flutter test` (~1450 tests, 213 files) held a build slot for more than 60 s, and the
 # 60 s per-call limit cuts it off. Test files are split round-robin in sorted order into N buckets of
 # whole files, so each bucket compiles its own files and nothing is run twice.
 #
