@@ -10,7 +10,11 @@ from scripts import post_sync_checks
 def _run(*codes: object) -> tuple[int, list[MagicMock]]:
     checks = []
     for code in codes:
-        mock = MagicMock(side_effect=code) if isinstance(code, Exception) else MagicMock(return_value=code)
+        mock = (
+            MagicMock(side_effect=code)
+            if isinstance(code, Exception)
+            else MagicMock(return_value=code)
+        )
         checks.append(mock)
     names = tuple((f"check{i}", c) for i, c in enumerate(checks))
     with patch.object(post_sync_checks, "CHECKS", names):

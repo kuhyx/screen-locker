@@ -51,7 +51,11 @@ def test_active_service_has_no_problem() -> None:
     which, run = _systemctl("active\n")
     with which, run as mock_run:
         assert ri.service_problem() is None
-    assert mock_run.call_args.args[0] == ["/usr/bin/systemctl", "is-active", RUN_INBOX_UNIT]
+    assert mock_run.call_args.args[0] == [
+        "/usr/bin/systemctl",
+        "is-active",
+        RUN_INBOX_UNIT,
+    ]
 
 
 def test_inactive_service_names_the_fix() -> None:

@@ -127,7 +127,9 @@ def _head(url: str, user: str, password: str) -> int:
     conn = conn_cls(host, parts.port, timeout=_TIMEOUT_SECONDS)
     token = base64.b64encode(f"{user}:{password}".encode()).decode()
     try:
-        conn.request("HEAD", parts.path or "/", headers={"Authorization": f"Basic {token}"})
+        conn.request(
+            "HEAD", parts.path or "/", headers={"Authorization": f"Basic {token}"}
+        )
         return conn.getresponse().status
     finally:
         conn.close()
@@ -144,10 +146,16 @@ def route_problem(login_file: Path = LOGIN_FILE) -> str | None:
     except OSError as exc:
         _logger.exception("Cannot read the phone's upload login %s", login_file)
         return f"cannot read the phone's upload login {login_file} ({exc}) -- route not checked"
-    missing = [k for k in ("DUFS_URL", "DUFS_USER", "DUFS_PASSWORD") if not login.get(k)]
+    missing = [
+        k for k in ("DUFS_URL", "DUFS_USER", "DUFS_PASSWORD") if not login.get(k)
+    ]
     if missing:
         return f"{login_file} lacks {', '.join(missing)} -- route not checked"
-    url = login["DUFS_URL"].rstrip("/") + login.get("DUFS_PATH", "/RunnerUp").rstrip("/") + "/"
+    url = (
+        login["DUFS_URL"].rstrip("/")
+        + login.get("DUFS_PATH", "/RunnerUp").rstrip("/")
+        + "/"
+    )
     try:
         status = _head(url, login["DUFS_USER"], login["DUFS_PASSWORD"])
     except socket.gaierror as exc:
