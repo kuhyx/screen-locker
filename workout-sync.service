@@ -20,3 +20,8 @@ ExecStart=/usr/bin/python3 -m screen_locker.screen_lock --sync-only
 # ExecStartPost without "-" means a disarmed locker marks this unit failed, so
 # it surfaces in `systemctl --user --failed` instead of scrolling past.
 ExecStartPost=/usr/bin/python3 %h/src/screen-locker/scripts/check_enforcement_armed.py --quiet
+# Same idea for the phone's walk/run uploads: if dufs is down they cannot
+# land, and a finished walk earns nothing in silence (2026-12-08). A down
+# inbox fails this unit and shows a desktop notification. It runs after the
+# arming check, so a disarmed locker (already a failure) skips it for that tick.
+ExecStartPost=/usr/bin/python3 %h/src/screen-locker/scripts/check_run_inbox.py --quiet
