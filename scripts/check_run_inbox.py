@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Fail loudly when the phone's walk/run uploads cannot reach this PC.
 
-Runs after every ``workout-sync.service`` pass. When dufs is down it logs an
-error, shows a desktop notification and exits 1, so the unit shows up in
-``systemctl --user --failed``. See ``screen_locker._run_inbox`` for why.
+Checks dufs.service and the phone's own upload URL end to end (see
+``screen_locker._run_inbox``). On a problem it logs an error, shows a desktop
+notification and exits 1.
 
 Output goes through ``sys.stderr.write`` rather than ``print``, like the other
 gate scripts here.
 
 Usage:
-    python3 scripts/check_run_inbox.py          # exit 1 if the inbox is down
+    python3 scripts/check_run_inbox.py          # exit 1 if uploads cannot land
     python3 scripts/check_run_inbox.py --quiet  # only report problems
 """
 
@@ -38,7 +38,12 @@ def main(argv: list[str] | None = None) -> int:
     state = run_inbox_state()
     if not state.up:
         _logger.error("Run inbox DOWN: %s", state.reason)
-        sys.stderr.write(f"ERROR: {state.reason}\n")
+        sys.stderr.write(
+            "ERROR: walks and runs recorded on the phone cannot upload, so they "
+            "earn nothing until this is fixed:\n"
+        )
+        for problem in state.problems:
+            sys.stderr.write(f"  {problem}\n")
         send_notification("Walk/run uploads are blocked", state.reason)
         return 1
     if not args.quiet:

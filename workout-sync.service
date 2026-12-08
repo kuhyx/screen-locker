@@ -17,11 +17,12 @@ ExecStart=/usr/bin/python3 -m screen_locker.screen_lock --sync-only
 # than adding another timer that could itself be silently disabled -- which is
 # the exact failure this check exists to catch (2026-08-04: an ordering cycle
 # disabled early-bird-workout-check.timer and nothing noticed for 13 days).
-# ExecStartPost without "-" means a disarmed locker marks this unit failed, so
+# ExecStartPost without "-" means a failed check marks this unit failed, so
 # it surfaces in `systemctl --user --failed` instead of scrolling past.
-ExecStartPost=/usr/bin/python3 %h/src/screen-locker/scripts/check_enforcement_armed.py --quiet
-# Same idea for the phone's walk/run uploads: if dufs is down they cannot
-# land, and a finished walk earns nothing in silence (2026-12-08). A down
-# inbox fails this unit and shows a desktop notification. It runs after the
-# arming check, so a disarmed locker (already a failure) skips it for that tick.
-ExecStartPost=/usr/bin/python3 %h/src/screen-locker/scripts/check_run_inbox.py --quiet
+# Same idea for the phone's walk/run uploads: if dufs or the route to it is
+# down they cannot land, and a finished walk earns nothing in silence
+# (2026-12-08); that check also shows a desktop notification.
+# ONE runner for all checks: systemd skips the remaining ExecStartPost lines
+# after the first failure, so separate lines let one problem hide another.
+# Run as a module from the repo so `scripts` is importable.
+ExecStartPost=/bin/sh -c 'cd %h/src/screen-locker && exec /usr/bin/python3 -m scripts.post_sync_checks --quiet'
