@@ -1,2 +1,14 @@
 # Repo-local additions to the fleet-wide allowlist in ~/src/utils.
-exceptions: []
+exceptions:
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.12.0"
+    latest_known: "1.13.0"
+    reason: >-
+      material_ui 1.13.0 cannot resolve here. The git dependency
+      sync_settings_ui (kuhyx/utils, tag sync_settings_ui-v0.8.7, the newest
+      tag) declares material_ui exactly 1.12.0, so pub's solver rejects any
+      workout_app constraint of 1.13.0. There is no newer sync_settings_ui tag
+      that accepts 1.13. Clears when a newer sync_settings_ui tag accepts it.
+    blocked_by: "git:kuhyx/utils sync_settings_ui-v0.8.7 (latest tag) requires material_ui 1.12.0"
+    expires: "2027-03-01"
