@@ -51,7 +51,7 @@ jobs:
       - uses: kuhyx/utils/flutter-setup@flutter-setup-v1
         if: matrix.group == 'flutter'
         with:
-          flutter-version: 3.50.2
+          flutter-version: 3.50.3
           working-directory: stronglift_replacement/workout_app
       # analyze needs resolved packages (.dart_tool); the hook runs analyze
       # only, so fetch deps here first.
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: matrix.group == 'rest'
         with:
-          node-version: "26.14.0"
+          node-version: "26.15.0"
           cache: pnpm
           cache-dependency-path: web/pnpm-lock.yaml
       - name: Install status-UI packages

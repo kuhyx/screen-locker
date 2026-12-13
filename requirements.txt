@@ -12,7 +12,7 @@ kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.4#subdirectory
 mcp==2.3.0
 mypy==2.4.1
 pre-commit==4.7.0
-pylint==4.1.5
+pylint==4.2.0
 pytest==9.2.0
 pytest-cov==7.1.0
 pytest-randomly==5.1.0
