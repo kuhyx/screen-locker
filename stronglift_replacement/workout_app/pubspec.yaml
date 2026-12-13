@@ -69,7 +69,7 @@ dependencies:
       ref: platform_location-v0.1.1
       path: platform_location
   shared_preferences: 2.5.6
-  sqflite: 2.4.6
+  sqflite: 2.4.7
   # Linux desktop has no sqflite plugin; the FFI factory drives the same
   # schema (and already backed the test suite before the desktop target).
   sqflite_common_ffi: 2.4.7
@@ -118,3 +118,7 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
   adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
   min_sdk_android: 21
+
+dependency_overrides:
+  # crdt_sync pins http 1.6.0; 1.7.0 is the latest stable.
+  http: 1.7.0

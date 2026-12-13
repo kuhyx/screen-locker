@@ -12,3 +12,13 @@ exceptions:
       that accepts 1.13. Clears when a newer sync_settings_ui tag accepts it.
     blocked_by: "git:kuhyx/utils sync_settings_ui-v0.8.7 (latest tag) requires material_ui 1.12.0"
     expires: "2027-03-01"
+  - ecosystem: pub
+    package: http
+    pinned: "1.7.0"
+    latest_known: "1.7.0"
+    reason: >-
+      Override to the latest stable in stronglift_replacement/workout_app.
+      crdt_sync pins http 1.6.0 exactly, so the app cannot take 1.7.0 as a
+      plain dependency.
+    blocked_by: "crdt_sync (kuhyx/utils) pins http 1.6.0"
+    expires: "2027-03-13"
