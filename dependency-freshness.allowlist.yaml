@@ -22,15 +22,3 @@ exceptions:
       plain dependency.
     blocked_by: "crdt_sync (kuhyx/utils) pins http 1.6.0"
     expires: "2027-03-13"
-  - ecosystem: gittag
-    package: kuhy-credit
-    pinned: "0.3.4"
-    latest_known: "0.3.6"
-    reason: >-
-      The Python pin stays at kuhy-credit 0.3.4. freedays-v0.4.5 and
-      sickdays-v0.5.11 (their newest tags, both pinned here) require
-      kuhy-credit-v0.3.4 by exact git URL, so pip rejects 0.3.6. 0.3.5 and
-      0.3.6 change only the web build, not the Python package. Clears when
-      freedays and sickdays release on 0.3.6.
-    blocked_by: "git:kuhyx/utils freedays-v0.4.5 and sickdays-v0.5.11 require kuhy-credit-v0.3.4"
-    expires: "2027-01-31"
