@@ -34,7 +34,7 @@ dependencies:
   flutter_foreground_task: 11.0.3
   # The break-end alert itself, on its own high-importance channel so the OS
   # rings even if the Flutter isolate is busy.
-  flutter_local_notifications: 23.0.4
+  flutter_local_notifications: 23.1.0
   # The run map and its tile disk cache.
   flutter_map: 8.4.0
   flutter_map_cache: 2.1.2
@@ -53,7 +53,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.4
+      ref: kuhy-credit-v0.3.6
       path: kuhy_credit/flutter
   latlong2: 0.10.1
   material_ui: 1.12.0
