@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
 from pathlib import Path
 import re
@@ -55,17 +56,20 @@ class TestAdjustShutdownTimeBy:
         mock_sys_exit: MagicMock,
         tmp_path: Path,
     ) -> None:
-        """Times are capped at the day's ceiling (23:00 today), not midnight."""
+        """Times are capped at the day's ceiling, not midnight."""
+        ceiling = earned_time.shutdown_ceiling_for(datetime.now().astimezone().date())
         locker = create_locker(mock_tk, tmp_path)
         object.__setattr__(
-            locker, "_read_shutdown_config", MagicMock(return_value=(1380, 1380, 300))
+            locker,
+            "_read_shutdown_config",
+            MagicMock(return_value=(ceiling, ceiling, 300)),
         )
         object.__setattr__(
             locker, "_write_shutdown_config", MagicMock(return_value=True)
         )
         locker._adjust_shutdown_time_by(120)
         locker._write_shutdown_config.assert_called_once_with(
-            1380, 1380, 300, restore=True
+            ceiling, ceiling, 300, restore=True
         )
 
     def test_caps_at_a_ceiling_below_23(

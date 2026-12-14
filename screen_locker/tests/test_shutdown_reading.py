@@ -140,8 +140,9 @@ class TestResetIncludesReading:
             reset_to_base_if_new_day(
                 tmp_path / "state.json", mixin, log_file=tmp_path / "log.json"
             )
+        ceiling = earned_time.shutdown_ceiling_for(datetime.now().astimezone().date())
         mixin._write_shutdown_config.assert_called_once_with(
-            1320, 1320, 300, restore=True
+            ceiling - 60, ceiling - 60, 300, restore=True
         )
 
     def test_unknown_reading_earns_nothing_warns_and_is_not_stamped(
