@@ -25,12 +25,21 @@ _RESTORE = [_SETXKBMAP, "-option", ""]
 _WAIT = 5.0
 
 
+_QUERY = [_SETXKBMAP, "-query"]
+_OFF = "rules:      evdev\nlayout:     pl\noptions:    grp:alt_shift_toggle,srvrkeys:none\n"
+_ON = "rules:      evdev\nlayout:     pl\n"
+
+
 @pytest.fixture(autouse=True)
-def _clean_guard(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def _clean_guard(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]:
     """Undo ``install`` and any left-over flag after each test."""
     monkeypatch.setattr(gatelock._recovery, "disable_vt_switching", MagicMock())
     monkeypatch.setattr(gatelock._window, "restore_vt_switching", MagicMock())
     monkeypatch.setattr(_vt_guard._State, "restored", False)
+    monkeypatch.setattr(_vt_guard._State, "devices", None)
+    devices = tmp_path / "devices"
+    devices.write_text('N: Name="keyboard"\n')
+    monkeypatch.setattr(_vt_guard, "_INPUT_DEVICES", devices)
     yield
     if _vt_guard._IN_FLIGHT.locked():
         _vt_guard._IN_FLIGHT.release()
@@ -90,15 +99,105 @@ def test_a_request_while_one_runs_starts_no_second_setxkbmap(
     assert slow.calls == [_DISABLE]
 
 
-def test_a_later_request_runs_again_once_the_first_is_done(
+def _keymap(options: str) -> MagicMock:
+    """A ``subprocess.run`` stand-in whose ``-query`` prints ``options``."""
+
+    def run(cmd: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+        out = options if cmd == _QUERY else ""
+        return subprocess.CompletedProcess(cmd, 0, stdout=out, stderr="")
+
+    return MagicMock(side_effect=run)
+
+
+def _calls(mock: MagicMock) -> list[list[str]]:
+    return [c.args[0] for c in mock.call_args_list]
+
+
+def _twice() -> None:
+    for _ in range(2):
+        _vt_guard.reassert_in_background()
+        _join_worker()
+
+
+def test_a_later_request_loads_no_keymap_while_vt_is_still_off(
     mock_subprocess_run: MagicMock,
 ) -> None:
-    """VT stays re-asserted every cycle, not once."""
+    """Each keymap load re-reads the EDID and froze X for 2 s (c890f31a21).
+
+    Once disabled, a tick only reads the options back: no second load.
+    """
+    mock_subprocess_run.side_effect = _keymap(_OFF).side_effect
+    _twice()
+    assert _calls(mock_subprocess_run) == [_DISABLE, _QUERY]
+
+
+def test_a_later_request_disables_again_once_the_option_is_gone(
+    mock_subprocess_run: MagicMock, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Something reset the keymap's options: VT is disabled again, loudly."""
+    mock_subprocess_run.side_effect = _keymap(_ON).side_effect
+    with caplog.at_level(logging.WARNING):
+        _twice()
+    assert _calls(mock_subprocess_run) == [_DISABLE, _QUERY, _DISABLE]
+    assert "lost srvrkeys:none" in caplog.text
+
+
+def test_a_new_input_device_disables_again_without_asking(
+    mock_subprocess_run: MagicMock,
+) -> None:
+    """A keyboard plugged in mid-lock can carry the default keymap."""
+    mock_subprocess_run.side_effect = _keymap(_OFF).side_effect
     _vt_guard.reassert_in_background()
     _join_worker()
+    _vt_guard._INPUT_DEVICES.write_text('N: Name="keyboard"\nN: Name="usb"\n')
     _vt_guard.reassert_in_background()
     _join_worker()
-    assert mock_subprocess_run.call_count == 2
+    assert _calls(mock_subprocess_run) == [_DISABLE, _DISABLE]
+
+
+@pytest.mark.parametrize(
+    "failure", [OSError("no X"), subprocess.TimeoutExpired(_QUERY, 10)]
+)
+def test_a_failed_query_disables_again(
+    mock_subprocess_run: MagicMock,
+    caplog: pytest.LogCaptureFixture,
+    failure: Exception,
+) -> None:
+    """No answer is not proof VT is still off: re-assert, and say why."""
+    _vt_guard.reassert_in_background()
+    _join_worker()
+    mock_subprocess_run.side_effect = [failure, None]
+    with caplog.at_level(logging.WARNING):
+        _vt_guard.reassert_in_background()
+        _join_worker()
+    assert _calls(mock_subprocess_run) == [_DISABLE, _QUERY, _DISABLE]
+    assert "-query failed" in caplog.text
+
+
+def test_an_unreadable_device_list_disables_every_time(
+    mock_subprocess_run: MagicMock,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Without the device list a hotplug cannot be seen: never skip."""
+    monkeypatch.setattr(_vt_guard, "_INPUT_DEVICES", tmp_path / "missing")
+    mock_subprocess_run.side_effect = _keymap(_OFF).side_effect
+    with caplog.at_level(logging.WARNING):
+        _twice()
+    assert _calls(mock_subprocess_run) == [_DISABLE, _DISABLE]
+    assert "Could not read" in caplog.text
+
+
+def test_install_records_the_devices_the_arming_disable_covers(
+    mock_subprocess_run: MagicMock,
+) -> None:
+    """The first tick after arming already skips the keymap load."""
+    _vt_guard.install()
+    mock_subprocess_run.side_effect = _keymap(_OFF).side_effect
+    _vt_guard.reassert_in_background()
+    _join_worker()
+    assert _calls(mock_subprocess_run) == [_QUERY]
 
 
 def test_a_hung_setxkbmap_is_cut_off_and_the_next_request_runs(
