@@ -69,6 +69,15 @@ re-derives it on every live pass from the ledgers, and a sick-day credit only
 raises to it (`_raise_on_sick_day`), never adds -- its row is already in the
 sum. No lift is saved on a sick day.
 
+Only `~/src/screen-locker` writes the real config. The bonus stamps
+(`shutdown_base.json`) and the workout log sit next to the code and are
+git-ignored, so a worktree or clone that runs a real mode (`--sync-only`,
+`--apply-bonuses`, `--production`) re-pays today's bonuses: 2026-12-14 a
+worktree's live check lifted 21:30 to 22:30. `adjust_shutdown_schedule.sh`
+refuses (`refuse_foreign_copy`) when a copy other than the live one would
+write `/etc/shutdown-schedule.conf`. Live-check a change in a worktree
+against fixtures, never by running its modes on this PC.
+
 ## Every credit adds to tonight's shutdown, whenever it lands
 
 A credit adds its reward to tonight's config even after that shutdown passed:
