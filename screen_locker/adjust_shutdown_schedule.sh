@@ -48,6 +48,32 @@ readonly MINUTES_PER_HOUR=60
 readonly RESTORE_CEILING=1380 # 23:00
 readonly RESTORE_LOG="${SHUTDOWN_RESTORE_LOG:-/var/log/shutdown-restore.log}"
 
+# The real schedule is written only by the live checkout (the path the sudoers
+# comment, the systemd units and digital-wellbeing's control panel all name).
+# Any other copy -- an agent's worktree, a clone -- runs beside its own empty
+# state files (shutdown_base.json and the workout log live next to the code and
+# are git-ignored), so it pays every bonus already paid today a second time:
+# on 2026-12-14 a worktree's live check pushed the real 21:30 up to 22:30.
+# sudo resets the environment, so under sudo neither the config path nor this
+# one can be redirected; the override is for the tests only.
+readonly REAL_CONFIG_FILE=/etc/shutdown-schedule.conf
+readonly LIVE_SCRIPT="${SHUTDOWN_LIVE_SCRIPT:-/home/kuhy/src/screen-locker/screen_locker/adjust_shutdown_schedule.sh}"
+SELF="${BASH_SOURCE[0]}"
+readonly SELF
+
+# Refuse when the real schedule would be written by a copy that is not live.
+refuse_foreign_copy() {
+	local self="$1" here live
+	[[ "$CONFIG_FILE" == "$REAL_CONFIG_FILE" ]] || return 0
+	here="$(realpath -m -- "$self")"
+	live="$(realpath -m -- "$LIVE_SCRIPT")"
+	[[ "$here" == "$live" ]] && return 0
+	echo "Error: ${here} is not the live screen-locker (${live});" \
+		"only it may write ${REAL_CONFIG_FILE}. A copy runs on its own empty" \
+		"bonus state and would pay today's bonuses twice." >&2
+	return 1
+}
+
 usage() {
 	echo "Usage: $0 [--restore] <mon_wed> <thu_sun> <morning_end>" >&2
 	echo "  each time HH:MM (00:00-24:00) or a whole hour (0-24)" >&2
@@ -214,6 +240,7 @@ render_schedule() {
 }
 
 main() {
+	refuse_foreign_copy "$SELF" || exit 1
 	local restore_mode=false
 	if [[ "${1:-}" == "--restore" ]]; then
 		restore_mode=true

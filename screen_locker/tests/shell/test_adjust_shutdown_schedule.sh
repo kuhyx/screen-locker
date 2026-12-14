@@ -79,4 +79,20 @@ printf 'garbage not a config\n' >"$SHUTDOWN_CONFIG_FILE"
 _t_allows "falls back to the loosest defaults rather than rejecting" \
 	check_stricter_only 1380 1380 0
 
+echo "only the live checkout may write the real schedule"
+# A fresh shell with the real config path, calling only the guard: nothing
+# here can reach main's write, so /etc is never touched.
+guard_says() {
+	local live="$1" self="$2"
+	env -u SHUTDOWN_CONFIG_FILE SHUTDOWN_LIVE_SCRIPT="$live" \
+		bash -c 'source "$1"; refuse_foreign_copy "$2"' _ "$TARGET" "$self"
+}
+cp "$TARGET" "$TMP/worktree_copy.sh"
+_t_allows "the live script may write the real config" guard_says "$TARGET" "$TARGET"
+_t_blocks "a worktree copy may not write the real config" \
+	guard_says "$TARGET" "$TMP/worktree_copy.sh"
+_t_has "$(guard_says "$TARGET" "$TMP/worktree_copy.sh" 2>&1)" \
+	"is not the live screen-locker" "the refusal names the reason"
+_t_allows "any copy may write a fixture config" refuse_foreign_copy "$TMP/worktree_copy.sh"
+
 _t_summary
