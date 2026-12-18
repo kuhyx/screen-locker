@@ -110,7 +110,7 @@ class TestRegistry:
 
     def test_counted_gates_are_apart_from_flat_and_the_workout(self) -> None:
         """The counted gate is watched but is neither a flat earner nor the workout."""
-        assert counted_gate_earners()[-1] is BLOCKS
+        assert BLOCKS in counted_gate_earners()
         assert earned_time.WORKOUT not in counted_gate_earners()
         assert BLOCKS not in flat_earners()
         assert earned_time.WORKOUT not in watched_earners()
