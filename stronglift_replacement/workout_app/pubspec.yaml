@@ -20,7 +20,7 @@ dependencies:
   data_transfer_flutter:
     git:
       url: https://github.com/kuhyx/utils
-      ref: data_transfer_flutter-v0.2.4
+      ref: data_transfer_flutter-v0.2.5
       path: data_transfer_flutter
   # Persistent tile cache for the run map (flutter_map_cache talks to dio).
   dio: 5.11.1
@@ -53,12 +53,12 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.6
+      ref: kuhy-credit-v0.3.7
       path: kuhy_credit/flutter
   latlong2: 0.10.1
-  material_ui: 1.13.0
+  material_ui: 1.14.0
   path: 1.9.1
-  path_provider: 2.1.6
+  path_provider: 2.1.7
   permission_handler: 13.1.1
   # GPS fixes over AOSP LocationManager, behind the PositionSource seam
   # (lib/services/position_source). No Google Play services: the previous
@@ -76,7 +76,7 @@ dependencies:
   sync_settings_ui:
     git:
       url: https://github.com/kuhyx/utils
-      ref: sync_settings_ui-v0.8.8
+      ref: sync_settings_ui-v0.8.9
       path: sync_settings_ui
   url_launcher: 6.3.3
   uuid: 4.7.0
@@ -118,7 +118,3 @@ flutter_launcher_icons:
   adaptive_icon_foreground: "assets/icon/icon_foreground.png"
   adaptive_icon_monochrome: "assets/icon/icon_monochrome.png"
   min_sdk_android: 21
-
-dependency_overrides:
-  # crdt_sync pins http 1.6.0; 1.7.0 is the latest stable.
-  http: 1.7.0
