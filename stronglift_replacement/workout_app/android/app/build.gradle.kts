@@ -83,6 +83,16 @@ android {
         buildConfig = true
     }
 
+    // Release-APK size: store the native libraries (libflutter.so alone is
+    // ~11 MB) deflated inside the APK instead of page-aligned and
+    // uncompressed. This is what gets the published asset under 10 MB; the
+    // cost is that the installer extracts them, so on-device footprint grows.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // Falls back to the debug key only when key.properties is absent
@@ -106,4 +116,17 @@ flutter {
 dependencies {
     // Backports java.time for minSdk 24; see isCoreLibraryDesugaringEnabled.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+}
+
+// Release APKs are arm64-v8a only (see release-apk.yml). `flutter build
+// --target-platform` filters Flutter's own libraries but not the prebuilt
+// ones plugins ship in their AARs (libdartjni, and book-guard's tesseract and
+// leptonica), so those other-ABI copies are dropped here. Debug keeps every
+// ABI: the x86_64 emulator needs them.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.jniLibs.excludes.addAll(
+            listOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**"),
+        )
+    }
 }
