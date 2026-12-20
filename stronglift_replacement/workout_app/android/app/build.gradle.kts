@@ -83,16 +83,6 @@ android {
         buildConfig = true
     }
 
-    // Release-APK size: store the native libraries (libflutter.so alone is
-    // ~11 MB) deflated inside the APK instead of page-aligned and
-    // uncompressed. This is what gets the published asset under 10 MB; the
-    // cost is that the installer extracts them, so on-device footprint grows.
-    packaging {
-        jniLibs {
-            useLegacyPackaging = true
-        }
-    }
-
     buildTypes {
         release {
             // Falls back to the debug key only when key.properties is absent
