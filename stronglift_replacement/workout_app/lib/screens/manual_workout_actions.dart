@@ -17,6 +17,40 @@ extension _ManualWorkoutActions on _ManualWorkoutScreenState {
     });
   }
 
+  /// Applies the caps: the cached ones at once (so the form is right with no
+  /// network), then the PC's current ones when it can be reached, which are
+  /// cached for next time. An unreachable PC or a missing/bad config leaves
+  /// whatever is already in force.
+  Future<void> _loadLimits() async {
+    final cached = await _cachedLimits();
+    if (!mounted) return;
+    if (cached != null) _applyState(() => _limits = cached);
+    final fetched = await _sync.readManualBudgetLimits();
+    if (fetched == null || !mounted) return;
+    await _rememberLimits(fetched);
+    if (!mounted) return;
+    _applyState(() => _limits = fetched);
+  }
+
+  /// The remembered caps, or null when none or the store is unusable (the
+  /// cache is a convenience: it must never stop the form opening).
+  Future<ManualBudgetLimits?> _cachedLimits() async {
+    try {
+      return await _limitsStore.load();
+    } on Object catch (error) {
+      debugPrint('ManualWorkoutScreen: cannot read the cached caps: $error');
+      return null;
+    }
+  }
+
+  Future<void> _rememberLimits(ManualBudgetLimits limits) async {
+    try {
+      await _limitsStore.save(limits);
+    } on Object catch (error) {
+      debugPrint('ManualWorkoutScreen: cannot cache the PC caps: $error');
+    }
+  }
+
   Future<void> _pickDate() async {
     final today = _today();
     final picked = await showDatePicker(

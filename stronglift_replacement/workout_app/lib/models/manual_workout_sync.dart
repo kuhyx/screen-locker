@@ -51,7 +51,14 @@ Record buildManualTombstone(String recordId, {required Hlc hlc}) =>
 /// (the shared budget).
 class ManualBudget {
   /// Creates a budget snapshot.
-  const ManualBudget({required this.week, required this.month});
+  const ManualBudget({
+    required this.week,
+    required this.month,
+    this.limits = ManualBudgetLimits.defaults,
+  });
+
+  /// The caps this snapshot is judged against.
+  final ManualBudgetLimits limits;
 
   /// Manual workouts in the calendar week (Monday to Sunday) containing the
   /// workout date (see [countManualBudget]).
@@ -63,6 +70,5 @@ class ManualBudget {
 
   /// Whether either window has reached its limit.
   bool get exhausted =>
-      week >= kManualWorkoutBudgetPer7Days ||
-      month >= kManualWorkoutBudgetPer30Days;
+      week >= limits.weekCap || month >= limits.monthCap;
 }

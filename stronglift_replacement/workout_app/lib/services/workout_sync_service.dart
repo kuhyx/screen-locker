@@ -217,6 +217,15 @@ class WorkoutSyncService {
   Future<ManualLedger> readManualLedger() =>
       _readMergedLedger(kind: kManualWorkoutSyncKind);
 
+  /// The manual-workout caps the PC publishes (`manual_budget_config`), or
+  /// null when sync is not configured, the PC's log is unreachable, or it
+  /// carries no usable config yet. Pull-only and never throws, so the form
+  /// can ask on every open and fall back to its cached/compiled caps.
+  Future<ManualBudgetLimits?> readManualBudgetLimits() async {
+    final payloads = await _readMergedPayloads(kind: kManualBudgetConfigKind);
+    return ManualBudgetLimits.fromPayloads(payloads);
+  }
+
   /// Deletes the manual workout [recordId] everywhere: a crdt-sync
   /// tombstone through [pushManual]. Only planned (future-dated) entries
   /// are offered for deletion; the caller enforces that. Same never-throw

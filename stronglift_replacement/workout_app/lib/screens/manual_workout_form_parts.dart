@@ -25,8 +25,8 @@ extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
       ),
       const SizedBox(width: AppSpacing.sm),
       Text(
-        '${budget.week}/$kManualWorkoutBudgetPer7Days ⋅ W    '
-        '${budget.month}/$kManualWorkoutBudgetPer30Days ⋅ 30d',
+        '${budget.week}/${budget.limits.weekCap} ⋅ W    '
+        '${budget.month}/${budget.limits.monthCap} ⋅ 30d',
         style: TextStyle(
           color: Theme.of(context).colorScheme.primary,
           fontSize: AppTextSize.body,

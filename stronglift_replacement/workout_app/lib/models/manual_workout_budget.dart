@@ -30,8 +30,9 @@ part of 'manual_workout.dart';
 /// the old trailing count, since every other window holds a subset of it.
 ManualBudget countManualBudget(
   Iterable<Map<String, dynamic>> payloads,
-  DateTime date,
-) {
+  DateTime date, {
+  ManualBudgetLimits limits = ManualBudgetLimits.defaults,
+}) {
   final target = _dayNumber(date);
   // Offsets (in days) of every counted entry relative to [date].
   final offsets = <int>[];
@@ -51,6 +52,7 @@ ManualBudget countManualBudget(
   return ManualBudget(
     week: _calendarWeek(offsets, date),
     month: _fullestWindow(offsets, 30),
+    limits: limits,
   );
 }
 

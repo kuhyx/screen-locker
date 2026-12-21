@@ -5,6 +5,7 @@
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:workout_app/models/manual_workout.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
 
 import '../icon_finders.dart';
@@ -16,12 +17,19 @@ class FakeManualSync extends WorkoutSyncService {
     this.payloads = const [],
     this.tombstoned = const {},
     this.result = const PushResult(pushed: true, reason: 'pushed'),
+    this.limits,
   });
 
   final List<Map<String, dynamic>> payloads;
   final Set<String> tombstoned;
   final PushResult result;
   Record? pushed;
+
+  /// What the PC "publishes"; null means unreachable / no config.
+  final ManualBudgetLimits? limits;
+
+  @override
+  Future<ManualBudgetLimits?> readManualBudgetLimits() async => limits;
 
   @override
   Future<ManualLedger> readManualLedger() async =>

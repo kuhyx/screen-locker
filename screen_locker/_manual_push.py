@@ -38,7 +38,11 @@ from crdt_sync import (
     sync_log,
 )
 
-from screen_locker._constants import SYNC_STATE_FILE
+from screen_locker._constants import (
+    MANUAL_WORKOUT_BUDGET_PER_7_DAYS,
+    MANUAL_WORKOUT_BUDGET_PER_30_DAYS,
+    SYNC_STATE_FILE,
+)
 from screen_locker._device import device_identity
 from screen_locker._log_io import load_workout_log
 from screen_locker._log_mixin import _derive_workout_id
@@ -57,6 +61,33 @@ if TYPE_CHECKING:
 _logger = logging.getLogger(__name__)
 
 _PAYLOAD_FIELD = "payload"
+
+#: The record that carries the manual-workout caps to the phone, so changing
+#: them here (2026-12-21: weekly cap became the calendar week) reaches the
+#: phone without a release. The phone caches it and still works offline.
+BUDGET_CONFIG_RECORD_ID = "config:manual_budget"
+BUDGET_CONFIG_KIND = "manual_budget_config"
+
+
+def budget_config_records() -> dict[str, Record]:
+    """Return the one record publishing the manual-workout caps.
+
+    Only this device ever writes it, and ``sync_log`` re-pushes this device's
+    whole log every tick, so its HLC need not grow when the caps change; a
+    fixed one keeps the pushed bytes identical tick after tick (no churn).
+    The phone's readers select by ``kind``, so it never counts as a workout.
+    """
+    payload = {
+        "kind": BUDGET_CONFIG_KIND,
+        "week_cap": MANUAL_WORKOUT_BUDGET_PER_7_DAYS,
+        "month_cap": MANUAL_WORKOUT_BUDGET_PER_30_DAYS,
+    }
+    hlc = Hlc.new_tick(device_identity().device_id, wall_time_ms=0)
+    return {
+        BUDGET_CONFIG_RECORD_ID: Record(
+            id=BUDGET_CONFIG_RECORD_ID, fields={_PAYLOAD_FIELD: (payload, hlc)}
+        )
+    }
 
 
 @dataclass(frozen=True)
@@ -196,7 +227,7 @@ def push_pc_workouts(log_file: Path) -> PushResult:
                     legacy_device_id=identity.legacy_id,
                     path_prefix=_DEVICES_PREFIX,
                 ),
-                log,
+                {**log, **budget_config_records()},
                 LogCodec(
                     decode=_decode_log,
                     encode=_encode_log,

@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_testing;
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_result.dart';
+import 'package:workout_app/models/manual_workout.dart';
 import 'package:workout_app/models/set_result.dart';
 import 'package:workout_app/models/workout_session.dart';
 import 'package:workout_app/services/backup_service.dart';
@@ -229,6 +230,61 @@ void main() {
     expect(
       await syncService(httpClient: httpClient).readMergedManualPayloads(),
       isEmpty,
+    );
+  });
+
+  test('readManualBudgetLimits reads the PC config record', () async {
+    installFakeSecureStorage(initial: {'sync.token': 'tok'});
+    Record config(Map<String, dynamic> payload) => Record(
+      id: 'config:manual_budget',
+      fields: {
+        'payload': (payload, Hlc(wallTimeMs: 0, counter: 0, nodeId: 'pc')),
+      },
+    );
+    Future<ManualBudgetLimits?> read(Map<String, dynamic> payload) async {
+      final pcLog = jsonEncode({
+        'config:manual_budget': config(payload).toJson(),
+        'manual:a': manualRecord('manual:a', 'NEW', 2000).toJson(),
+      });
+      final (:httpClient, putCalls: _) = mockGitHub(
+        contentResponses: {
+          'screen-locker-sync/devices': syncResponse(200, [
+            {'name': 'pc'},
+          ]),
+          'screen-locker-sync/devices/pc/log.json': fileContaining(pcLog),
+        },
+      );
+      return WorkoutSyncService(
+        httpClient: httpClient,
+        firebaseFactory: () async => null,
+      ).readManualBudgetLimits();
+    }
+
+    expect(
+      await read({
+        'kind': 'manual_budget_config',
+        'week_cap': 3,
+        'month_cap': 12,
+      }),
+      const ManualBudgetLimits(weekCap: 3, monthCap: 12),
+    );
+    // A bad config is ignored, never guessed at.
+    expect(
+      await read({
+        'kind': 'manual_budget_config',
+        'week_cap': 0,
+        'month_cap': 12,
+      }),
+      isNull,
+    );
+  });
+
+  test('readManualBudgetLimits is null without sync configured', () async {
+    installFakeSecureStorage();
+    final (:httpClient, putCalls: _) = mockGitHub();
+    expect(
+      await syncService(httpClient: httpClient).readManualBudgetLimits(),
+      isNull,
     );
   });
 }

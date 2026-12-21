@@ -2,9 +2,11 @@
 ///
 /// Mirrors the PC screen-locker manual-workout form: the same fields, the same
 /// validation ([validateManualWorkout]), and the same budget
-/// (2 per calendar week, 10 per rolling 30 days) computed over the merged
+/// (by default 2 per calendar week, 10 per rolling 30 days; the PC's caps
+/// when it is reachable, the last ones heard when not) computed over the merged
 /// cross-device record set. On submit it builds the shared sync payload and
-/// pushes it to the phone's device log; the PC ingests it as a counted `manual_workout`.
+/// pushes it to the phone's device log; the PC ingests it as a counted
+/// `manual_workout`.
 ///
 /// The workout date defaults to today and may be set up to
 /// [kManualWorkoutMaxDaysAhead] days ahead (never back): a planned session is
@@ -19,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/manual_workout.dart';
 import 'package:workout_app/sandbox/sandbox_log.dart';
 import 'package:workout_app/services/done_today.dart';
+import 'package:workout_app/services/manual_budget_limits_store.dart';
 import 'package:workout_app/services/sync_device_id.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
 import 'package:workout_app/ui/theme.dart';
@@ -34,10 +37,19 @@ const int kManualWorkoutMaxDaysAhead = 7;
 class ManualWorkoutScreen extends StatefulWidget {
   /// Creates the manual-workout form. [syncService]/[clock] are injectable for
   /// tests; production uses a real [WorkoutSyncService] and [DateTime.now].
-  const ManualWorkoutScreen({super.key, this.syncService, this.clock});
+  const ManualWorkoutScreen({
+    super.key,
+    this.syncService,
+    this.clock,
+    this.limitsStore,
+  });
 
   /// Sync service used to read the budget and push the workout.
   final WorkoutSyncService? syncService;
+
+  /// Where the PC's last published caps are cached; defaults to
+  /// shared_preferences. Injectable so tests need no platform channel.
+  final ManualBudgetLimitsStore? limitsStore;
 
   /// Returns "now"; defaults to [DateTime.now].
   final DateTime Function()? clock;
@@ -49,6 +61,8 @@ class ManualWorkoutScreen extends StatefulWidget {
 class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
   late final WorkoutSyncService _sync =
       widget.syncService ?? WorkoutSyncService();
+  late final ManualBudgetLimitsStore _limitsStore =
+      widget.limitsStore ?? PrefsManualBudgetLimitsStore();
   DateTime Function() get _clock => widget.clock ?? DateTime.now;
 
   final _fields = <String, TextEditingController>{
@@ -86,6 +100,10 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
   Set<String> _tombstoned = const {};
   bool _budgetLoaded = false;
 
+  /// The caps in force: the compiled defaults, then the cached ones from the
+  /// last time the PC was reached, then whatever the PC says now.
+  ManualBudgetLimits _limits = ManualBudgetLimits.defaults;
+
   /// The workout date (a calendar day, no time). Starts as today.
   late DateTime _date = _today();
 
@@ -96,12 +114,14 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
 
   /// Read fresh on every build, so a date change re-evaluates it without
   /// another round trip to the sync backend.
-  ManualBudget get _budget => countManualBudget(_payloads, _date);
+  ManualBudget get _budget =>
+      countManualBudget(_payloads, _date, limits: _limits);
 
   @override
   void initState() {
     super.initState();
     unawaited(_loadBudget());
+    unawaited(_loadLimits());
   }
 
   @override

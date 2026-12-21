@@ -9,7 +9,9 @@
 library;
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:flutter/foundation.dart' show debugPrint, immutable;
 
+part 'manual_budget_limits.dart';
 part 'manual_workout_budget.dart';
 part 'manual_workout_sync.dart';
 part 'manual_workout_validation.dart';

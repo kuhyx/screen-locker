@@ -12,6 +12,7 @@ from screen_locker._constants import (
     MANUAL_WORKOUT_BUDGET_PER_7_DAYS,
     MANUAL_WORKOUT_BUDGET_PER_30_DAYS,
 )
+from screen_locker._manual_push import BUDGET_CONFIG_KIND
 
 # The Dart mirror of the budget caps; read at test time so drift on
 # EITHER side fails, not just a local edit to the Python constants.
@@ -39,6 +40,10 @@ class TestCrossLanguageBudgetConstants:
     only a guard against a local edit; it stays green when the other language
     drifts, which is the failure that actually happened. One test, either
     direction.
+
+    The PC also PUBLISHES the caps (``config:manual_budget``) and the phone
+    prefers them when reachable, so these Dart constants are only the offline
+    fallback before the phone ever hears from the PC; they must still match.
     """
 
     @staticmethod
@@ -72,3 +77,12 @@ class TestCrossLanguageBudgetConstants:
             self._dart_const("kManualWorkoutBudgetPer30Days")
             == MANUAL_WORKOUT_BUDGET_PER_30_DAYS
         )
+
+    def test_budget_config_kind_matches_dart(self) -> None:
+        """The record kind the PC publishes is the one the phone reads."""
+        source = DART_MANUAL_WORKOUT.parent.joinpath(
+            "manual_budget_limits.dart"
+        ).read_text(encoding="utf-8")
+        match = re.search(r"const String kManualBudgetConfigKind = '([^']+)';", source)
+        assert match is not None
+        assert match.group(1) == BUDGET_CONFIG_KIND

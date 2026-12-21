@@ -158,6 +158,36 @@ class TestPushPcWorkouts:
         pushed = fake_sync.call_args.args[1]
         assert "runnerup_verified:2026-07-12" in pushed
 
+    def test_publishes_the_manual_budget_caps_for_the_phone(
+        self, tmp_path: Path
+    ) -> None:
+        """The phone learns the caps from the push; it is not a counted workout."""
+        log_file = tmp_path / "log.json"
+        _write_log(
+            log_file, {"2026-07-12": [_entry(_RUN, "2026-07-12T10:00:00+00:00")]}
+        )
+        with (
+            patch.object(
+                _manual_push, "sync_client_or_reason", return_value=(MagicMock(), "")
+            ),
+            patch.object(_manual_push, "sync_log", MagicMock()) as fake_sync,
+        ):
+            result = push_pc_workouts(log_file)
+        record = fake_sync.call_args.args[1]["config:manual_budget"]
+        payload, _hlc = record.fields["payload"]
+        assert payload == {
+            "kind": "manual_budget_config",
+            "week_cap": 2,
+            "month_cap": 10,
+        }
+        assert result.record_count == 1
+
+    def test_the_caps_record_is_byte_stable_between_ticks(self) -> None:
+        """A fixed clock: re-pushing unchanged caps writes identical bytes."""
+        first = _manual_push.budget_config_records()
+        second = _manual_push.budget_config_records()
+        assert first["config:manual_budget"] == second["config:manual_budget"]
+
 
 class TestPushLogsItsOutcome:
     """The journal line is what says a push landed; it must name Firebase."""
