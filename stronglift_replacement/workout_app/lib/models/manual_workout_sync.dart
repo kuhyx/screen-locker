@@ -47,13 +47,14 @@ Record buildManualRecord(
 Record buildManualTombstone(String recordId, {required Hlc hlc}) =>
     Record(id: recordId, fields: const {}, deleted: true, deletedHlc: hlc);
 
-/// Manual-workout counts in the rolling 7-/30-day windows (the shared budget).
+/// Manual-workout counts in the calendar week and the rolling 30-day window
+/// (the shared budget).
 class ManualBudget {
   /// Creates a budget snapshot.
   const ManualBudget({required this.week, required this.month});
 
-  /// Manual workouts in the fullest 7-day window containing the workout
-  /// date (see [countManualBudget]).
+  /// Manual workouts in the calendar week (Monday to Sunday) containing the
+  /// workout date (see [countManualBudget]).
   final int week;
 
   /// Manual workouts in the fullest 30-day window containing the workout

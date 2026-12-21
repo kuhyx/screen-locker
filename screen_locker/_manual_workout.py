@@ -38,6 +38,7 @@ from screen_locker._manual_workout_types import (
     SPORT_TABLE_TENNIS,
     ManualWorkoutDraft,
     budget_summary,
+    count_in_calendar_week,
     count_in_window,
     is_budget_exhausted,
 )
@@ -53,6 +54,7 @@ __all__ = [
     "budget_summary",
     "build_entry",
     "build_sync_payload",
+    "count_in_calendar_week",
     "count_in_window",
     "is_budget_exhausted",
     "manual_sync_record_id",

@@ -152,17 +152,17 @@ void main() {
       expect(budget.month, 0);
     });
 
-    // Planned entries (2026-10-16): the count is the fullest window that
-    // CONTAINS the workout date, so a future entry costs budget too.
-    test('a future entry counts against a window containing the date', () {
-      final budget = countManualBudget([payload('2026-07-20', '10:00')], now);
+    // Planned entries (2026-10-16): the weekly count is the calendar week
+    // holding the workout date, so a later entry in it costs budget too.
+    test('a future entry counts against the calendar week of the date', () {
+      final budget = countManualBudget([payload('2026-07-18', '10:00')], now);
       expect(budget.week, 1);
       expect(budget.month, 1);
     });
 
-    test('a past and a future entry six days apart exhaust the week', () {
-      // 07-13 .. 07-19 is one 7-day window holding both, and it contains
-      // 07-16; the trailing window alone would have read 1/2.
+    test('a past and a future entry in one calendar week exhaust it', () {
+      // Mon 07-13 .. Sun 07-19 is the week holding 07-16; the trailing
+      // window alone would have read 1/2.
       final budget = countManualBudget([
         payload('2026-07-13', '10:00'),
         payload('2026-07-19', '10:00'),
@@ -176,12 +176,39 @@ void main() {
         payload('2026-07-13', '10:00'),
         payload('2026-07-19', '10:00'),
       ];
-      // 07-26: windows containing it start 07-20 or later, past both.
+      // 07-26: the week Mon 07-20 .. Sun 07-26 holds neither.
       final later = countManualBudget(payloads, DateTime(2026, 7, 26));
       expect(later.week, 0);
       expect(later.month, 2);
-      // 07-23: the window 07-17 .. 07-23 still holds 07-19.
-      expect(countManualBudget(payloads, DateTime(2026, 7, 23)).week, 1);
+      // Sunday 07-19 is still the full week, the next day is not.
+      expect(countManualBudget(payloads, DateTime(2026, 7, 19)).week, 2);
+      expect(countManualBudget(payloads, DateTime(2026, 7, 20)).week, 0);
+    });
+
+    // kuhy 2026-12-21: on a Monday the budget still read 2/2 for the Saturday
+    // and Sunday before it. The weekly cap is the calendar week (Mon..Sun),
+    // not a trailing 7 days; the 30-day cap still remembers the weekend.
+    test('a Monday starts a fresh weekly budget', () {
+      final payloads = [
+        payload('2026-12-19', '10:00'),
+        payload('2026-12-20', '10:00'),
+      ];
+      final sunday = countManualBudget(payloads, DateTime(2026, 12, 20));
+      expect(sunday.week, 2);
+      expect(sunday.exhausted, isTrue);
+
+      final monday = countManualBudget(payloads, DateTime(2026, 12, 21));
+      expect(monday.week, 0);
+      expect(monday.month, 2);
+      expect(monday.exhausted, isFalse);
+    });
+
+    test('a Monday plan sees the Monday-to-Sunday week it opens', () {
+      final budget = countManualBudget([
+        payload('2026-12-23', '10:00'),
+        payload('2026-12-27', '10:00'),
+      ], DateTime(2026, 12, 21));
+      expect(budget.week, 2);
     });
 
     test('the date may carry a time of day', () {
@@ -192,7 +219,7 @@ void main() {
     });
 
     test('a DST change between dates does not shift the day count', () {
-      // Europe's 2026 autumn change is 10-25; 10-19 .. 10-25 is one window.
+      // Europe's 2026 autumn change is 10-25; Mon 10-19 .. Sun 10-25 is one week.
       final budget = countManualBudget([
         payload('2026-10-19', '10:00'),
         payload('2026-10-25', '10:00'),

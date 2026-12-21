@@ -8,11 +8,12 @@ part of 'manual_workout_screen.dart';
 
 /// The form's non-interactive building blocks.
 extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
-  /// The budget as seen from the selected date: the fullest 7- and 30-day
-  /// windows around it, planned entries included.
+  /// The budget as seen from the selected date: the calendar week holding it
+  /// and the fullest 30-day window around it, planned entries included.
   ///
   /// textgate: was "Manual around DATE: 0/2 per 7 days · 0/10 per 30
-  /// days"; now the counts with their window length in days.
+  /// days"; now the counts, `W` for the calendar week, and the 30-day
+  /// window's length in days.
   Widget _budgetBanner(ManualBudget budget) => Row(
     key: const Key('mw_budget'),
     children: [
@@ -24,7 +25,7 @@ extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
       ),
       const SizedBox(width: AppSpacing.sm),
       Text(
-        '${budget.week}/$kManualWorkoutBudgetPer7Days ⋅ 7d    '
+        '${budget.week}/$kManualWorkoutBudgetPer7Days ⋅ W    '
         '${budget.month}/$kManualWorkoutBudgetPer30Days ⋅ 30d',
         style: TextStyle(
           color: Theme.of(context).colorScheme.primary,

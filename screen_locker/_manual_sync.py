@@ -211,7 +211,8 @@ def ingest_manual_records(
     on every later pass, so it is ingested -- and credited -- on its date.
 
     The budget is counted against the workout's own date: the new entry fits
-    only if every rolling window containing that date stays within its cap,
+    only if the calendar week and every rolling 30-day window containing that
+    date stay within their caps,
     over the credits in the log and every OTHER pending future record in
     ``records`` (a future entry holds its slot from the moment it is logged).
 

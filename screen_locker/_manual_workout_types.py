@@ -1,17 +1,19 @@
-"""Manual-workout sports, the draft record, and rolling budget accounting.
+"""Manual-workout sports, the draft record, and budget accounting.
 
 Split out of :mod:`screen_locker._manual_workout` to keep every file under the
 250-line cap. Everything here is re-exported from there, so callers and their
 patch targets are unchanged.
 
 The budget is what stops a manual entry from being an unlimited escape hatch:
-manual workouts are self-reported, so only a few count in any rolling window.
+manual workouts are self-reported, so only a few count per CALENDAR WEEK
+(Monday..Sunday: a new week starts with a fresh weekly budget) and per rolling
+30 days.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import logging
 from typing import TYPE_CHECKING
 
@@ -96,7 +98,7 @@ def count_in_window(
     *,
     today: str | None = None,
 ) -> int:
-    """Return how many manual-workout CREDITS fall in the trailing window.
+    """Return how many manual-workout CREDITS fall in the trailing ``days`` window.
 
     Counted per workout, not per day: each logged manual workout consumes its
     own budget slot, matching how each one also earns its own weekly-count
@@ -121,14 +123,46 @@ def count_in_window(
     )
 
 
+def week_start(day: date) -> date:
+    """Return the Monday of the calendar week holding ``day``."""
+    return day - timedelta(days=day.weekday())
+
+
+def count_in_calendar_week(
+    log_file: Path,
+    *,
+    today: str | None = None,
+) -> int:
+    """Return how many manual-workout CREDITS fall in this calendar week so far.
+
+    The weekly budget is the Monday..Sunday week, NOT a trailing 7 days: on a
+    Monday it is back to zero however busy last week was (2026-12-21: a
+    trailing window still showed 2/2 on the Monday after two weekend
+    workouts). Counted per workout like :func:`count_in_window`; entries dated
+    after ``today`` are not in it (``_manual_future`` answers whether a new
+    entry on a given date fits).
+    """
+    today_dt = _parse_iso(today or _today_iso())
+    if today_dt is None:
+        return 0
+    monday = week_start(today_dt.date())
+    return sum(
+        1
+        for date_str in manual_credit_dates(log_file)
+        if (parsed := _parse_iso(date_str)) is not None
+        and monday <= parsed.date() <= today_dt.date()
+    )
+
+
 def is_budget_exhausted(
     log_file: Path,
     *,
     today: str | None = None,
 ) -> bool:
-    """Return True if either rolling window has reached its manual-workout budget."""
+    """Return True if the calendar week or the 30-day window is at its budget."""
     return (
-        count_in_window(log_file, 7, today=today) >= MANUAL_WORKOUT_BUDGET_PER_7_DAYS
+        count_in_calendar_week(log_file, today=today)
+        >= MANUAL_WORKOUT_BUDGET_PER_7_DAYS
         or count_in_window(log_file, 30, today=today)
         >= MANUAL_WORKOUT_BUDGET_PER_30_DAYS
     )
@@ -141,10 +175,10 @@ def budget_summary(
 ) -> str:
     """One-line UI summary of the manual-workout budget: glyph and numbers.
 
-    ``≡ used/7-day budget · used/30-day budget`` (textgate; was
-    ``Manual: 0/2w · 0/10m``). The shorter window always comes first.
+    ``≡ used/weekly budget · used/30-day budget`` (textgate; was
+    ``Manual: 0/2w · 0/10m``). The weekly (Monday..Sunday) figure comes first.
     """
-    week = count_in_window(log_file, 7, today=today)
+    week = count_in_calendar_week(log_file, today=today)
     month = count_in_window(log_file, 30, today=today)
     return (
         f"≡ {week}/{MANUAL_WORKOUT_BUDGET_PER_7_DAYS} · "

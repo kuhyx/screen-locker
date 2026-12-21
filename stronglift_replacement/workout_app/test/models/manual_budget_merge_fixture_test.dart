@@ -60,7 +60,7 @@ List<Map<String, dynamic>> _livePayloads(String logJson) {
 }
 
 void main() {
-  test('budget matches the locker for the 2026-08-27 divergence', () {
+  test('budget matches the locker for the 2026-08-27 divergence replay', () {
     final fixture = _fixture();
     final expected = fixture['expected'] as Map<String, dynamic>;
     final today = DateTime.parse(fixture['today'] as String);
@@ -111,10 +111,9 @@ void main() {
     expect(budget.month, 0);
   });
 
-  // The `planned` key (2026-10-16): future-dated entries. The top-level
-  // expectations above are the PC's trailing-window reading and stay as-is;
-  // this block pins the phone's admission rule for a workout dated D -- the
-  // fullest 7-/30-day window CONTAINING D, past and planned entries alike.
+  // The `planned` key (2026-10-16): future-dated entries. This block pins the
+  // phone's admission rule for a workout dated D -- the calendar week holding
+  // D and the fullest 30-day window CONTAINING D, past and planned alike.
   group('planned (future-dated) entries', () {
     Map<String, dynamic> planned() =>
         _fixture()['planned'] as Map<String, dynamic>;
@@ -148,5 +147,23 @@ void main() {
       expect(budget.week, 2);
       expect(budget.exhausted, isTrue);
     });
+  });
+
+  // The `calendar_week` key (2026-12-21): the weekly cap is Monday..Sunday, so
+  // a Monday starts empty however full the weekend was.
+  test('the weekly budget is the calendar week, as on the locker', () {
+    final section = _fixture()['calendar_week'] as Map<String, dynamic>;
+    final expected = section['expected_by_date'] as Map<String, dynamic>;
+    final payloads = _livePayloads(
+      _deviceLogJson(section['records'] as List<dynamic>),
+    );
+    expect(expected, isNotEmpty);
+    for (final entry in expected.entries) {
+      final want = entry.value as Map<String, dynamic>;
+      final budget = countManualBudget(payloads, DateTime.parse(entry.key));
+      expect(budget.week, want['week'], reason: entry.key);
+      expect(budget.month, want['month'], reason: entry.key);
+      expect(budget.exhausted, want['exhausted'], reason: entry.key);
+    }
   });
 }

@@ -130,9 +130,9 @@ def _weekly_summary(days: tuple[DayStatus, ...]) -> WeeklySummary:
 def _manual_workout_budget_status(
     log_file: Path, *, today: str
 ) -> ManualWorkoutBudgetStatus:
-    """Summarize rolling manual-workout budget usage."""
+    """Summarize manual-workout budget usage (calendar week, rolling 30 days)."""
     return ManualWorkoutBudgetStatus(
-        used_7d=_manual_workout.count_in_window(log_file, 7, today=today),
+        used_7d=_manual_workout.count_in_calendar_week(log_file, today=today),
         budget_7d=MANUAL_WORKOUT_BUDGET_PER_7_DAYS,
         used_30d=_manual_workout.count_in_window(log_file, 30, today=today),
         budget_30d=MANUAL_WORKOUT_BUDGET_PER_30_DAYS,

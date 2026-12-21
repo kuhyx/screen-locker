@@ -25,7 +25,9 @@ part 'manual_workout_validation.dart';
 // `screen_locker/tests/test_manual_workout_features.py`, which parses THIS
 // file and compares it to the Python constants, so either side drifting fails.
 
-/// Max manual workouts allowed in any rolling 7-day window.
+/// Max manual workouts allowed in one calendar week (Monday to Sunday).
+///
+/// Named for the 7 days it was once measured over; it is no longer rolling.
 const int kManualWorkoutBudgetPer7Days = 2;
 
 /// Max manual workouts allowed in any rolling 30-day window.

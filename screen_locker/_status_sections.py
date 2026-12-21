@@ -127,7 +127,7 @@ class StatusSectionsMixin:
     def _section_manual_workout_budget(
         self, parent: tk.Widget, manual: ManualWorkoutBudgetStatus
     ) -> None:
-        """Render rolling manual-workout budget usage (7-day, then 30-day)."""
+        """Render manual-workout budget usage (calendar week, then 30-day)."""
         del parent
         self._text(
             f"{g.FORM} {manual.used_7d}/{manual.budget_7d} · "

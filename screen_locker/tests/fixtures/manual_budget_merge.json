@@ -9,9 +9,13 @@
     "  2. the phone counted the evidence-less stub manual_workout:2026-08-15,",
     "     which the PC refuses to ingest, costing an extra monthly slot.",
     "Each side's own round-trip test passed while the pair disagreed, so this",
-    "literal -- read by both -- is the only thing that catches the drift."
+    "literal -- read by both -- is the only thing that catches the drift.",
+    "2026-12-21: the weekly cap became a CALENDAR week (Monday..Sunday), so",
+    "'today' moved from Thu 08-27 to Sun 08-23, the last day of the week",
+    "holding both 08-21 entries; the expectations are unchanged. The",
+    "calendar_week key pins the Monday reset itself."
   ],
-  "today": "2026-08-27",
+  "today": "2026-08-23",
   "records": [
     {
       "id": "manual:2026-08-11T18:00",
@@ -68,11 +72,12 @@
       "expectations are unchanged.",
       "Scenario: the top-level records PLUS extra_records, still as of 'today'.",
       "A manual workout may be dated up to 7 days ahead; the PC credits it on",
-      "its own date. Budget for adding an entry dated D = the fullest 7-/30-day",
-      "window CONTAINING D, counting past and future live entries (stubs and",
-      "tombstones excluded, as above). expected_by_date maps D to that budget.",
+      "its own date. Budget for adding an entry dated D = the calendar week",
+      "(Mon..Sun) holding D and the fullest 30-day window CONTAINING D,",
+      "counting past and future live entries (stubs and tombstones excluded,",
+      "as above). expected_by_date maps D to that budget.",
       "The deleted 08-30 plan proves a cancelled plan frees its slot: live, it",
-      "would put 08-28 and 08-30 in one 7-day window (2/2, exhausted)."
+      "would put 08-28 and 08-30 in one calendar week (2/2, exhausted)."
     ],
     "extra_records": [
       {
@@ -99,8 +104,48 @@
       }
     ],
     "expected_by_date": {
-      "2026-08-27": {"week": 1, "month": 3, "exhausted": false},
+      "2026-08-23": {"week": 1, "month": 3, "exhausted": false},
       "2026-08-28": {"week": 1, "month": 3, "exhausted": false}
+    }
+  },
+  "calendar_week": {
+    "_comment": [
+      "Added 2026-12-21 (kuhy: 'it is Monday, the weekly limit should reset').",
+      "The weekly cap is the calendar week Mon..Sun, not a trailing 7 days.",
+      "Two workouts on the weekend (Sat 12-19, Sun 12-20) fill week 12-14..12-20",
+      "but leave Mon 12-21 -- and the whole week after -- empty, while the",
+      "rolling 30-day cap still remembers them. expected_by_date maps D to the",
+      "budget for adding an entry on D."
+    ],
+    "records": [
+      {
+        "id": "manual:2026-12-19T10:00",
+        "deleted": false,
+        "payload": {
+          "kind": "manual_workout",
+          "type": "manual_workout",
+          "date": "2026-12-19",
+          "start_time": "10:00",
+          "end_time": "11:00"
+        }
+      },
+      {
+        "id": "manual:2026-12-20T10:00",
+        "deleted": false,
+        "payload": {
+          "kind": "manual_workout",
+          "type": "manual_workout",
+          "date": "2026-12-20",
+          "start_time": "10:00",
+          "end_time": "11:00"
+        }
+      }
+    ],
+    "expected_by_date": {
+      "2026-12-14": {"week": 2, "month": 2, "exhausted": true},
+      "2026-12-20": {"week": 2, "month": 2, "exhausted": true},
+      "2026-12-21": {"week": 0, "month": 2, "exhausted": false},
+      "2026-12-27": {"week": 0, "month": 2, "exhausted": false}
     }
   }
 }

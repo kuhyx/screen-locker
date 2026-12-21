@@ -157,21 +157,35 @@ class TestBudgetErrorForDate:
     """Admission is decided per workout date, not against today's window."""
 
     def test_a_full_week_refuses_a_day_inside_it(self, tmp_path: Path) -> None:
-        """A day inside an already full 7-day window is refused with the cap in the message."""
-        log_file = _log(tmp_path, _plus(-6), _plus(-5))
+        """A day inside an already full calendar week is refused, naming the cap."""
+        # _TODAY is Friday 2026-10-16: Mon 10-12 and Tue 10-13 fill its week.
+        log_file = _log(tmp_path, _plus(-4), _plus(-3))
         error = budget_error_for_date(log_file, _TODAY)
         assert error is not None
-        assert "max 2 per 7 days" in error
+        assert "max 2 per calendar week" in error
+        assert "2026-10-12 and 2026-10-18" in error
 
-    def test_the_same_week_still_takes_a_day_outside_it(self, tmp_path: Path) -> None:
-        """A day outside the full window is still accepted."""
-        log_file = _log(tmp_path, _plus(-6), _plus(-5))
-        assert budget_error_for_date(log_file, _plus(1)) is None
+    def test_the_next_week_still_takes_a_day_outside_it(self, tmp_path: Path) -> None:
+        """Monday of the following week is a fresh weekly budget."""
+        log_file = _log(tmp_path, _plus(-4), _plus(-3))
+        assert budget_error_for_date(log_file, _plus(3)) is None
+
+    def test_the_weekend_before_does_not_count_on_monday(self, tmp_path: Path) -> None:
+        """Two weekend workouts leave Monday free: the week is not a trailing 7 days.
+
+        kuhy 2026-12-21: on a Monday the phone still read 2/2 for the
+        Saturday and Sunday before it.
+        """
+        log_file = _log(tmp_path, "2026-12-19", "2026-12-20")
+        assert budget_error_for_date(log_file, "2026-12-20") is not None
+        assert budget_error_for_date(log_file, "2026-12-21") is None
+        usage = budget_usage_for_date(log_file, "2026-12-21")
+        assert usage == BudgetUsage(week=0, month=2)
 
     def test_pending_future_entries_hold_their_slot(self, tmp_path: Path) -> None:
-        """Pending future workouts occupy budget slots near their dates only."""
+        """Pending future workouts occupy budget slots in their calendar week only."""
         pending = [_plus(1), _plus(2)]
-        error = budget_error_for_date(tmp_path / "none.json", _plus(3), pending)
+        error = budget_error_for_date(tmp_path / "none.json", _TODAY, pending)
         assert error is not None
         assert budget_error_for_date(tmp_path / "none.json", _plus(9), pending) is None
 

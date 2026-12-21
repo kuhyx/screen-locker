@@ -5,9 +5,10 @@ a past date) and earns its normal credit on that date, not before. Two pure
 rules live here, shared by every entry point (Tk dialog, CLI, sync ingest):
 
 * :func:`validate_workout_date` -- the one 0..7-days-ahead check;
-* :func:`budget_error_for_date` -- the rolling budget (2 per 7 days, 10 per 30)
-  counted against the WORKOUT's date, over logged credits AND pending future
-  entries, so a future entry holds its slot from the moment it is logged.
+* :func:`budget_error_for_date` -- the budget (2 per calendar week Monday..Sunday,
+  10 per rolling 30 days) counted against the WORKOUT's date, over logged
+  credits AND pending future entries, so a future entry holds its slot from
+  the moment it is logged.
 
 No I/O beyond reading ``log.json``; the pending ledger and the Firebase pull
 are in ``_manual_pending`` / ``_manual_schedule``.
@@ -45,10 +46,13 @@ __all__ = [
 _logger = logging.getLogger(__name__)
 
 # (window length in days, cap) -- a window of N days is [start, start + N - 1].
+# The 7-day cap is a CALENDAR week (Monday..Sunday), see ``_week_window``; the
+# 30-day cap is rolling.
 _WINDOWS: tuple[tuple[int, int], ...] = (
     (7, MANUAL_WORKOUT_BUDGET_PER_7_DAYS),
     (30, MANUAL_WORKOUT_BUDGET_PER_30_DAYS),
 )
+_WEEK_DAYS = 7
 
 
 def parse_workout_date(value: str) -> date | None:
@@ -106,12 +110,26 @@ def _ordinals(dates: Iterable[str]) -> list[int]:
     return days
 
 
-def _fullest_window(days: list[int], ordinal: int, length: int) -> tuple[int, int]:
-    """Return ``(count, start)`` of the fullest ``length``-day window holding D.
+def _week_window(days: list[int], ordinal: int) -> tuple[int, int]:
+    """Return ``(count, start)`` of the calendar week (Mon..Sun) holding D.
 
-    Counts the entries in ``days`` only (the new entry is not among them), over
-    every window ``[start, start + length - 1]`` that contains ``ordinal``.
+    Exactly one such week contains D, so there is no "fullest" to search for:
+    a Monday starts empty however busy the days before it were.
     """
+    start = ordinal - date.fromordinal(ordinal).weekday()
+    return sum(1 for day in days if start <= day < start + _WEEK_DAYS), start
+
+
+def _fullest_window(days: list[int], ordinal: int, length: int) -> tuple[int, int]:
+    """Return ``(count, start)`` of the budget window of ``length`` days holding D.
+
+    The 7-day length is the calendar week (:func:`_week_window`); any other
+    length is the fullest rolling window. Counts the entries in ``days`` only
+    (the new entry is not among them), over every window
+    ``[start, start + length - 1]`` that contains ``ordinal``.
+    """
+    if length == _WEEK_DAYS:
+        return _week_window(days, ordinal)
     return max(
         (
             (sum(1 for day in days if start <= day < start + length), start)
@@ -147,7 +165,7 @@ def budget_usage_for_date(
     workout_date: str,
     pending_dates: Iterable[str] = (),
 ) -> BudgetUsage | None:
-    """Return the fullest 7- and 30-day windows containing ``workout_date``.
+    """Return the calendar week and fullest 30-day window holding ``workout_date``.
 
     The PC's admission rule as numbers: the shared cross-language fixture
     (``fixtures/manual_budget_merge.json``, ``planned.expected_by_date``) pins
@@ -171,8 +189,8 @@ def budget_error_for_date(
 ) -> str | None:
     """Return why a manual workout dated ``workout_date`` does not fit, else None.
 
-    Adding an entry dated D is allowed only if EVERY rolling window containing
-    D -- each 7-day window and each 30-day window -- stays within its cap
+    Adding an entry dated D is allowed only if the calendar week (Monday..Sunday)
+    holding D and EVERY rolling 30-day window containing D stay within their caps
     counting the credits already in ``log_file``, the pending future entries
     in ``pending_dates``, and the new entry itself. Counting against D rather
     than against today is what lets a full week still schedule next week, and
@@ -192,7 +210,8 @@ def budget_error_for_date(
             last = first + timedelta(days=length - 1)
             return (
                 f"Manual-workout budget: {used} already counted/scheduled "
-                f"between {first} and {last}, max {cap} per {length} days"
+                f"between {first} and {last}, max {cap} per "
+                f"{'calendar week' if length == _WEEK_DAYS else f'{length} days'}"
             )
     return None
 

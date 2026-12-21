@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 
 _TODAY = "2026-10-16"
 _TOMORROW = "2026-10-17"
+_DUE_DAY = "2026-10-13"
 
 
 def _days(log_file: Path) -> dict[str, int]:
@@ -122,13 +123,14 @@ class TestBudgetAgainstTheWorkoutDate:
     def test_other_pending_records_hold_slots_against_a_due_one(
         self, tmp_path: Path, caplog: pytest.LogCaptureFixture
     ) -> None:
-        # Three records inside one 7-day window: whichever comes due while the
-        # other two are still pending would be the third, so it is refused.
+        # Three records inside one calendar week (Mon 10-12..Sun 10-18):
+        # whichever comes due while the other two are still pending would be
+        # the third, so it is refused.
         """Pending future records hold budget slots, so a due record that is third is refused."""
         log_file = tmp_path / "log.json"
-        due = _manual_record(_TT_DRAFT, _TOMORROW)
+        due = _manual_record(_TT_DRAFT, _DUE_DAY)
         pending = [
-            _manual_record(_OTHER_DRAFT, "2026-10-18"),
+            _manual_record(_OTHER_DRAFT, "2026-10-14"),
             _manual_record(
                 _OTHER_DRAFT.__class__(
                     **{
@@ -137,11 +139,11 @@ class TestBudgetAgainstTheWorkoutDate:
                         "end_time": "12:00",
                     }
                 ),
-                "2026-10-19",
+                "2026-10-15",
             ),
         ]
         with caplog.at_level(logging.INFO):
-            ingested = ingest_manual_records(log_file, [due, *pending], today=_TOMORROW)
+            ingested = ingest_manual_records(log_file, [due, *pending], today=_DUE_DAY)
         assert not ingested
         assert "budget exhausted" in caplog.text
 

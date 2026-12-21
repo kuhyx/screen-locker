@@ -1,10 +1,10 @@
 /// Form for logging a manual (off-app) workout that syncs to the PC.
 ///
 /// Mirrors the PC screen-locker manual-workout form: the same fields, the same
-/// validation ([validateManualWorkout]), and the same rolling budget
-/// (2/week, 5/month) computed over the merged cross-device record set. On
-/// submit it builds the shared sync payload and pushes it to the phone's device
-/// log; the PC ingests it as a counted `manual_workout`.
+/// validation ([validateManualWorkout]), and the same budget
+/// (2 per calendar week, 10 per rolling 30 days) computed over the merged
+/// cross-device record set. On submit it builds the shared sync payload and
+/// pushes it to the phone's device log; the PC ingests it as a counted `manual_workout`.
 ///
 /// The workout date defaults to today and may be set up to
 /// [kManualWorkoutMaxDaysAhead] days ahead (never back): a planned session is

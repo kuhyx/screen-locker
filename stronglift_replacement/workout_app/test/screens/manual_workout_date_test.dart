@@ -63,23 +63,28 @@ void main() {
     });
 
     testWidgets('the budget follows the selected date', (tester) async {
-      // 07-12 and a planned 07-18 share the window 07-12..07-18, which
-      // contains today: today is full, 07-20 is not.
+      // 07-14 and a planned 07-18 fill the calendar week Mon 07-13..Sun
+      // 07-19 holding today (07-12, the Sunday before, is not in it): today
+      // is full, Monday 07-20 is not.
       await pumpManual(
         tester,
         ManualWorkoutScreen(
           syncService: FakeManualSync(
-            payloads: [manualEntry('2026-07-12'), manualEntry('2026-07-18')],
+            payloads: [
+              manualEntry('2026-07-12'),
+              manualEntry('2026-07-14'),
+              manualEntry('2026-07-18'),
+            ],
           ),
           clock: fixedManualNow,
         ),
       );
-      expect(find.textContaining('2/2 ⋅ 7d'), findsOneWidget);
+      expect(find.textContaining('2/2 ⋅ W'), findsOneWidget);
       expect(find.byKey(const Key('mw_exhausted')), findsOneWidget);
       expect(iconLabeled('SUBMIT'), findsNothing);
       // The date row stays reachable while the window is full.
       await pickDay(tester, '20');
-      expect(find.text('1/2 ⋅ 7d    2/10 ⋅ 30d'), findsOneWidget);
+      expect(find.text('0/2 ⋅ W    3/10 ⋅ 30d'), findsOneWidget);
       expect(find.byKey(const Key('mw_exhausted')), findsNothing);
       expect(iconLabeled('SUBMIT'), findsOneWidget);
     });

@@ -1,10 +1,13 @@
-// Rolling manual-workout budget accounting.
+// Manual-workout budget accounting: calendar week and rolling 30 days.
 //
 // See manual_workout_validation.dart for why these are `part` files.
 part of 'manual_workout.dart';
 
-/// Counts manual workouts against the rolling 7-/30-day caps, as seen from
-/// the workout date [date].
+/// Counts manual workouts against the weekly and 30-day caps, as seen from
+/// the workout date [date]. The weekly cap is the CALENDAR week (Monday to
+/// Sunday) holding [date]: on a Monday it starts empty, however many workouts
+/// the days before it held (2026-12-21: a trailing 7-day window still showed
+/// 2/2 on the Monday after two weekend workouts). The 30-day cap is rolling.
 ///
 /// The budget is counted per ENTRY, not per day: each self-report consumes its
 /// own slot, so three workouts logged on one day cost three. That matches the
@@ -19,12 +22,12 @@ part of 'manual_workout.dart';
 /// workouts at different times arrive as distinct payloads.
 ///
 /// Since 2026-10-16 a workout can be PLANNED up to a week ahead, so the count
-/// is no longer "the trailing window ending today". Each figure is the
-/// fullest window of that length that contains [date], counting past and
-/// future entries alike: adding an entry on [date] is only allowed if every
-/// such window stays within its cap, and the fullest one is the binding
-/// constraint. With no future entries and [date] = today this is exactly the
-/// old trailing count, since every other window holds a subset of it.
+/// is no longer "the trailing window ending today". The weekly figure is the
+/// calendar week containing [date]; the monthly one is the fullest 30-day
+/// window that contains [date]. Both count past and future entries alike:
+/// adding an entry on [date] is only allowed if each stays within its cap.
+/// With no future entries and [date] = today the monthly figure is exactly
+/// the old trailing count, since every other window holds a subset of it.
 ManualBudget countManualBudget(
   Iterable<Map<String, dynamic>> payloads,
   DateTime date,
@@ -46,7 +49,7 @@ ManualBudget countManualBudget(
     offsets.add(_dayNumber(entryDate) - target);
   }
   return ManualBudget(
-    week: _fullestWindow(offsets, 7),
+    week: _calendarWeek(offsets, date),
     month: _fullestWindow(offsets, 30),
   );
 }
@@ -70,4 +73,14 @@ int _fullestWindow(List<int> offsets, int length) {
     if (count > fullest) fullest = count;
   }
   return fullest;
+}
+
+/// How many entries fall in the Monday-to-Sunday week holding offset 0.
+///
+/// [date] is the day offset 0 stands for; `DateTime.weekday` is 1 for Monday
+/// through 7 for Sunday, so the week starts `weekday - 1` days before it.
+int _calendarWeek(List<int> offsets, DateTime date) {
+  final start = -(date.weekday - DateTime.monday);
+  final end = start + DateTime.daysPerWeek - 1;
+  return offsets.where((o) => o >= start && o <= end).length;
 }

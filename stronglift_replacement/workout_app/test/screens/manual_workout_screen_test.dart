@@ -15,7 +15,7 @@ void main() {
     );
     expect(iconLabeled('Log Manual Workout'), findsOneWidget);
     expect(iconLabeled('SUBMIT'), findsOneWidget);
-    expect(find.text('0/2 ⋅ 7d    0/10 ⋅ 30d'), findsOneWidget);
+    expect(find.text('0/2 ⋅ W    0/10 ⋅ 30d'), findsOneWidget);
     expect(find.text('2026-07-13  +0'), findsOneWidget);
   });
 
@@ -26,7 +26,7 @@ void main() {
     final payloads = [
       {
         'kind': 'manual_workout',
-        'date': '2026-07-12',
+        'date': '2026-07-14',
         'start_time': '18:00',
         'end_time': '19:00',
       },
@@ -121,5 +121,22 @@ void main() {
     await tester.pump();
     expect(iconLabelContaining('Activity type is required'), findsOneWidget);
     expect(sync.pushed, isNull);
+  });
+
+  // kuhy 2026-12-21: opened on a Monday, the form still read 2/2 for the
+  // Saturday and Sunday before it. The fixed clock is Monday 2026-07-13.
+  testWidgets('a Monday forgets last weekend\'s workouts', (tester) async {
+    await pumpManual(
+      tester,
+      ManualWorkoutScreen(
+        syncService: FakeManualSync(
+          payloads: [manualEntry('2026-07-11'), manualEntry('2026-07-12')],
+        ),
+        clock: fixedManualNow,
+      ),
+    );
+    expect(find.text('0/2 ⋅ W    2/10 ⋅ 30d'), findsOneWidget);
+    expect(find.byKey(const Key('mw_exhausted')), findsNothing);
+    expect(iconLabeled('SUBMIT'), findsOneWidget);
   });
 }

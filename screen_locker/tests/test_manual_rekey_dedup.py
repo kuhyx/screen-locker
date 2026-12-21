@@ -39,7 +39,9 @@ if TYPE_CHECKING:
 
 UTC_DAY = "2026-09-12"
 LOCAL_DAY = "2026-09-13"
-TODAY = "2026-09-18"
+# The Sunday that ends the week holding LOCAL_DAY: the weekly budget is the
+# calendar week, so a later Monday would already have forgotten these.
+TODAY = "2026-09-13"
 
 FOOTBALL = ManualWorkoutDraft(
     sport=SPORT_OTHER,
