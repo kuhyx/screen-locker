@@ -15,6 +15,7 @@ library;
 import 'dart:developer';
 
 import 'package:google_account_token/google_account_token.dart' as plugin;
+import 'package:workout_app/site_app.dart';
 
 /// The account the security rules pin.
 ///
@@ -23,7 +24,7 @@ import 'package:google_account_token/google_account_token.dart' as plugin;
 /// authenticating fine and then being denied every read and write. See
 /// `crdt-sync/tool/link_google.py`, which is what put the Google identity on
 /// this uid in the first place.
-const kSyncUid = 'OvA2REQyLIhAHOEjzwS1o877rgG3';
+const kSyncUid = siteApp ? '' : 'OvA2REQyLIhAHOEjzwS1o877rgG3';
 
 /// The project's **Web** OAuth client id, used as the audience for ID
 /// tokens.
@@ -45,8 +46,10 @@ const kSyncUid = 'OvA2REQyLIhAHOEjzwS1o877rgG3';
 /// Firebase rejects with `audience mismatch`.
 /// Empty until the Web OAuth client is registered; [googleSignInSupported] is
 /// false while it is, so the button stays hidden rather than failing.
-const kServerClientId =
-    '845446124781-prdoherj0v64vc6egvvcp3l0693khaur.apps.googleusercontent.com';
+const kServerClientId = siteApp
+    ? ''
+    // ignore: lines_longer_than_80_chars
+    : '845446124781-prdoherj0v64vc6egvvcp3l0693khaur.apps.googleusercontent.com';
 
 /// Whether this platform can sign in programmatically.
 ///

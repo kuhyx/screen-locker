@@ -33,9 +33,11 @@ part 'firebase_backend_google.dart';
 /// answers 404 with a `correctUrl` body rather than an obvious error, which
 /// reads like an auth failure and wastes a debugging session.
 const kProject = FirebaseProject(
-  apiKey: 'AIzaSyCF_sA3xCMehAYXK8eND-rAygb9NXXW_8E',
-  databaseUrl:
-      'https://kuhy-syncs-default-rtdb.europe-west1.firebasedatabase.app',
+  // Empty in the public browser build, which has no sync at all.
+  apiKey: siteApp ? '' : 'AIzaSyCF_sA3xCMehAYXK8eND-rAygb9NXXW_8E',
+  databaseUrl: siteApp
+      ? ''
+      : 'https://kuhy-syncs-default-rtdb.europe-west1.firebasedatabase.app',
 );
 
 /// Same options the GitHub token uses: off Android's deprecated

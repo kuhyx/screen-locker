@@ -12,12 +12,13 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:workout_app/services/backup_service.dart';
+import 'package:workout_app/site_app.dart';
 
 /// The repo owner/org, matching the PC's `SYNC_REPO_OWNER` constant.
-const syncRepoOwner = 'kuhyx';
+const syncRepoOwner = siteApp ? '' : 'kuhyx';
 
 /// The repo name, matching the PC's `SYNC_REPO_NAME` constant.
-const syncRepoName = 'syncs';
+const syncRepoName = siteApp ? '' : 'syncs';
 
 /// The GitHub token is kept in the OS keystore (Android Keystore) via
 /// [FlutterSecureStorage] -- it never touches `SharedPreferences`, so there's
