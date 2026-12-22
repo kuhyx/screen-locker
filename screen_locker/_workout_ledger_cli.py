@@ -22,6 +22,7 @@ import sys
 from typing import TYPE_CHECKING, Any
 
 from screen_locker._day import today_str
+from screen_locker._extra_settle import settle_extras
 from screen_locker._log_io import load_workout_log
 from screen_locker._rest_day import rest_day_declarations
 from screen_locker._workout_ledger import (
@@ -82,5 +83,6 @@ def run_backfill(log_file: Path, argv: Sequence[str]) -> int:
         )
         return 0
     added = append_rows(rows, path)
+    settle_extras(load_workout_log(log_file), path)
     sys.stdout.write(f"{added} new row(s) appended to {path}\n")
     return 0

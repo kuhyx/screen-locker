@@ -22,17 +22,10 @@ if TYPE_CHECKING:
 class TestWeeklyTotalUsesPerWorkoutRule:
     """The final summary must count each verified workout, not days-with-any."""
 
-    def test_multiple_same_day_workouts_all_count(
+    def test_same_day_extras_move_to_later_days(
         self, tmp_path: Path, capsys: pytest.CaptureFixture
     ) -> None:
-        """One day with 2 manual + 3 verified entries = 5, not capped at 1.
-
-        Regression test: the summary used to derive its total from a
-        per-day checkmark count (max 1 per day), undercounting any day
-        holding more than one counted workout — exactly what multi-workout
-        days are supposed to support. Also covers manual workouts counting
-        individually (no once-per-day collapse), same as verified ones.
-        """
+        """Five workouts today count one today; the other four wait their day."""
 
         today = datetime.now(tz=UTC).astimezone().date().isoformat()
         log_file = tmp_path / "log.json"
@@ -60,4 +53,4 @@ class TestWeeklyTotalUsesPerWorkoutRule:
         ):
             run_status(locker)
         out = capsys.readouterr().out
-        assert "Weekly minimum met exactly (5/5)." in out
+        assert "Need 4 more to reach the minimum (5)." in out

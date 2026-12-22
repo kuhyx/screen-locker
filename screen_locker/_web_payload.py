@@ -24,14 +24,13 @@ from screen_locker._armed_state import (
     systemctl_available,
 )
 from screen_locker._decision_log import DECISION_LOG_FILE, read_decisions
-from screen_locker._log_io import load_workout_log
 from screen_locker._queue_state import read_queue_wait
 from screen_locker._status_data import gather_status
 from screen_locker._status_projection import (
     compliance_state_word,
     format_summary_line,
 )
-from screen_locker._weekly_check import count_day_credits
+from screen_locker._weekly_check import count_day_credits, load_credited_log
 
 _logger = logging.getLogger(__name__)
 
@@ -60,7 +59,7 @@ def workout_credits_today(*, now: datetime | None = None) -> int:
     """
     moment = now if now is not None else datetime.now(tz=UTC).astimezone()
     today = moment.date().isoformat()
-    entries = load_workout_log(LOG_FILE).get(today, [])
+    entries = load_credited_log(LOG_FILE).get(today, [])
     return count_day_credits(today, [e for e in entries if isinstance(e, dict)])
 
 

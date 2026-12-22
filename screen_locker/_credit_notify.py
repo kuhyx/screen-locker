@@ -104,3 +104,8 @@ def notify_workout_credit(
     """Notify a newly earned workout credit. Never raises."""
     body = credit_body(before, after, reward)
     return send_notification(TITLE, body)
+
+
+def notify_workout_moved(day: str) -> bool:
+    """Notify that an extra workout counts for ``day`` instead. Never raises."""
+    return send_notification(TITLE, f"\N{RIGHTWARDS ARROW} {day}")

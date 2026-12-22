@@ -25,10 +25,9 @@ import earned_time
 from screen_locker._earned import first_credits, gate_answers, registry
 from screen_locker._earned_progress import progress_for
 from screen_locker._grace_floor import first_done_at
-from screen_locker._log_io import load_workout_log
 from screen_locker._rest_day import is_rest_day
 from screen_locker._sick import is_sick
-from screen_locker._weekly_check import count_day_credits
+from screen_locker._weekly_check import count_day_credits, load_credited_log
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -139,7 +138,7 @@ def day_credit_count(log_file: Path | None, day: date) -> int:
     if log_file is None:
         return 0
     iso = day.isoformat()
-    entries = load_workout_log(log_file).get(iso, [])
+    entries = load_credited_log(log_file).get(iso, [])
     return count_day_credits(iso, [e for e in entries if isinstance(e, dict)])
 
 

@@ -52,10 +52,9 @@ from screen_locker._gate_bonus import (
     reset_stamps,
 )
 from screen_locker._grace_floor import save_lift
-from screen_locker._log_io import load_workout_log
 from screen_locker._shutdown_target import gather
 from screen_locker._sick import is_sick
-from screen_locker._weekly_check import count_day_credits
+from screen_locker._weekly_check import count_day_credits, load_credited_log
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -93,7 +92,7 @@ def today_credit_count(log_file: Path, today: str) -> int:
     Counted with the same :func:`~screen_locker._weekly_check.count_day_credits`
     rule as the weekly total, so a workout recorded twice earns once.
     """
-    entries = load_workout_log(log_file).get(today, [])
+    entries = load_credited_log(log_file).get(today, [])
     return count_day_credits(today, [e for e in entries if isinstance(e, dict)])
 
 

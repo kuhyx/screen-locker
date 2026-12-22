@@ -169,6 +169,11 @@ def credit_session(record_id: str, payload: Mapping[str, object]) -> PokeOutcome
         )
         _logger.warning("Workout poke not credited: %s", reason)
         return PokeOutcome(ok=True, credited=False, duplicate=False, reason=reason)
+    moved_to = results[0].moved_to
+    if moved_to:
+        reason = f"today already has a workout; this one counts for {moved_to}"
+        _logger.info("Workout poke session %s: %s", record_id, reason)
+        return PokeOutcome(ok=True, credited=True, duplicate=False, reason=reason)
     _logger.info("Workout poke credited session %s", record_id)
     return PokeOutcome(
         ok=True, credited=True, duplicate=False, reason="workout credited"

@@ -22,9 +22,8 @@ import freedays
 from gatelock.log_integrity import compute_entry_hmac, verify_entry_hmac
 
 from screen_locker._day import today_str
-from screen_locker._log_io import load_workout_log
 from screen_locker._sick import stands_down_workout
-from screen_locker._weekly_check import RELAXED_DAY_SKIP_TYPE
+from screen_locker._weekly_check import RELAXED_DAY_SKIP_TYPE, load_credited_log
 
 if TYPE_CHECKING:
     from datetime import date
@@ -68,7 +67,7 @@ def has_logged_today(log_file: Path, *, today: str | None = None) -> bool:
     """
     entries = [
         entry
-        for entry in load_workout_log(log_file).get(today or _today_str(), [])
+        for entry in load_credited_log(log_file).get(today or _today_str(), [])
         if entry.get("workout_data", {}).get("type") != RELAXED_DAY_SKIP_TYPE
     ]
     if not entries:
@@ -93,7 +92,7 @@ def is_relaxed_day_skipped_today(log_file: Path, *, today: str | None = None) ->
     tick and re-shows the popup, since ``is_relaxed_day`` is a pure date
     check with no memory of a same-day dismissal on its own.
     """
-    entries = load_workout_log(log_file).get(today or _today_str(), [])
+    entries = load_credited_log(log_file).get(today or _today_str(), [])
     return any(
         entry.get("workout_data", {}).get("type") == RELAXED_DAY_SKIP_TYPE
         for entry in entries

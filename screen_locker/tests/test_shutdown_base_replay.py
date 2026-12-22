@@ -210,10 +210,10 @@ class TestResetReplaysTodaysCredit:
             base, base, 300, restore=True
         )
 
-    def test_earned_hours_are_capped_at_the_restore_ceiling(
+    def test_extra_workouts_do_not_raise_the_day_they_were_done(
         self, tmp_path: Path
     ) -> None:
-        """base + 2h football + 3 extra workouts > 23 under either base; clamped."""
+        """Three extras move to the next days: the reset pays the first only."""
         entries = [
             *_real_2026_09_13(),
             _manual("manual:2026-09-13T12:00"),
@@ -223,8 +223,12 @@ class TestResetReplaysTodaysCredit:
         log = _write_log(tmp_path / "log.json", today_str(), entries)
         mixin = self._mixin()
         assert reset_to_base_if_new_day(self._state(tmp_path), mixin, log_file=log)
-        mixin._write_shutdown_config.assert_called_once_with(
-            1380, 1380, 300, restore=True
+        alone = self._mixin()
+        one = _write_log(tmp_path / "one.json", today_str(), _real_2026_09_13())
+        assert reset_to_base_if_new_day(tmp_path / "s2.json", alone, log_file=one)
+        assert (
+            mixin._write_shutdown_config.call_args
+            == alone._write_shutdown_config.call_args
         )
 
     def test_state_file_records_only_the_date(self, tmp_path: Path) -> None:

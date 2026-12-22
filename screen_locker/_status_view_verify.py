@@ -224,8 +224,8 @@ class PhoneCheckMixin:
 
         Shared by the "Check Phone" verify path and the "Log Manual Workout"
         path so both report the reward identically: the base +2h shutdown push
-        for the day's first workout, the +1h bonus for an additional same-day
-        verified workout — or a note when this exact
+        for the day's first workout, the day an additional same-day
+        workout moved to — or a note when this exact
         workout was already recorded today (idempotent, no new credit).
         """
         lines = [header]
@@ -233,6 +233,8 @@ class PhoneCheckMixin:
             # Was "(Already recorded today — no additional credit.)".
             lines.append(f"{g.OK}{g.OK} {g.GIFT}0")
             return lines
+        if credit.moved_to:
+            lines.append(f"{g.LIFT} \N{RIGHTWARDS ARROW} {credit.moved_to}")
         if credit.shutdown_adjusted:
             lines.append(f"{g.SHUTDOWN} {g.GIFT}{span(120)}")
         if credit.extra_bonus_delta > 0:

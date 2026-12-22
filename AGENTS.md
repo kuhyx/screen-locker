@@ -78,6 +78,18 @@ refuses (`refuse_foreign_copy`) when a copy other than the live one would
 write `/etc/shutdown-schedule.conf`. Live-check a change in a worktree
 against fixtures, never by running its modes on this PC.
 
+## An extra workout moves to the next day
+
+Since 2026-12-22 (kuhy) a day counts one workout. A second one moves to the
+next day without a workout and is granted there as its first (lock, weekly
+count, shutdown, gaming); it adds nothing tonight. A day's own workout always
+stays, so working out on a covered day pushes the extra one day further.
+`_weekly_check.roll_extras` derives this on read; `log.json` keeps the day the
+workout was done. "Does this day count" readers use `load_credited_log`;
+budget, sync and kcal readers use `load_workout_log`. `_extra_settle` re-dates
+the signed ledger row and tells the live credit which day gained. Days before
+`EXTRA_ROLLOVER_FROM` still stack extras (+1h).
+
 ## Every credit adds to tonight's shutdown, whenever it lands
 
 A credit adds its reward to tonight's config even after that shutdown passed:

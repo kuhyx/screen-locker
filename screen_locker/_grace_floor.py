@@ -23,8 +23,7 @@ import earned_time
 from screen_locker._constants import GRACE_STATE_FILE
 from screen_locker._day import today_str
 from screen_locker._earned import first_credit_time, gate_earners
-from screen_locker._log_io import load_workout_log
-from screen_locker._weekly_check import credit_key, day_workout_index
+from screen_locker._weekly_check import credit_key, day_workout_index, load_credited_log
 from screen_locker._workout_ledger import entry_done_at
 
 if TYPE_CHECKING:
@@ -39,7 +38,7 @@ def workout_done_at(log_file: Path, day: date) -> float | None:
     """The completion time of ``day``'s first counted workout, if any."""
     iso = day.isoformat()
     entries = [
-        e for e in load_workout_log(log_file).get(iso, []) if isinstance(e, dict)
+        e for e in load_credited_log(log_file).get(iso, []) if isinstance(e, dict)
     ]
     siblings = day_workout_index(entries)
     times = [

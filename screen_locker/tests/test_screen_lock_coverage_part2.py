@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import date, timedelta
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from screen_locker import _glyphs as g
+from screen_locker._day import today_str
 from screen_locker.tests._unlock_helpers import setup_unlock
 
 if TYPE_CHECKING:
@@ -18,13 +20,13 @@ if TYPE_CHECKING:
 class TestUnlockScreenExtras:
     """unlock_screen's extra-workout bonus and streak display."""
 
-    def test_extra_workout_bonus_shown(
+    def test_extra_workout_adds_nothing_tonight(
         self,
         mock_tk: MagicMock,
         mock_sys_exit: MagicMock,
         tmp_path: Path,
     ) -> None:
-        """An additional same-day verified workout earns the +1h bonus."""
+        """An additional same-day workout counts for the next day instead."""
         locker = setup_unlock(
             mock_tk, tmp_path, weekly_count=5, seed_today_type="manual_workout"
         )
@@ -42,21 +44,16 @@ class TestUnlockScreenExtras:
         ):
             locker.unlock_screen()
 
-        locker._adjust_shutdown_time_by.assert_called_once_with(60)
+        locker._adjust_shutdown_time_by.assert_not_called()
 
-    def test_extra_bonus_delta_displayed(
+    def test_extra_workout_shows_the_day_it_moved_to(
         self,
         mock_tk: MagicMock,
         mock_sys_exit: MagicMock,
         tmp_path: Path,
     ) -> None:
-        """extra_bonus_delta > 0 → _text shows the barbell and the +1h gift."""
+        """_text shows the barbell and tomorrow's date."""
         locker = setup_unlock(mock_tk, tmp_path, seed_today_type="manual_workout")
-
-        # Simulate before=22:00, after=23:00 → delta=60
-        old_cfg = (1320, 1320, 300)
-        new_cfg = (1380, 1380, 300)
-        locker._read_shutdown_config.side_effect = [old_cfg, new_cfg, new_cfg]
 
         text_calls: list[str] = []
 
@@ -78,7 +75,8 @@ class TestUnlockScreenExtras:
         ):
             locker.unlock_screen()
 
-        assert f"{g.LIFT} {g.GIFT}1h" in text_calls
+        tomorrow = date.fromisoformat(today_str()) + timedelta(days=1)
+        assert f"{g.LIFT} → {tomorrow}" in text_calls
 
     def test_no_extra_bonus_when_adjust_fails(
         self,

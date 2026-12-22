@@ -93,6 +93,12 @@ class UnlockViewMixin:
                 role="subtitle",
                 color=self._colors.palette.warning,
             )
+        if credit.moved_to:
+            self._text(
+                f"{g.LIFT} \N{RIGHTWARDS ARROW} {credit.moved_to}",
+                role="subtitle",
+                color=self._colors.palette.warning,
+            )
         streak = current_streak(EXTRA_BENEFITS_FILE)
         if streak >= 1:
             self._text(

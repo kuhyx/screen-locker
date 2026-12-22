@@ -177,7 +177,8 @@ def existing_rows(path: Path) -> list[Any] | None:
     return rows
 
 
-def _atomic_write(path: Path, rows: list[Any]) -> None:
+def atomic_write(path: Path, rows: list[Any]) -> None:
+    """Replace the ledger with ``rows`` in one step."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".ledger-", suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -223,7 +224,7 @@ def append_rows(
                 return 0
             for row in fresh:
                 row["hmac"] = earned_time.entry_signature(row, key)
-            _atomic_write(target, [*existing, *fresh])
+            atomic_write(target, [*existing, *fresh])
     except (OSError, ValueError) as exc:
         _logger.warning("Workout ledger %s NOT updated: %s", target, exc)
         return 0

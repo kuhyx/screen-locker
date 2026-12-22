@@ -12,7 +12,7 @@ current ISO week (Mon-Sun).
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -22,6 +22,7 @@ from screen_locker._log_io import load_workout_log
 from screen_locker._workday_penalty import workday_penalty_today
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
 
 _logger = logging.getLogger(__name__)
@@ -75,6 +76,11 @@ STRONGLIFTS_INGESTION_TYPES: frozenset[str] = frozenset(
 # the rest of the calendar day. Deliberately NOT in COUNTED_WORKOUT_TYPES —
 # it's a UI-dismissal marker, not a workout, same treatment as heat_skip.
 RELAXED_DAY_SKIP_TYPE: str = "relaxed_day_skip"
+
+# From this day on, a day counts ONE workout and every further one moves to the
+# next day without a workout of its own (see roll_extras). Earlier days keep
+# the old rule (extras stacked on their own day), so no past week changes.
+EXTRA_ROLLOVER_FROM: str = "2026-12-22"
 
 
 def is_relaxed_day(*, today: datetime | None = None) -> bool:
@@ -183,6 +189,80 @@ def count_day_credits(date_str: str, entries: Iterable[Mapping[str, Any]]) -> in
     return len(keys)
 
 
+def _split_first_slot(
+    day: str, entries: Sequence[dict[str, Any]]
+) -> tuple[list[dict[str, Any]], list[list[dict[str, Any]]]]:
+    """``day``'s entries that stay, and the entries of each further credit slot.
+
+    Entries that earn no credit (a skip marker) always stay. A slot's entries
+    (the two StrongLifts copies of one session) move together.
+    """
+    siblings = day_workout_index(entries)
+    stay: list[dict[str, Any]] = []
+    slots: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for index, entry in enumerate(entries):
+        key = credit_key(day, index, entry, siblings)
+        if key is None or key == next(iter(slots), key):
+            stay.append(entry)
+        if key is not None:
+            slots.setdefault(key, []).append(entry)
+    return stay, list(slots.values())[1:]
+
+
+def roll_extras(
+    logs: Mapping[str, Sequence[dict[str, Any]]],
+) -> dict[str, list[dict[str, Any]]]:
+    """``logs`` with every extra workout moved to the day it counts for.
+
+    kuhy, 2026-12-22: a second workout on a day that already has one moves to
+    the next day and is granted there. A day's own first workout always stays;
+    extras wait, oldest first, for the next day without one, so working out on
+    a day an extra had already covered pushes that extra one day further.
+
+    Derived, never stored: ``log.json`` keeps each entry on the day it was
+    done, which is what the manual budget, the phone sync and the kcal readers
+    need. Entries are passed through unmodified, so their HMAC still verifies.
+    """
+    rolled: dict[str, list[dict[str, Any]]] = {}
+    pending: dict[str, Sequence[dict[str, Any]]] = {}
+    for day, entries in logs.items():
+        if day < EXTRA_ROLLOVER_FROM or not _is_day(day):
+            rolled[day] = list(entries)
+        else:
+            pending[day] = entries
+    waiting: list[list[dict[str, Any]]] = []
+    day = min(pending, default="")
+    while pending or waiting:
+        if not waiting and day not in pending:
+            day = min(pending)
+        own = pending.pop(day, [])
+        stay, extras = _split_first_slot(day, own)
+        if waiting and count_day_credits(day, own) == 0:
+            stay = [*stay, *waiting.pop(0)]
+        waiting.extend(extras)
+        rolled[day] = stay
+        day = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    return rolled
+
+
+def _is_day(value: str) -> bool:
+    """Whether a log key is a real date; a bad key is left where it is."""
+    try:
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError as exc:
+        _logger.warning("Workout log key %r is not a date (%s); not rolled", value, exc)
+        return False
+
+
+def load_credited_log(log_file: Path) -> dict[str, list[dict[str, Any]]]:
+    """The log as it COUNTS: :func:`roll_extras` over ``load_workout_log``.
+
+    Every "does this day have a workout / how many" reader uses this. What was
+    DONE on a day (budget, sync, kcal) stays with ``load_workout_log``.
+    """
+    return roll_extras(load_workout_log(log_file))
+
+
 def count_weekly_workouts(
     log_file: Path,
     *,
@@ -191,7 +271,8 @@ def count_weekly_workouts(
     """Count distinct workout credits in the current ISO week.
 
     Credits are decided by :func:`credit_key`: verified runs and manual
-    workouts count individually, so multiple on one day all count, while the
+    workouts count individually, an extra one on the day it moved to
+    (:func:`roll_extras`), while the
     two StrongLifts ingestion paths share one slot per day so a single session
     recorded twice is credited once. Manual workouts are rate-limited
     separately by the manual-workout budget
@@ -210,7 +291,7 @@ def count_weekly_workouts(
     today_date = dt.date()
 
     count = 0
-    for date_str, entries in load_workout_log(log_file).items():
+    for date_str, entries in load_credited_log(log_file).items():
         try:
             entry_date = (
                 datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=UTC).date()

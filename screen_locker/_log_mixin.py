@@ -14,6 +14,7 @@ from gatelock.log_integrity import compute_entry_hmac
 from screen_locker import _compliance_state
 from screen_locker._bonus_lock import bonus_lock
 from screen_locker._day import today_str
+from screen_locker._extra_settle import settle_extras
 from screen_locker._log_io import load_workout_log
 from screen_locker._manual_workout import MANUAL_WORKOUT_TYPE, manual_sync_record_id
 from screen_locker._walk_supersede import drop_superseded
@@ -177,6 +178,8 @@ def _write_signed_entry_locked(
         # A GPS walk landing here may have just replaced a manual one: pull
         # that one's ledger row and tombstone it for the phone right away.
         settle_superseded(logs)
+        # An extra workout counts for a later day: re-date its row too.
+        settle_extras(logs)
     return RecordResult(appended=True, prior_entries=prior)
 
 

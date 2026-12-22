@@ -21,8 +21,13 @@ from screen_locker._constants import SHUTDOWN_BASE_FILE
 from screen_locker._credit_slot import CreditSlot, credit_slot, locked_shutdown_state
 from screen_locker._day import today_str
 from screen_locker._earned import extra_minutes, first_minutes
+from screen_locker._extra_settle import gained_day
 from screen_locker._rest_day import is_rest_day
-from screen_locker._weekly_check import COUNTED_WORKOUT_TYPES, count_weekly_workouts
+from screen_locker._weekly_check import (
+    COUNTED_WORKOUT_TYPES,
+    EXTRA_ROLLOVER_FROM,
+    count_weekly_workouts,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -54,6 +59,8 @@ class WorkoutCreditResult:
     extra_bonus_delta: int
     weekly_count: int
     already_counted_today: bool
+    # The later day an extra workout counts for (ISO); it pays nothing tonight.
+    moved_to: str | None = None
 
 
 class WorkoutCreditMixin:
@@ -96,8 +103,10 @@ class WorkoutCreditMixin:
 
         * first counted workout of the day → base **+2h** (cap 23:00);
         * an additional same-day counted workout (verified OR manual) →
-          **+1h** (cap midnight) — manual workouts stack exactly like
-          verified ones; the manual-workout rate budget is the only limiter.
+          nothing tonight: it moves to the next day without a workout and is
+          that day's first (``_weekly_check.roll_extras``), paid by that day's
+          reset. An extra for a past day that lands on today pays here.
+          Days before ``EXTRA_ROLLOVER_FROM`` keep the old **+1h**.
         """
         weekly_count = count_weekly_workouts(self.log_file)
         # Slot-based, exactly like the daily reset (credit_key): the two
@@ -119,7 +128,16 @@ class WorkoutCreditMixin:
                 weekly_count=weekly_count,
                 already_counted_today=True,
             )
-        first_counted_today = slot is CreditSlot.FIRST
+        counts_for = (
+            None
+            if slot is CreditSlot.NONE
+            else gained_day(self.log_file, self.workout_data)
+        )
+        if counts_for is not None and counts_for > today_str():
+            return self._credit_moved(counts_for, weekly_count)
+        first_counted_today = slot is CreditSlot.FIRST or (
+            counts_for is not None and counts_for >= EXTRA_ROLLOVER_FROM
+        )
 
         shutdown_adjusted = False
         extra_bonus_delta = 0
@@ -161,6 +179,23 @@ class WorkoutCreditMixin:
             extra_bonus_delta=extra_bonus_delta,
             weekly_count=weekly_count,
             already_counted_today=False,
+        )
+
+    def _credit_moved(self, day: str, weekly_count: int) -> WorkoutCreditResult:
+        """Report a workout that counts for a later ``day``: nothing tonight."""
+        _logger.info(
+            "Extra workout %s (%s): today already has one, so it counts for %s",
+            self.workout_data.get("type", ""),
+            self.workout_data.get("source", ""),
+            day,
+        )
+        _credit_notify.notify_workout_moved(day)
+        return WorkoutCreditResult(
+            shutdown_adjusted=False,
+            extra_bonus_delta=0,
+            weekly_count=weekly_count,
+            already_counted_today=False,
+            moved_to=day,
         )
 
     def _notify_credit(

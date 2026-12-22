@@ -50,7 +50,6 @@ from screen_locker._extra_benefits import (
     has_extended_early_bird,
     week_rewards,
 )
-from screen_locker._log_io import load_workout_log
 from screen_locker._morning_session import has_workout_skip_today
 from screen_locker._night_lockdown import tonights_lockdown
 from screen_locker._sick import workout_standdown_dates
@@ -59,6 +58,7 @@ from screen_locker._weekly_check import (
     WEEKLY_WORKOUT_MINIMUM,
     count_day_credits,
     is_relaxed_day,
+    load_credited_log,
 )
 
 _DEFAULT_LOG_FILE = Path(__file__).resolve().parent / "log.json"
@@ -103,7 +103,7 @@ def _day_status(
 
 def _week_days(log_file: Path, *, today_local: datetime) -> tuple[DayStatus, ...]:
     """Return this ISO week's days from Monday through today."""
-    log_data = load_workout_log(log_file)
+    log_data = load_credited_log(log_file)
     sick_days = workout_standdown_dates()
     today_date = today_local.date()
     monday = today_date - timedelta(days=today_date.weekday())
