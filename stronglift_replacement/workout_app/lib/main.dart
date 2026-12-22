@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show HttpOverrides, Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 // Framework material, for its MaterialLocalizations delegate only: material_ui
 // ships its own MaterialLocalizations type, so a package that still calls the
 // framework `showDialog` (crdt_sync_flutter did) finds none and throws a null
@@ -33,6 +34,9 @@ import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/sync_device_id.dart';
 import 'package:workout_app/services/sync_service.dart';
 import 'package:workout_app/services/workout_resync.dart';
+import 'package:workout_app/site/site_start_stub.dart'
+    if (dart.library.js_interop) 'package:workout_app/site/site_start.dart';
+import 'package:workout_app/site_app.dart';
 import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_landing.dart';
 
@@ -47,6 +51,11 @@ void main(List<String> args) async {
   // where there is no service, and skipping it would mean the workout screen
   // silently never hears a notification button press.
   FlutterForegroundTask.initCommunicationPort();
+  // The browser version has no phone, PC or backend to start up.
+  if (siteApp) {
+    await startSite(const WorkoutApp());
+    return;
+  }
   // Must precede runApp: the UI reads this to decide whether to offer
   // any way out of the workout.
   lockModeEnabled = parseLockMode(args);
@@ -200,7 +209,7 @@ class _WorkoutAppState extends State<WorkoutApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // The socket is never started on Linux (see main()): nothing to restart.
-    if (Platform.isLinux || Sandbox.enabled) return;
+    if (kIsWeb || Platform.isLinux || Sandbox.enabled) return;
     switch (state) {
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
@@ -230,7 +239,7 @@ class _WorkoutAppState extends State<WorkoutApp> with WidgetsBindingObserver {
         DefaultWidgetsLocalizations.delegate,
       ],
       home: RunLanding(
-        owed: Platform.isAndroid ? runIsOwed : null,
+        owed: !kIsWeb && Platform.isAndroid ? runIsOwed : null,
         child: HomeScreen(openRunOnLaunch: widget.resumeRun),
       ),
       // The one thing that must never be mistaken for the daily build: a

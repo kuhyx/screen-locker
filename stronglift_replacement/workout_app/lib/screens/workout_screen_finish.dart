@@ -71,7 +71,7 @@ extension _WorkoutScreenFinish on _WorkoutScreenState {
     // sync push below (never after it); the PC dedups by record id, so
     // whichever lands first credits and the other reads as a duplicate.
     // Bounded to 2 s and never throws.
-    final pcPoke = PcPokeService().poke(session);
+    final pcPoke = siteApp ? null : PcPokeService().poke(session);
     SandboxLog.event('pc poke started', {
       'ms_since_tap': sinceTap.elapsedMilliseconds,
     });

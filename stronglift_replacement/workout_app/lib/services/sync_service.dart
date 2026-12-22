@@ -2,10 +2,12 @@
 library;
 
 import 'dart:io';
+
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:path_provider/path_provider.dart';
 import 'package:workout_app/models/workout_session.dart';
 import 'package:workout_app/services/http_server_service.dart';
+import 'package:workout_app/site_app.dart';
 
 /// Path on the phone's external storage where the PC reads workout data.
 const String kSyncFilePath = '/sdcard/workout_result.json';
@@ -21,6 +23,8 @@ class SyncService {
   ///
   /// Falls back to app-external directory if /sdcard/ is not writable.
   Future<SyncResult> writeWorkoutResult(WorkoutSession session) async {
+    // The workout is already in the history; a browser has no file to write.
+    if (siteApp) return const SyncResult(success: true, path: 'this browser');
     final json = session.toJsonString();
 
     // Always update the in-app HTTP server so the PC can read via WiFi.

@@ -207,7 +207,7 @@ extension StorageServiceSchema on StorageService {
   // plugin, Linux desktop has no such plugin and uses an XDG directory under
   // the FFI factory wired up in main().
   Future<String> _databaseDirectory() async {
-    if (Platform.isLinux) {
+    if (!kIsWeb && Platform.isLinux) {
       final dir = await getApplicationSupportDirectory();
       return dir.path;
     }

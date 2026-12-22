@@ -25,6 +25,7 @@ import 'package:workout_app/services/google_sign_in_backend.dart';
 import 'package:workout_app/services/pc_pairing.dart';
 import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
+import 'package:workout_app/site_app.dart';
 import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/data_transfer_buttons.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
@@ -223,6 +224,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 20),
                 _SoundSection(enabled: _soundEnabled, onChanged: _setSound),
+                if (!siteApp) ...[
                 const SizedBox(height: 20),
                 _SyncSection(
                   restoredCount: _restoredCount,
@@ -236,6 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   storageGranted: _storageGranted,
                   onGrantStorage: _grantStorage,
                 ),
+                ],
                 if (Sandbox.enabled) ...[
                   const SizedBox(height: 20),
                   const _SandboxSection(),

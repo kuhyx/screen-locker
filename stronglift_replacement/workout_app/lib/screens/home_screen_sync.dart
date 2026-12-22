@@ -13,6 +13,7 @@ extension _HomeScreenSync on _HomeScreenState {
   /// [PushResult] rather than an exception, and the card is where that
   /// reason finally becomes visible to the user.
   Future<void> _refreshSyncStatus() async {
+    if (siteApp) return; // no sync, so no sync card
     if (_syncing) return; // a tick is already in flight
     _syncing = true;
     final storage = StorageService.instance;

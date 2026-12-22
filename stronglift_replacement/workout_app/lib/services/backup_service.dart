@@ -14,9 +14,11 @@ library;
 
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show MissingPluginException;
 import 'package:permission_handler/permission_handler.dart';
+import 'package:workout_app/site_app.dart';
 
 part 'backup_service_session.dart';
 
@@ -75,6 +77,7 @@ class BackupService {
   /// than surfacing anything useful. "No permission" is also the truthful
   /// answer there: the test host has no `/sdcard` to write to.
   Future<bool> hasStoragePermission() async {
+    if (siteApp) return false; // no files in a browser
     try {
       return await Permission.manageExternalStorage.isGranted;
     } on MissingPluginException catch (error) {
@@ -113,6 +116,7 @@ class BackupService {
   ///
   /// Returns true if the backup was written.
   Future<bool> export(Map<String, dynamic> data) async {
+    if (siteApp) return false;
     try {
       final dir = Directory(baseDir);
       if (!dir.existsSync()) {
@@ -142,6 +146,7 @@ class BackupService {
   /// means a restore is about to fall through to defaults and silently lose
   /// real data. The second must never pass unnoticed.
   Future<Map<String, dynamic>?> readBackup() async {
+    if (siteApp) return null;
     final f = File(_backupPath);
     try {
       if (!f.existsSync()) {

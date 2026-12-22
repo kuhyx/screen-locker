@@ -22,6 +22,7 @@ import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 import 'package:workout_app/services/desktop_config_dir.dart';
 import 'package:workout_app/services/google_sign_in_backend.dart';
+import 'package:workout_app/site_app.dart';
 
 part 'firebase_backend_desktop.dart';
 part 'firebase_backend_google.dart';
@@ -88,6 +89,7 @@ SecureCredentialStore credentialStore() {
 
 /// Reads the per-device account, or null when sync has not been set up.
 Future<FirebaseAccount?> loadAccount() async {
+  if (siteApp) return null; // the browser version never signs in
   // Linux desktop reads the shared PC credential instead of the keystore,
   // so a fresh desktop install is connected the moment it starts.
   if (Platform.isLinux) return await _accountFromDesktopConfig();

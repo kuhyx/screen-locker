@@ -11,6 +11,7 @@ extension BackupServiceSession on BackupService {
   /// Best-effort like [export]; see the library doc for the security
   /// trade-off this represents.
   Future<void> exportSyncToken(String token) async {
+    if (siteApp) return;
     try {
       final f = File(_syncTokenPath);
       if (token.isEmpty) {
@@ -37,6 +38,7 @@ extension BackupServiceSession on BackupService {
   /// app-private storage — an uninstall, or `pm clear` — no longer costs the
   /// user the workout they are standing in the middle of.
   Future<void> exportActiveSession(Map<String, dynamic>? data) async {
+    if (siteApp) return;
     try {
       final f = File(_activeSessionPath);
       if (data == null) {
@@ -60,6 +62,7 @@ extension BackupServiceSession on BackupService {
 
   /// Returns the mirrored in-progress session, or null if none / unreadable.
   Future<Map<String, dynamic>?> readActiveSession() async {
+    if (siteApp) return null;
     try {
       final f = File(_activeSessionPath);
       if (!f.existsSync()) return null;
@@ -77,6 +80,7 @@ extension BackupServiceSession on BackupService {
 
   /// Returns the mirrored sync token, or null if none exists / unreadable.
   Future<String?> readSyncToken() async {
+    if (siteApp) return null;
     try {
       final f = File(_syncTokenPath);
       if (!f.existsSync()) return null;

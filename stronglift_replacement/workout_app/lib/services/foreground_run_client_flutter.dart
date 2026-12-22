@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:workout_app/sandbox/sandbox.dart';
 import 'package:workout_app/services/break_notification_text.dart';
@@ -27,7 +28,7 @@ class FlutterForegroundRunClient implements ForegroundRunClient {
   FlutterForegroundRunClient();
 
   @override
-  bool get isSupported => Platform.isAndroid;
+  bool get isSupported => !kIsWeb && Platform.isAndroid;
 
   // Platform-channel passthroughs. `flutter test` runs on Linux, where
   // isSupported is false and none of this is reachable; the decisions that

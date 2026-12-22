@@ -18,6 +18,7 @@ import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/sync_status.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
+import 'package:workout_app/site_app.dart';
 import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/sync_status_card.dart';
 
@@ -166,6 +167,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: colorScheme.surfaceContainerHigh,
         // textgate: no title (was "Workout Tracker"); the app is the app.
         actions: [
+          if (!siteApp) ...[
           IconButton(
             key: const Key('home_run'),
             icon: Icon(
@@ -187,6 +189,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+          ],
           IconButton(
             icon: Icon(
               Icons.history,
