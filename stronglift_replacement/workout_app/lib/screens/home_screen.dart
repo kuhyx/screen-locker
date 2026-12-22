@@ -18,6 +18,7 @@ import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/sync_status.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
+import 'package:workout_app/site/workout_lock_demo.dart';
 import 'package:workout_app/site_app.dart';
 import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/sync_status_card.dart';
@@ -168,27 +169,27 @@ class _HomeScreenState extends State<HomeScreen> {
         // textgate: no title (was "Workout Tracker"); the app is the app.
         actions: [
           if (!siteApp) ...[
-          IconButton(
-            key: const Key('home_run'),
-            icon: Icon(
-              Icons.directions_run,
-              color: colorScheme.onSurface,
-              semanticLabel: 'run',
+            IconButton(
+              key: const Key('home_run'),
+              icon: Icon(
+                Icons.directions_run,
+                color: colorScheme.onSurface,
+                semanticLabel: 'run',
+              ),
+              onPressed: _openRun,
             ),
-            onPressed: _openRun,
-          ),
-          IconButton(
-            icon: Icon(
-              Icons.edit_note,
-              color: colorScheme.onSurface,
-              semanticLabel: 'Log manual workout',
-            ),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const ManualWorkoutScreen(),
+            IconButton(
+              icon: Icon(
+                Icons.edit_note,
+                color: colorScheme.onSurface,
+                semanticLabel: 'Log manual workout',
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ManualWorkoutScreen(),
+                ),
               ),
             ),
-          ),
           ],
           IconButton(
             icon: Icon(
@@ -215,6 +216,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+      floatingActionButton: siteLockDemoButton,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : Padding(

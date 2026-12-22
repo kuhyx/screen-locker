@@ -154,38 +154,45 @@ class ExerciseTile extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            // A Row, not a Wrap: a set row that spilled onto a second line
-            // would change the tile's height, and a Row overflowing fails
-            // loudly in tests instead.
+            // One line at every width: a Wrap would change the height, so
+            // five sets on a narrow phone shrink to fit instead.
             if (paused)
               _PausedRow(until: state.pausedUntil!, color: onHeaderMuted)
             else
-              Row(
-                children: [
-                  Visibility(
-                    visible: state.hasWarmup,
-                    maintainSize: true,
-                    maintainAnimation: true,
-                    maintainState: true,
-                    child: _WarmupCircle(
-                      semanticLabel: '${exercise.name} warmup',
-                      warmupWeight: exercise.warmupWeight,
-                      tapped: warmupTapped,
-                      onTap: onTapWarmup,
-                    ),
+              SizedBox(
+                height: setRowHeight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Visibility(
+                        visible: state.hasWarmup,
+                        maintainSize: true,
+                        maintainAnimation: true,
+                        maintainState: true,
+                        child: _WarmupCircle(
+                          semanticLabel: '${exercise.name} warmup',
+                          warmupWeight: exercise.warmupWeight,
+                          tapped: warmupTapped,
+                          onTap: onTapWarmup,
+                        ),
+                      ),
+                      for (var s = 0; s < exercise.sets; s++) ...[
+                        const SizedBox(width: circleGap),
+                        RepCircle(
+                          semanticLabel: '${exercise.name} set ${s + 1}',
+                          targetReps: exercise.reps,
+                          doneReps: doneReps[s],
+                          tapped: tapped[s],
+                          onTap: () => onTapCircle(s),
+                          onLongPress: () => onLongPressCircle(s),
+                        ),
+                      ],
+                    ],
                   ),
-                  for (var s = 0; s < exercise.sets; s++) ...[
-                    const SizedBox(width: circleGap),
-                    RepCircle(
-                      semanticLabel: '${exercise.name} set ${s + 1}',
-                      targetReps: exercise.reps,
-                      doneReps: doneReps[s],
-                      tapped: tapped[s],
-                      onTap: () => onTapCircle(s),
-                      onLongPress: () => onLongPressCircle(s),
-                    ),
-                  ],
-                ],
+                ),
               ),
             // Color inherited from the shared dividerTheme (line-dark).
             const Divider(height: 20),

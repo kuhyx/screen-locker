@@ -47,6 +47,39 @@ Color _cardColor(WidgetTester tester) =>
 
 void main() {
   group('ExerciseTile', () {
+    testWidgets('five sets fit a narrow phone', (tester) async {
+      const five = Exercise(name: 'Squat', sets: 5, reps: 5, weight: 20.0);
+      for (final width in [360.0, 390.0]) {
+        await tester.binding.setSurfaceSize(Size(width, 800));
+        var last = -1;
+        await tester.pumpWidget(
+          _wrap(
+            ExerciseTile(
+              exercise: five,
+              state: ExerciseState.initial(five),
+              tapped: List.filled(5, false),
+              doneReps: List.filled(5, 5),
+              warmupTapped: false,
+              onTapCircle: (s) => last = s,
+              onLongPressCircle: (_) {},
+              onTapWarmup: () {},
+              onSettingsChanged: (_) {},
+              onDeload: () async => null,
+              onTargetChange: (_, __, ___) async => null,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(find.byType(RepCircle).last).right,
+          lessThanOrEqualTo(tester.getRect(find.byType(Card)).right),
+        );
+        await tester.tap(find.byType(RepCircle).last);
+        expect(last, 4);
+      }
+      await tester.binding.setSurfaceSize(null);
+    });
+
     testWidgets('shows exercise name and weight info', (tester) async {
       await tester.pumpWidget(_wrap(_tile()));
       expect(find.text('Squat'), findsOneWidget);
