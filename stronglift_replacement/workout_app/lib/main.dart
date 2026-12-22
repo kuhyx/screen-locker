@@ -49,8 +49,9 @@ void main(List<String> args) async {
   // The UI end of the channel the break foreground service talks back on.
   // Must precede runApp, and must happen even on Linux: the call is a no-op
   // where there is no service, and skipping it would mean the workout screen
-  // silently never hears a notification button press.
-  FlutterForegroundTask.initCommunicationPort();
+  // silently never hears a notification button press. Not in the browser
+  // version: the port is an isolate port, which throws there.
+  if (!siteApp) FlutterForegroundTask.initCommunicationPort();
   // The browser version has no phone, PC or backend to start up.
   if (siteApp) {
     await startSite(const WorkoutApp());
