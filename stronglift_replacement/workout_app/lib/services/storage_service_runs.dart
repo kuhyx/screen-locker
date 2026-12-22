@@ -40,6 +40,23 @@ const _runsTables = [
   ''',
 ];
 
+/// Settings key: comma-separated ids of the runs already gap-checked.
+const _gapCheckedKey = 'run_gaps_checked';
+
+void _insertPoints(Batch batch, RunTrack track) {
+  for (final (seq, p) in track.points.indexed) {
+    batch.insert('run_points', {
+      'run_id': track.id,
+      'seq': seq,
+      'time_ms': p.time.millisecondsSinceEpoch,
+      'lat': p.latitude,
+      'lon': p.longitude,
+      'alt': p.altitudeM,
+      'distance_m': p.distanceM,
+    });
+  }
+}
+
 /// Run persistence.
 extension StorageServiceRuns on StorageService {
   /// Stores [track]; returns false (storing nothing) when a run with the same
@@ -81,17 +98,7 @@ extension StorageServiceRuns on StorageService {
         'tcx_sha256': tcxSha256,
       });
       final batch = txn.batch();
-      for (final (seq, p) in track.points.indexed) {
-        batch.insert('run_points', {
-          'run_id': track.id,
-          'seq': seq,
-          'time_ms': p.time.millisecondsSinceEpoch,
-          'lat': p.latitude,
-          'lon': p.longitude,
-          'alt': p.altitudeM,
-          'distance_m': p.distanceM,
-        });
-      }
+      _insertPoints(batch, track);
       await batch.commit(noResult: true);
       return true;
     });
@@ -164,6 +171,48 @@ extension StorageServiceRuns on StorageService {
     await txn.delete('run_points', where: 'run_id = ?', whereArgs: [id]);
     return await txn.delete('runs', where: 'id = ?', whereArgs: [id]) > 0;
   });
+
+  /// Ids of the runs whose GPS gaps were already looked at.
+  Future<Set<String>> gapCheckedRuns() async =>
+      (await _getSetting(_gapCheckedKey) ?? '')
+          .split(',')
+          .where((id) => id.isNotEmpty)
+          .toSet();
+
+  /// Remembers that run [id] needs no further gap filling.
+  Future<void> markRunGapChecked(String id) async {
+    final ids = {...await gapCheckedRuns(), id};
+    await _setSetting(_gapCheckedKey, ids.join(','));
+  }
+
+  /// Stores the corrected points and totals of [track]. The stored TCX hash
+  /// stays that of the original, which the import dedupes on. An app run is
+  /// uploaded again; an imported one never is.
+  Future<void> replaceRunPoints(RunTrack track) async {
+    await _db.transaction((txn) async {
+      final changed = await txn.update(
+        'runs',
+        {
+          'total_seconds': track.totalSeconds,
+          'distance_m': track.distanceM,
+          if (track.source == RunSource.app)
+            'upload_state': RunUploadState.pending.storageKey,
+        },
+        where: 'id = ?',
+        whereArgs: [track.id],
+      );
+      if (changed == 0) return; // deleted meanwhile
+      await txn.delete(
+        'run_points',
+        where: 'run_id = ?',
+        whereArgs: [track.id],
+      );
+      final batch = txn.batch();
+      _insertPoints(batch, track);
+      await batch.commit(noResult: true);
+    });
+    if (track.source == RunSource.app) unawaited(_backupNow());
+  }
 
   RunRecord _runFromRow(Map<String, Object?> r, List<RunPoint> points) =>
       RunRecord(

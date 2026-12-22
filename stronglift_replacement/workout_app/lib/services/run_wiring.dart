@@ -5,13 +5,17 @@
 /// The real parts a run is built from, installed by `main`.
 library;
 
+import 'dart:async';
+
 import 'package:audioplayers/audioplayers.dart';
+import 'package:workout_app/sandbox/sandbox.dart';
 import 'package:workout_app/sandbox/sandbox_run_replay.dart';
 import 'package:workout_app/screens/run_screen.dart';
 import 'package:workout_app/services/feedback_cues.dart';
 import 'package:workout_app/services/foreground_run_client_flutter.dart';
 import 'package:workout_app/services/run_controller.dart';
 import 'package:workout_app/services/run_engine_recorder.dart';
+import 'package:workout_app/services/run_gap_filler.dart';
 import 'package:workout_app/services/run_link.dart';
 import 'package:workout_app/services/run_saver.dart';
 import 'package:workout_app/services/run_uploader.dart';
@@ -47,4 +51,15 @@ RunController buildRunController() {
 /// Installs [buildRunController] as the run screen's default.
 void installRunWiring() {
   RunScreen.defaultControllerFactory = buildRunController;
+}
+
+/// Uploads what is pending, then draws the streets into the GPS gaps of saved
+/// runs and uploads the corrected ones. The first upload never waits for the
+/// router.
+Future<void> uploadAndFillRuns() async {
+  await RunUploader.instance.uploadPending();
+  if (Sandbox.enabled) return;
+  if (await RunGapFiller.instance.fillSaved() > 0) {
+    await RunUploader.instance.uploadPending();
+  }
 }

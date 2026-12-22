@@ -26,7 +26,6 @@ import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/run_checkpoint_location.dart';
 import 'package:workout_app/services/run_launch.dart';
 import 'package:workout_app/services/run_upload_credentials.dart';
-import 'package:workout_app/services/run_uploader.dart';
 import 'package:workout_app/services/run_wiring.dart';
 import 'package:workout_app/services/runnerup_importer.dart';
 import 'package:workout_app/services/shared_storage.dart';
@@ -107,7 +106,7 @@ void main(List<String> args) async {
   // (the sandbox never uploads, so it never imports one), then retry any run
   // still pending from an earlier launch.
   if (!Sandbox.enabled) await RunCredentialStore().importProvisionFile();
-  unawaited(RunUploader.instance.uploadPending());
+  unawaited(uploadAndFillRuns());
   installRunWiring();
   // Before the UI exists: a service left over from a crashed or force-stopped
   // workout must not sit in the status bar counting down nothing.
@@ -210,7 +209,7 @@ class _WorkoutAppState extends State<WorkoutApp> with WidgetsBindingObserver {
         unawaited(HttpServerService.instance.start());
         // The nearest thing to "connectivity came back" without a plugin:
         // retry pending run uploads and workout pushes.
-        unawaited(RunUploader.instance.uploadPending());
+        unawaited(uploadAndFillRuns());
         unawaited(WorkoutResync.instance.syncNow());
       case AppLifecycleState.inactive:
       case AppLifecycleState.hidden:

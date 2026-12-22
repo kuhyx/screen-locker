@@ -40,6 +40,26 @@ void main() {
       expect(f.points.last.link, RunLink.bridge);
     });
 
+    test('a coarse fix is taken only after a silence', () {
+      final f = _runningTo30m();
+      expect(f.add(_fix(40, 120, accuracy: 50)), FixVerdict.inaccurate);
+      expect(f.add(_fix(41, 123, accuracy: 61)), FixVerdict.inaccurate);
+      expect(f.add(_fix(41, 123, accuracy: 60)), FixVerdict.accepted);
+      expect(f.points.last.link, RunLink.bridge);
+      expect(f.distanceM, closeTo(123, 0.5));
+    });
+
+    test('a coarse step within its own accuracy earns 0 m', () {
+      final f = _runningTo30m();
+      expect(f.add(_fix(41, 30 + 50, accuracy: 55)), FixVerdict.accepted);
+      expect(f.distanceM, closeTo(30, 0.5));
+    });
+
+    test('a pause does not open the door to coarse fixes', () {
+      final f = _runningTo30m()..breakSegment();
+      expect(f.add(_fix(100, 200, accuracy: 50)), FixVerdict.inaccurate);
+    });
+
     test('the jump cap does not reject the first fix after a gap', () {
       final f = _runningTo30m();
       expect(f.add(_fix(3610, 30 + 50000)), FixVerdict.accepted);

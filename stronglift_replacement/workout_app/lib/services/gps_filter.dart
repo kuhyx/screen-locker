@@ -9,6 +9,12 @@ import 'package:workout_app/services/run_math.dart';
 /// Worst horizontal accuracy (metres, 68 % radius) a fix may report.
 const double kMaxFixAccuracyM = 25;
 
+/// Worst accuracy taken once the track has been silent for longer than
+/// [kMaxCreditGapSeconds]: after a tunnel or between towers a rough fix beats
+/// a straight line. It joins as a bridge, and credits only a running pace over
+/// a step longer than its own accuracy: jitter while standing credits nothing.
+const double kMaxCoarseFixAccuracyM = 60;
+
 /// Consecutive "too fast" fixes after which the filter concludes its anchor
 /// was the bad one and re-anchors on the newest fix.
 const int kMaxConsecutiveJumps = 5;
@@ -53,7 +59,8 @@ enum FixVerdict {
   /// Dropped: a mock-location fix (faking a run must not credit it).
   mocked,
 
-  /// Dropped: accuracy worse than [kMaxFixAccuracyM], or not a number.
+  /// Dropped: accuracy worse than [kMaxFixAccuracyM] (or, after a silence,
+  /// [kMaxCoarseFixAccuracyM]), or not a number.
   inaccurate,
 
   /// Dropped: not strictly later (whole seconds) than the last point.
@@ -111,7 +118,7 @@ class GpsFilter {
   /// Judges [fix]; an accepted fix is appended to [points].
   FixVerdict add(GpsFix fix) {
     if (fix.isMocked) return FixVerdict.mocked;
-    if (!(fix.accuracyM >= 0 && fix.accuracyM <= kMaxFixAccuracyM)) {
+    if (!(fix.accuracyM >= 0 && fix.accuracyM <= _accuracyLimit(fix.time))) {
       return FixVerdict.inaccurate;
     }
     // Whole seconds: that is all a TCX trackpoint can say.
@@ -138,7 +145,9 @@ class GpsFilter {
       fix.longitude,
     );
     if (gap > kMaxCreditGapSeconds) {
-      final credited = bridgeCredits(stepM: step, gapSeconds: gap);
+      final credited =
+          (fix.accuracyM <= kMaxFixAccuracyM || step > fix.accuracyM) &&
+          bridgeCredits(stepM: step, gapSeconds: gap);
       _accept(fix, time, credited ? step : 0, RunLink.bridge);
       return FixVerdict.accepted;
     }
@@ -152,6 +161,14 @@ class GpsFilter {
     final moving = step / gap >= kMinMovingSpeedMps;
     _accept(fix, time, moving ? step : 0, RunLink.continuous);
     return FixVerdict.accepted;
+  }
+
+  double _accuracyLimit(DateTime now) {
+    final silent =
+        _points.isNotEmpty &&
+        !_segmentBreak &&
+        now.difference(_points.last.time).inSeconds > kMaxCreditGapSeconds;
+    return silent ? kMaxCoarseFixAccuracyM : kMaxFixAccuracyM;
   }
 
   void _accept(GpsFix fix, DateTime time, double credited, RunLink link) {

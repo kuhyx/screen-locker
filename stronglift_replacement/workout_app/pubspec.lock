@@ -901,11 +901,11 @@ packages:
     dependency: "direct main"
     description:
       path: platform_location
-      ref: "platform_location-v0.1.1"
-      resolved-ref: "4623e93b20e2488b82a7f21c22abaeef35ff6f87"
+      ref: "platform_location-v0.1.2"
+      resolved-ref: e98355ae1febe0c990b8fd3a2d9539a26cca73d4
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.1.1"
+    version: "0.1.2"
   plugin_platform_interface:
     dependency: transitive
     description:
