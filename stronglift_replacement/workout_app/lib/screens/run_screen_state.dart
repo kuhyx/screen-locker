@@ -9,6 +9,7 @@ class _RunScreenState extends State<RunScreen> with WidgetsBindingObserver {
   bool _starting = false;
   bool _paceOn = false;
   bool _asking = false;
+  bool _queued = false;
   int _paceTarget = kDefaultPaceTarget;
 
   RunController _build() =>
@@ -33,8 +34,14 @@ class _RunScreenState extends State<RunScreen> with WidgetsBindingObserver {
     unawaited(c.attach());
   }
 
-  /// The notification asked for the finish modal: show it once.
+  /// Sends a just-saved run, and shows the finish modal once when the
+  /// notification asked for it.
   void _onControllerChanged() {
+    // The service saves the run but never uploads the finished one.
+    if (!_queued && (_controller.view.saved?.stored ?? false)) {
+      _queued = true;
+      unawaited(_uploader.uploadPending());
+    }
     if (_controller.view.promptFinish && !_asking && mounted) {
       unawaited(_askFinish());
     }
@@ -93,6 +100,7 @@ class _RunScreenState extends State<RunScreen> with WidgetsBindingObserver {
 
   void _again() {
     final old = _controller..removeListener(_onControllerChanged);
+    _queued = false;
     setState(() => _controller = _build());
     _wire(_controller);
     unawaited(_controller.watchIdle());

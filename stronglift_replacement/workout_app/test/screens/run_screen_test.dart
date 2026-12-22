@@ -169,6 +169,7 @@ void main() {
     );
     await tester.pump();
     expect(key('run_saving'), findsOneWidget);
+    expect(h.uploader.passes, 1, reason: 'only the one on opening');
     expect(_enabled(tester, 'run_again'), isFalse);
     expect(_enabled(tester, 'run_close'), isFalse);
 
@@ -178,6 +179,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(key('run_saving'), findsNothing);
+    expect(h.uploader.passes, 2, reason: 'the saved run is sent at once');
     expect(key('run_saved_ok'), findsOneWidget);
     expect(_enabled(tester, 'run_again'), isTrue);
   });

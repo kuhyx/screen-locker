@@ -69,6 +69,19 @@ void useUploaderStorage() {
   });
 }
 
+/// Answers the removal of the live copy, so a test sees only the uploads.
+class _NoLiveCopy extends http.BaseClient {
+  _NoLiveCopy(this._inner);
+
+  final http.Client _inner;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async =>
+      request.method == 'DELETE'
+      ? http.StreamedResponse(const Stream.empty(), 404)
+      : await _inner.send(request);
+}
+
 /// An uploader over [client] whose retry timer never fires on its own.
 RunUploader uploaderFor(
   http.Client client, {
@@ -77,7 +90,7 @@ RunUploader uploaderFor(
   List<void Function()>? timers,
 }) => RunUploader(
   credentials: store ?? FixedStore(testLogin),
-  client: client,
+  client: _NoLiveCopy(client),
   scheduler: (d, f) {
     delays?.add(d);
     timers?.add(f);

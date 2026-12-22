@@ -15,6 +15,7 @@ import 'package:workout_app/models/run_record.dart';
 import 'package:workout_app/sandbox/sandbox.dart';
 import 'package:workout_app/sandbox/sandbox_log.dart';
 import 'package:workout_app/services/dufs_credentials.dart';
+import 'package:workout_app/services/run_live_copy.dart';
 import 'package:workout_app/services/run_upload_credentials.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/tcx_codec.dart';
@@ -202,6 +203,7 @@ class RunUploader {
                     'scripts/provision_run_upload.sh)' : ''}; the run stays '
           'pending and is retried.';
     }
+    await _dropLiveCopy(client, login, record.tcxFilename);
     if (!await _db.setRunUploadState(
       record.track.id,
       RunUploadState.uploaded,
@@ -213,6 +215,37 @@ class RunUploader {
       );
     }
     return null;
+  }
+
+  /// Removes the copy sent during the run, now that the PC has the whole run.
+  /// A failure only leaves an unused file behind.
+  Future<void> _dropLiveCopy(
+    http.Client client,
+    DufsCredentials login,
+    String? name,
+  ) async {
+    try {
+      final response = await client
+          .delete(
+            Uri.parse('${login.url}/$kRunLiveFolder/$name'),
+            headers: {'Authorization': login.authorization},
+          )
+          .timeout(kUploadTimeout);
+      // 404: the run was too short, or offline, to have a copy.
+      if (response.statusCode < 300 || response.statusCode == 404) return;
+      log(
+        'RunUploader: live copy $name was not removed '
+        '(${response.statusCode}).',
+        level: 900,
+      );
+    } on Exception catch (error, stack) {
+      log(
+        'RunUploader: live copy $name was not removed',
+        level: 900,
+        error: error,
+        stackTrace: stack,
+      );
+    }
   }
 
   RunUploadStatus _set(UploadHealth health, int pending, [String why = '']) {

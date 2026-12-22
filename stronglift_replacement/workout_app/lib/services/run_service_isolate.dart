@@ -22,8 +22,10 @@ import 'package:workout_app/services/position_source_location_manager.dart';
 import 'package:workout_app/services/run_checkpoint_location.dart';
 import 'package:workout_app/services/run_engine_recorder.dart';
 import 'package:workout_app/services/run_host.dart';
+import 'package:workout_app/services/run_live_copy.dart';
 import 'package:workout_app/services/run_saver.dart';
 import 'package:workout_app/services/run_task_handler.dart';
+import 'package:workout_app/services/run_upload_credentials.dart';
 import 'package:workout_app/services/storage_service.dart';
 
 /// `FlutterForegroundTask.saveData` keys the UI isolate writes before it
@@ -112,6 +114,7 @@ class _RunServiceTaskHandler extends TaskHandler {
       ..soundOn =
           await FlutterForegroundTask.getData<bool>(key: kRunFlagSound) ?? true;
     final port = _ServicePort();
+    final checkpoints = await openRunCheckpointStore();
     final host = RunHost(
       engineFactory: recorderEngineFactory(
         () => Sandbox.enabled
@@ -119,7 +122,12 @@ class _RunServiceTaskHandler extends TaskHandler {
             : NoPromptSource(LocationManagerPositionSource()),
       ),
       port: port,
-      store: await openRunCheckpointStore(),
+      store: Sandbox.enabled
+          ? checkpoints
+          : LiveCopyCheckpointStore(
+              checkpoints,
+              credentials: RunCredentialStore(),
+            ),
       cues: cues,
       save: _saveInService,
     );
