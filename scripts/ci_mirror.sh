@@ -70,11 +70,19 @@ ensure_venv() {
 
     log "requirements.txt changed — rebuilding clean venv (mirrors CI install)"
     rm -rf "$VENV_DIR"
-    python3 -m venv "$VENV_DIR"
-    "$VENV_DIR/bin/python" -m pip install --quiet --upgrade pip \
-        || fail "pip self-upgrade in the clean venv"
-    "$VENV_DIR/bin/python" -m pip install --quiet -r "$REQ_PATH" \
-        || fail "pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
+    # uv, as the CI workflows use: ~34 s here against ~60 s for venv + pip.
+    if command -v uv > /dev/null; then
+        uv venv --quiet --python "$(python3 -c 'import sys; print(sys.executable)')" "$VENV_DIR" \
+            || fail "uv venv"
+        uv pip install --quiet --python "$VENV_DIR/bin/python" -r "$REQ_PATH" \
+            || fail "uv pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
+    else
+        python3 -m venv "$VENV_DIR"
+        "$VENV_DIR/bin/python" -m pip install --quiet --upgrade pip \
+            || fail "pip self-upgrade in the clean venv"
+        "$VENV_DIR/bin/python" -m pip install --quiet -r "$REQ_PATH" \
+            || fail "pip install -r $REQUIREMENTS_FILE (a dep may be undeclared)"
+    fi
     printf '%s' "$current" > "$HASH_FILE"
     log "clean venv ready"
 }
@@ -90,6 +98,12 @@ readonly HEAVY_IDS="pylint,flutter-analyze,web-lint,web-typecheck"
 run_precommit_group() {
     local group="${1:-all}"
     log "pre-commit run --all-files [$group] (mirrors the pre-commit workflow)"
+    # CI installs requirements.txt into the interpreter that runs the hooks.
+    # Without this, `python3 -m scripts.verify_*` cannot import gatelock in a
+    # fresh worktree.
+    if [[ -x "$VENV_DIR/bin/python" ]]; then
+        export PATH="$VENV_DIR/bin:$PATH"
+    fi
     case "$group" in
         all) pre-commit run --all-files ;;
         pylint-source | pylint-tests) pre-commit run "$group" --all-files ;;
