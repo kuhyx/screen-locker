@@ -1,9 +1,9 @@
 """scripts/deploy.sh --phone-only: skip the phone when its app is unchanged.
 
-A PC-only change (CI config, a Python pin) must deploy with the phone
-unplugged: the workout app installed last time is byte-for-byte the same
+A PC-only change (CI config, a Python pin) must not release
+the workout app again: the build released last time is byte-for-byte the same
 source. The skip keys on the git tree of the app directory recorded after the
-last successful phone install, so an app change is never skipped.
+last app store release, so an app change is never skipped.
 """
 
 from __future__ import annotations

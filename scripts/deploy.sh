@@ -9,16 +9,15 @@
 # workout-locker.service is deliberately NOT restarted: it is the login-time
 # gate and starting it can lock the display. Its timer is only re-enabled.
 #
-# Phone: phone_deploy.sh refuses com.kuhy.workout_app (exit 46) unless kuhy
-# runs this himself with PHONE_PROTECT_ALLOW=com.kuhy.workout_app and the app
-# closed. This script never sets that variable; it passes the caller's
-# environment through and fails loudly when the guard refuses.
+# Phone: phone_deploy.sh puts the workout app on kuhy's app store and the
+# phone installs it from there, so no phone has to be attached. It exits 48
+# when the store failed: fix the store, then rerun.
 #
 # The phone step is skipped when the workout app's source is unchanged since
-# the last successful phone install: a PC-only change (CI config, a Python pin)
-# then deploys with the phone unplugged. The key is the git tree of APP_DIR,
-# written to PHONE_APP_MARKER after each install; no marker means the phone is
-# required (fail closed). Any app change gives a new tree, so it is never skipped.
+# its last app store release: a PC-only change (CI config, a Python pin)
+# then builds no app. The key is the git tree of APP_DIR,
+# written to PHONE_APP_MARKER after each release; no marker means a release is
+# due (fail closed). Any app change gives a new tree, so it is never skipped.
 #
 # Web: the server serves web/dist, which git ignores, so a pull alone left the
 # last hand-built bundle live. The bundle is rebuilt (pnpm install + build,
@@ -28,9 +27,9 @@
 # Usage: bash scripts/deploy.sh [--health-only | --phone-only | --web-only]
 #
 # Seams: SCREEN_LOCKER_LIVE (live clone), DEPLOY_WEB_PORT (health port),
-# PHONE_DEPLOY (installer), PHONE_APP_MARKER (last installed app tree),
+# PHONE_DEPLOY (app store release), PHONE_APP_MARKER (last released app tree),
 # WEB_PNPM (pnpm binary), WEB_BUILD_MARKER (last built web tree).
-# Exit: 0 healthy and installed everywhere | 1 any step or check failed.
+# Exit: 0 healthy and released everywhere | 1 any step or check failed.
 
 set -euo pipefail
 
@@ -170,7 +169,7 @@ phone() {
     local rc=0 tree
     tree="$(git -C "$LIVE" rev-parse "HEAD:$APP_DIR")" || die "no $APP_DIR tree at $LIVE HEAD"
     if [[ "$(cat "$PHONE_APP_MARKER" 2>/dev/null || true)" == "$tree" ]]; then
-        ok "workout app unchanged since the last phone install (tree ${tree:0:10}); phone step skipped"
+        ok "workout app unchanged since its last app store release (tree ${tree:0:10}); phone step skipped"
         return 0
     fi
     bash "$PHONE_DEPLOY" "$LIVE/$APP_DIR" --release || rc=$?
@@ -178,12 +177,9 @@ phone() {
         0)
             mkdir -p "$(dirname "$PHONE_APP_MARKER")"
             printf '%s\n' "$tree" > "$PHONE_APP_MARKER"
-            ok "workout app release build installed on the phone (tree ${tree:0:10})"
+            ok "workout app release build is on the app store (tree ${tree:0:10})"
             deload_export
             ;;
-        46) die "phone_deploy protect guard (exit 46) refused com.kuhy.workout_app;" \
-                "kuhy runs: PHONE_PROTECT_ALLOW=com.kuhy.workout_app bash $LIVE/scripts/deploy.sh" \
-                "with the workout app closed" ;;
         *) die "phone_deploy.sh exited $rc (see its exit-code table)" ;;
     esac
 }
