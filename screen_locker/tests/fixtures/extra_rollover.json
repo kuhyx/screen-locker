@@ -1,0 +1,26 @@
+{
+  "_comment": [
+    "Shared literal fixture for the extra-workout rule (one workout counts per",
+    "day; an extra moves to the next day without one). Read by BOTH the Python",
+    "locker (test_extra_rollover_fixture.py) and the Flutter app",
+    "(test/services/extra_rollover_test.dart). Payloads are the sync wire",
+    "format, in the order they were done."
+  ],
+  "today": "2026-12-31",
+  "payloads": [
+    {"kind": "runnerup_verified", "date": "2026-12-20", "source": "old rule"},
+    {"kind": "manual_workout", "date": "2026-12-20", "start_time": "18:00", "end_time": "19:00", "source": "old rule"},
+    {"date": "2026-12-22", "start_time": "2026-12-22T08:00:00.000", "end_time": "2026-12-22T09:00:00.000", "duration_seconds": 3600, "succeeded": true, "workout_type": "A", "exercises": [{"name": "Squat"}]},
+    {"kind": "pc_workout_verified", "date": "2026-12-22", "source": "the PC's copy of the session above"},
+    {"kind": "manual_workout", "date": "2026-12-22", "start_time": "12:00", "end_time": "13:00", "source": "padel"},
+    {"kind": "manual_workout", "date": "2026-12-22", "start_time": "18:00", "end_time": "19:00", "source": "squash"},
+    {"kind": "manual_workout", "date": "2026-12-23", "start_time": "18:00", "end_time": "19:00", "source": "swim"},
+    {"date": "2026-12-27", "start_time": "2026-12-27T08:00:00.000", "end_time": "2026-12-27T08:20:00.000", "duration_seconds": 1200, "succeeded": true, "workout_type": "B", "exercises": [{"name": "Squat"}]},
+    {"kind": "manual_workout", "date": "2026-12-28", "start_time": "18:00", "end_time": "19:00", "source": "padel"}
+  ],
+  "counted_days": ["2026-12-20", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28"],
+  "moved": [
+    {"date": "2026-12-22", "start_time": "12:00", "to": "2026-12-24"},
+    {"date": "2026-12-22", "start_time": "18:00", "to": "2026-12-25"}
+  ]
+}

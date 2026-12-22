@@ -35,9 +35,17 @@ class _RecordsSyncService extends WorkoutSyncService {
   }
 }
 
-Widget _app({WorkoutSyncService? sync, bool configured = false}) => MaterialApp(
+Widget _app({
+  WorkoutSyncService? sync,
+  bool configured = false,
+  DateTime Function()? clock,
+}) => MaterialApp(
   theme: buildAppTheme(),
-  home: HomeScreen(syncService: sync, configuredProbe: () async => configured),
+  home: HomeScreen(
+    syncService: sync,
+    configuredProbe: () async => configured,
+    clock: clock,
+  ),
 );
 
 /// Drives the first load and the post-frame push on the real loop: the load
@@ -98,6 +106,27 @@ void main() {
       ],
     );
     await _launch(tester, _app(sync: sync, configured: true));
+    expect(find.byType(WorkoutScreen), findsNothing);
+    expect(iconLabeled('Done for today'), findsOneWidget);
+  });
+
+  testWidgets('an extra workout moved to today keeps home', (tester) async {
+    Map<String, dynamic> manual(String start) => {
+      'kind': 'manual_workout',
+      'date': '2026-12-22',
+      'start_time': start,
+    };
+    final sync = _RecordsSyncService(
+      payloads: [manual('10:00'), manual('18:00')],
+    );
+    await _launch(
+      tester,
+      _app(
+        sync: sync,
+        configured: true,
+        clock: () => DateTime(2026, 12, 23, 8),
+      ),
+    );
     expect(find.byType(WorkoutScreen), findsNothing);
     expect(iconLabeled('Done for today'), findsOneWidget);
   });

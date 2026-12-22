@@ -39,7 +39,16 @@ extension _HistoryLoad on _HistoryScreenState {
         if (seen.add(name)) names.add(name);
       }
     }
-    final today = dayKey((widget.clock ?? DateTime.now)());
+    final now = (widget.clock ?? DateTime.now)();
+    final today = dayKey(now);
+    final rollover = ExtraRollover.of([
+      for (final row in rows)
+        {
+          ...jsonDecode(row['json'] as String) as Map<String, dynamic>,
+          'date': row['date'],
+        },
+      ...payloads,
+    ], now);
     final runs = await StorageService.instance.listRuns();
     // The phone's own copy of a run (it has the map) replaces the PC's entry.
     final synced = withoutLocalRuns(_syncedOnly(payloads, today), runs);
@@ -50,6 +59,7 @@ extension _HistoryLoad on _HistoryScreenState {
       _syncedRows = synced;
       _plannedRows = planned;
       _runs = runs;
+      _rollover = rollover;
       _exerciseNames = names;
       _loading = false;
     });

@@ -58,28 +58,32 @@ extension _HomeScreenLaunch on _HomeScreenState {
   }
 
   /// Whether a synced record -- a manual workout, the PC's verified run, a
-  /// session from another device -- is dated [today].
+  /// session from another device -- is dated [today], or an earlier day's
+  /// extra workout moved to it (see [ExtraRollover]).
   ///
-  /// Never throws: an unreadable backend answers "no", loudly, so the
-  /// workout still opens.
+  /// Never throws: an unreadable backend leaves this phone's cached log to
+  /// answer, loudly; with nothing there either the workout still opens.
   Future<bool> _syncedWorkoutToday(
     WorkoutSyncService sync,
     DateTime today,
   ) async {
+    var live = const <Map<String, dynamic>>[];
     try {
-      final payloads = await sync.readMergedWorkoutPayloads().timeout(
+      live = await sync.readMergedWorkoutPayloads().timeout(
         _kSyncedTodayTimeout,
       );
-      return anyWorkoutOn(payloads, today);
     } on Object catch (error) {
       log(
         'HomeScreen: could not read synced workouts to check for one logged '
-        'today ($error) — opening the workout anyway; back out if you '
-        'already trained.',
+        'today ($error) — going by the cached copy; back out of the '
+        'workout if you already trained.',
         level: 900,
       );
-      return false;
     }
+    // The cache also holds this phone's own workouts that never got pushed.
+    final payloads = [...live, ...await sync.readCachedWorkoutPayloads()];
+    return anyWorkoutOn(payloads, today) ||
+        ExtraRollover.of(payloads, today).countedDays.contains(dayKey(today));
   }
 
   /// Cuts every exercise a training break made due, then pushes the cut to
@@ -89,8 +93,10 @@ extension _HomeScreenLaunch on _HomeScreenState {
     final done = await storage.applyGapDeloads();
     if (done.isEmpty) return;
     SandboxLog.event('gap deload', {
-      for (final d in done) d.name: '${d.from.weight}x${d.from.reps}'
-          '->${d.to.weight}x${d.to.reps}',
+      for (final d in done)
+        d.name:
+            '${d.from.weight}x${d.from.reps}'
+            '->${d.to.weight}x${d.to.reps}',
     });
     unawaited(
       ProgressionSyncService().pushProgression().then((r) {

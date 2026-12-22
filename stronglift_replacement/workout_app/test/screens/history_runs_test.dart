@@ -157,4 +157,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RunDetailScreen), findsNothing);
   });
+
+  testWidgets('a session and a run that moved both name their new day', (
+    tester,
+  ) async {
+    const session =
+        '{"exercises":[{"name":"Squat"}],"duration_seconds":3600,'
+        '"end_time":"2026-12-22T20:00:00"}';
+    installFakeSecureStorage(initial: {'sync.token': 'tok'});
+    await _seedRun(tester, DateTime(2026, 12, 22, 9));
+    await tester.runAsync(
+      () => StorageService.instance.saveSession(
+        date: '2026-12-22',
+        workoutType: 'A',
+        durationSeconds: 3600,
+        succeeded: true,
+        json: session,
+      ),
+    );
+    Future<void> show(int endHour) {
+      final end = DateTime(2026, 12, 22, endHour).millisecondsSinceEpoch;
+      return pumpHistory(
+        tester,
+        wrapHistory(
+          key: ValueKey(endHour),
+          httpClient: historyLogMock({
+            'runnerup_verified:2026-12-22': {
+              'kind': 'runnerup_verified',
+              'date': '2026-12-22',
+              'completed_at': end / 1000,
+            },
+          }, wallTimeMs: end),
+          clock: () => DateTime(2026, 12, 22, 22),
+          tileProviderOpener: fakeTiles(),
+        ),
+      );
+    }
+
+    tester.view.physicalSize = const Size(1080, 6000);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+
+    await show(10);
+    expect(find.text('→ 2026-12-23'), findsOneWidget);
+    expect(find.text('22.12'), findsOneWidget);
+    await show(21);
+    expect(find.text('→ 2026-12-23'), findsNothing);
+    expect(find.text('22.12 → 23.12'), findsOneWidget);
+  });
 }

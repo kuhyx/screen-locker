@@ -35,6 +35,7 @@ Future<void> pumpHistory(WidgetTester tester, Widget w) async {
 /// so the fetch escapes to the network and the test fails with a
 /// RemoteSyncError that has nothing to do with the screen.
 Widget wrapHistory({
+  Key? key,
   http.Client? httpClient,
   Future<FirebaseRestClient?> Function()? firebaseFactory,
   DateTime Function()? clock,
@@ -42,6 +43,7 @@ Widget wrapHistory({
 }) => MaterialApp(
   theme: buildAppTheme(),
   home: HistoryScreen(
+    key: key,
     httpClient: httpClient,
     firebaseFactory: firebaseFactory ?? () async => null,
     clock: clock,
@@ -50,33 +52,30 @@ Widget wrapHistory({
 );
 
 /// A GitHub mock serving one PC device log holding a run and a manual.
-http.Client historySyncMock() {
+http.Client historySyncMock() => historyLogMock({
+  for (final (id, kind) in const [
+    ('runnerup_verified:2026-07-13', 'runnerup_verified'),
+    ('manual:2026-07-13T14:00', 'manual_workout'),
+  ])
+    id: {
+      'kind': kind,
+      'date': '2026-07-13',
+      'source': 'Running: 9.8 km in 55 min',
+    },
+});
+
+/// A GitHub mock serving one PC device log holding [payloads] by record id,
+/// all stamped [wallTimeMs]; a later stamp replaces what a phone cached.
+http.Client historyLogMock(
+  Map<String, Map<String, Object?>> payloads, {
+  int wallTimeMs = 1000,
+}) {
   String file(String body) =>
       jsonEncode({'content': base64Encode(utf8.encode(body)), 'sha': 'sha'});
-  Record rec(String id, String kind, int ms) => Record(
-    id: id,
-    fields: {
-      'payload': (
-        {
-          'kind': kind,
-          'date': '2026-07-13',
-          'source': 'Running: 9.8 km in 55 min',
-        },
-        Hlc(wallTimeMs: ms, counter: 0, nodeId: 'pc'),
-      ),
-    },
-  );
+  final hlc = Hlc(wallTimeMs: wallTimeMs, counter: 0, nodeId: 'pc');
   final log = jsonEncode({
-    'runnerup_verified:2026-07-13': rec(
-      'runnerup_verified:2026-07-13',
-      'runnerup_verified',
-      2000,
-    ).toJson(),
-    'manual:2026-07-13T14:00': rec(
-      'manual:2026-07-13T14:00',
-      'manual_workout',
-      1000,
-    ).toJson(),
+    for (final e in payloads.entries)
+      e.key: Record(id: e.key, fields: {'payload': (e.value, hlc)}).toJson(),
   });
   return MockClient((req) async {
     final path = req.url.path;

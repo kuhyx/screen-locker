@@ -18,6 +18,7 @@ import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/sandbox/sandbox_log.dart';
 import 'package:workout_app/screens/run_detail_screen.dart';
 import 'package:workout_app/services/done_today.dart';
+import 'package:workout_app/services/extra_rollover.dart';
 import 'package:workout_app/services/map_tile_cache.dart';
 import 'package:workout_app/services/run_format.dart';
 import 'package:workout_app/services/run_history_merge.dart';
@@ -79,6 +80,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   List<Map<String, dynamic>> _syncedRows = [];
   List<Map<String, dynamic>> _plannedRows = [];
   List<RunRecord> _runs = [];
+  ExtraRollover _rollover = ExtraRollover.empty;
   bool _loading = true;
   String _selected = _kTotal;
   List<String> _exerciseNames = [];
@@ -156,7 +158,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   List<Widget> _buildTotalView() => [
     ..._plannedSection(),
     if (_runs.isNotEmpty) ...[
-      _RunsStrip(runs: _runs, onOpen: _openRun),
+      _RunsStrip(runs: _runs, rollover: _rollover, onOpen: _openRun),
       const SizedBox(height: 16),
     ],
     const _SectionLabel(
@@ -170,12 +172,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
     const SizedBox(height: 16),
     const _SectionLabel(Icons.list, 'ALL SESSIONS'),
     const SizedBox(height: 8),
-    ..._rows.map((row) => _AllSessionTile(row: row)),
+    ..._rows.map((row) => _AllSessionTile(row: row, rollover: _rollover)),
     if (_syncedRows.isNotEmpty) ...[
       const SizedBox(height: 16),
       const _SectionLabel(Icons.computer, 'SYNCED FROM PC'),
       const SizedBox(height: 8),
-      ..._syncedRows.map((row) => _SyncedWorkoutTile(payload: row)),
+      ..._syncedRows.map(
+        (row) => _SyncedWorkoutTile(payload: row, rollover: _rollover),
+      ),
     ],
   ];
 

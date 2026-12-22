@@ -30,9 +30,14 @@ extension _RunsAndCalendar on _HistoryScreenState {
 }
 
 class _RunsStrip extends StatelessWidget {
-  const _RunsStrip({required this.runs, required this.onOpen});
+  const _RunsStrip({
+    required this.runs,
+    required this.rollover,
+    required this.onOpen,
+  });
 
   final List<RunRecord> runs;
+  final ExtraRollover rollover;
   final void Function(RunRecord) onOpen;
 
   @override
@@ -47,6 +52,10 @@ class _RunsStrip extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (_, i) => _RunTile(
           run: runs[i].track,
+          movedTo: rollover.movedTo(
+            dayKey(runs[i].track.startedAt.toLocal()),
+            kRunnerUpVerifiedKind,
+          ),
           scheme: scheme,
           onTap: () => onOpen(runs[i]),
         ),
@@ -58,11 +67,13 @@ class _RunsStrip extends StatelessWidget {
 class _RunTile extends StatelessWidget {
   const _RunTile({
     required this.run,
+    required this.movedTo,
     required this.scheme,
     required this.onTap,
   });
 
   final RunTrack run;
+  final String? movedTo;
   final ColorScheme scheme;
   final VoidCallback onTap;
 
@@ -99,12 +110,23 @@ class _RunTile extends StatelessWidget {
                     size: 18,
                     color: scheme.primary,
                   ),
-                  const Spacer(),
-                  Text(
-                    formatRunDay(run.startedAt),
-                    style: TextStyle(
-                      color: scheme.onSurfaceVariant,
-                      fontSize: AppTextSize.caption,
+                  const SizedBox(width: AppSpacing.xs),
+                  // An extra run also names the day it counts for.
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        [
+                          formatRunDay(run.startedAt),
+                          if (movedTo case final day?)
+                            formatRunDay(DateTime.parse(day)),
+                        ].join(' → '),
+                        style: TextStyle(
+                          color: scheme.onSurfaceVariant,
+                          fontSize: AppTextSize.caption,
+                        ),
+                      ),
                     ),
                   ),
                 ],

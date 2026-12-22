@@ -4,9 +4,10 @@
 part of 'history_screen.dart';
 
 class _SyncedWorkoutTile extends StatelessWidget {
-  const _SyncedWorkoutTile({required this.payload});
+  const _SyncedWorkoutTile({required this.payload, required this.rollover});
 
   final Map<String, dynamic> payload;
+  final ExtraRollover rollover;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +50,9 @@ class _SyncedWorkoutTile extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                _MovedTo(
+                  rollover.movedTo(payloadDay(payload), creditSlot(payload)),
+                ),
                 if (detail.isNotEmpty)
                   Text(
                     detail,
@@ -66,10 +70,35 @@ class _SyncedWorkoutTile extends StatelessWidget {
   }
 }
 
+/// `→ <date>` on an extra workout that counts for a later day; else nothing.
+class _MovedTo extends StatelessWidget {
+  const _MovedTo(this.day);
+
+  final String? day;
+
+  @override
+  Widget build(BuildContext context) => switch (day) {
+    null => const SizedBox.shrink(),
+    final day => Text(
+      '→ $day',
+      semanticsLabel: 'Counts for $day',
+      style: TextStyle(
+        color: Theme.of(context).colorScheme.primary,
+        fontSize: AppTextSize.caption,
+      ),
+    ),
+  };
+}
+
 class _AllSessionTile extends StatelessWidget {
-  const _AllSessionTile({required this.row});
+  const _AllSessionTile({required this.row, required this.rollover});
 
   final Map<String, dynamic> row;
+  final ExtraRollover rollover;
+
+  /// Null for a session too short to count, which therefore never moved.
+  String? get _slot =>
+      creditSlot(jsonDecode(row['json'] as String) as Map<String, dynamic>);
 
   String _formatDuration(int secs) {
     final h = secs ~/ 3600;
@@ -116,6 +145,7 @@ class _AllSessionTile extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+                _MovedTo(rollover.movedTo(date, _slot)),
                 Text(
                   dur,
                   style: TextStyle(

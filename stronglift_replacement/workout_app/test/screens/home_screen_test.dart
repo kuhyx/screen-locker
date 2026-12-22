@@ -54,15 +54,11 @@ void main() {
   testWidgets('"Done for today" message shows after saving a session today', (
     tester,
   ) async {
-    final today = DateTime.now();
-    final dateStr =
-        '${today.year}-${today.month.toString().padLeft(2, '0')}'
-        '-${today.day.toString().padLeft(2, '0')}';
     // DB writes need the real event loop (the widget-test zone fakes async and
     // would hang sqflite-ffi); run the seed inside runAsync.
     await tester.runAsync(
       () => StorageService.instance.saveSession(
-        date: dateStr,
+        date: '2026-08-15', // the day wrapHome's clock is on
         workoutType: 'A',
         durationSeconds: 1800,
         succeeded: true,

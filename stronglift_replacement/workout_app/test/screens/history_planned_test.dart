@@ -235,4 +235,16 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('an extra workout names the day it counts for', (tester) async {
+    final api = _github({
+      _pcLog: _log({
+        'manual:2026-12-22T10:00': _manual('2026-12-22', '10:00', 'padel'),
+        'manual:2026-12-22T18:00': _manual('2026-12-22', '18:00', 'squash'),
+      }),
+    });
+    await _open(tester, api.client, clock: () => DateTime(2026, 12, 22, 21));
+    await _settle(tester);
+    expect(find.text('→ 2026-12-23'), findsOneWidget);
+  });
 }

@@ -12,6 +12,7 @@ import 'package:workout_app/screens/run_screen.dart';
 import 'package:workout_app/screens/settings_screen.dart';
 import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/done_today.dart';
+import 'package:workout_app/services/extra_rollover.dart';
 import 'package:workout_app/services/lock_mode.dart';
 import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
@@ -98,7 +99,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (saved == null) await _applyGapDeloads(storage);
     final exercises = await storage.getCurrentExercises(nextType);
     final lastDate = await storage.getLastWorkoutDate();
-    final today = DateTime.now();
+    final today = (widget.clock ?? DateTime.now)();
     final doneLocally =
         lastDate != null &&
         lastDate.year == today.year &&
