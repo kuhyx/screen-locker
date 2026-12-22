@@ -35,7 +35,11 @@ String? creditSlot(Map<String, dynamic> payload) {
   final kind = payload['kind'];
   if (kind == null) return _sessionCounts(payload) ? kSessionSlot : null;
   if (_kSessionMirrorKinds.contains(kind)) return kSessionSlot;
-  if (kind == kRunnerUpVerifiedKind) return kRunnerUpVerifiedKind;
+  if (kind == kRunnerUpVerifiedKind) {
+    // Only a further run of the day carries an id (the PC's `_split_extras`).
+    final id = payload['workout_id'];
+    return id is String && id.isNotEmpty ? id : kRunnerUpVerifiedKind;
+  }
   final start = payload['start_time'];
   // A manual stub without a start time is refused by the PC's ingest too.
   if (kind == kManualWorkoutSyncKind && start is String) {
@@ -70,7 +74,7 @@ int? _endMinute(Map<String, dynamic> payload) {
 
 /// The outcome of the rule over a set of workouts.
 class ExtraRollover {
-  const ExtraRollover._(this.countedDays, this._movedTo);
+  const ExtraRollover._(this.countedDays, this._movedTo, this._runEnds);
 
   /// Applies the rule to [payloads] done up to [today]; plans don't count yet.
   factory ExtraRollover.of(
@@ -79,12 +83,17 @@ class ExtraRollover {
   ) {
     final lastDay = dayKey(today);
     final ends = <String, Map<String, int?>>{};
+    final runEnds = <String, List<(num, String)>>{};
     for (final p in payloads) {
       final day = payloadDay(p);
       final slot = creditSlot(p);
       if (slot == null || !_isDay(day) || day.compareTo(lastDay) > 0) continue;
       final slots = ends.putIfAbsent(day, () => {});
       slots[slot] = slots[slot] ?? _endMinute(p);
+      final end = p['completed_at'];
+      if (p['kind'] == kRunnerUpVerifiedKind && end is num) {
+        runEnds.putIfAbsent(day, () => []).add((end, slot));
+      }
     }
 
     final counted = <String>{};
@@ -113,19 +122,32 @@ class ExtraRollover {
       counted.add(day);
       day = _dayAfter(day);
     }
-    return ExtraRollover._(counted, moved);
+    return ExtraRollover._(counted, moved, runEnds);
   }
 
   /// Nothing moved, nothing counted.
-  static const empty = ExtraRollover._({}, {});
+  static const empty = ExtraRollover._({}, {}, {});
 
   /// Every `YYYY-MM-DD` that has a workout counting for it.
   final Set<String> countedDays;
 
   final Map<(String, String), String> _movedTo;
+  final Map<String, List<(num, String)>> _runEnds;
 
   /// The day the workout in [slot] on [day] moved to, or null if it stayed.
   String? movedTo(String day, String? slot) => _movedTo[(day, slot ?? '')];
+
+  /// The day the run started at [start] moved to, or null if it stayed. Its
+  /// credit is the day's first one that ended after the run began.
+  String? runMovedTo(DateTime start) {
+    final day = dayKey(start.toLocal());
+    final from = start.millisecondsSinceEpoch / 1000;
+    final after = [
+      for (final e in _runEnds[day] ?? const <(num, String)>[])
+        if (e.$1 > from) e,
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    return movedTo(day, after.isEmpty ? kRunnerUpVerifiedKind : after.first.$2);
+  }
 }
 
 /// [ends]' slots by end time; unknown times last, ties in arrival order.

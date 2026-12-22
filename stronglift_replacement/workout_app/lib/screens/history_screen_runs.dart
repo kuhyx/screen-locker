@@ -52,10 +52,7 @@ class _RunsStrip extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (_, i) => _RunTile(
           run: runs[i].track,
-          movedTo: rollover.movedTo(
-            dayKey(runs[i].track.startedAt.toLocal()),
-            kRunnerUpVerifiedKind,
-          ),
+          movedTo: rollover.runMovedTo(runs[i].track.startedAt),
           scheme: scheme,
           onTap: () => onOpen(runs[i]),
         ),

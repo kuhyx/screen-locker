@@ -16,9 +16,11 @@
     {"kind": "manual_workout", "date": "2026-12-22", "start_time": "18:00", "end_time": "19:00", "source": "squash"},
     {"kind": "manual_workout", "date": "2026-12-23", "start_time": "18:00", "end_time": "19:00", "source": "swim"},
     {"date": "2026-12-27", "start_time": "2026-12-27T08:00:00.000", "end_time": "2026-12-27T08:20:00.000", "duration_seconds": 1200, "succeeded": true, "workout_type": "B", "exercises": [{"name": "Squat"}]},
-    {"kind": "manual_workout", "date": "2026-12-28", "start_time": "18:00", "end_time": "19:00", "source": "padel"}
+    {"kind": "manual_workout", "date": "2026-12-28", "start_time": "18:00", "end_time": "19:00", "source": "padel"},
+    {"kind": "runnerup_verified", "date": "2026-12-29", "completed_at": 1798520400.0, "source": "run"},
+    {"kind": "runnerup_verified", "date": "2026-12-29", "completed_at": 1798570800.0, "workout_id": "runnerup_verified:2026-12-29#1798570800", "source": "second run"}
   ],
-  "counted_days": ["2026-12-20", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28"],
+  "counted_days": ["2026-12-20", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28", "2026-12-29", "2026-12-30"],
   "moved": [
     {"date": "2026-12-22", "start_time": "12:00", "to": "2026-12-24"},
     {"date": "2026-12-22", "start_time": "18:00", "to": "2026-12-25"}

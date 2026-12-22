@@ -18,11 +18,15 @@ from screen_locker._day import today_str
 from screen_locker._log_io import load_workout_log
 from screen_locker._log_mixin import write_signed_entry
 from screen_locker._progress_row import record_progress
+from screen_locker._walk_supersede import RUNNERUP_TYPE
 from screen_locker._walk_tcx import activity_day, activity_shortfall
+from screen_locker._weekly_check import EXTRA_ROLLOVER_FROM
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
+
+    from screen_locker._activity_day import ActivityDay
 
     # Same shape as ``_manual_sync.OnIngestedCallback``: the appended
     # ``workout_data`` and that day's entries *before* it.
@@ -72,6 +76,61 @@ def _credited_run_ends(log_file: Path) -> dict[float, str]:
             if stamp is not None:
                 ends.setdefault(stamp, day)
     return ends
+
+
+def _logged_first_end(log_file: Path, date_str: str) -> float | None:
+    """When the run already logged as ``date_str``'s first workout ended."""
+    for entry in load_workout_log(log_file).get(date_str, []):
+        data = entry.get("workout_data") or {}
+        if data.get("type") == RUNNERUP_TYPE and not data.get("workout_id"):
+            return _as_stamp(data.get("completed_at"))
+    return None
+
+
+def _split_extras(
+    date_str: str, activities: list[dict[str, Any]], log_file: Path
+) -> tuple[list[dict[str, Any]], list[tuple[int, dict[str, Any]]]]:
+    """The activities of the day's first workout, and ``(end, activity)`` extras.
+
+    kuhy, 2026-12-22: a second run that is long enough on its own is a workout
+    of its own (and so moves to the next day, ``_weekly_check.roll_extras``).
+    Shorter ones still only add up. The activity that completed the first
+    workout -- the logged one, if there is one -- is never an extra.
+    """
+    if date_str < EXTRA_ROLLOVER_FROM:
+        return activities, []
+    first_end = _logged_first_end(log_file, date_str)
+    if first_end is None:
+        first_end = activity_day(activities).completed_at
+    if first_end is None:
+        return activities, []
+    first: list[dict[str, Any]] = []
+    extras: dict[int, dict[str, Any]] = {}
+    for activity in activities:
+        ended = _as_stamp(activity.get("ended_at"))
+        if (
+            ended is None
+            or int(ended) == int(first_end)
+            or not activity_day([activity]).qualifies
+        ):
+            first.append(activity)
+        else:
+            extras.setdefault(int(ended), activity)
+    return first, sorted(extras.items(), key=lambda item: item[0])
+
+
+def _workout_data(day: ActivityDay) -> dict[str, Any]:
+    """The log payload of a qualifying ``day`` of activity."""
+    data: dict[str, Any] = {
+        "type": RUNNERUP_TYPE,
+        "source": f"Auto-scanned: {day.message()}",
+        "distance_km": round(day.distance_km, 2),
+        "duration_minutes": round(day.moving_minutes, 1),
+        "completed_at": day.completed_at,
+    }
+    if day.all_walks:
+        data["activity"] = "walking"
+    return data
 
 
 class RunnerUpBackfillMixin:
@@ -163,14 +222,15 @@ class RunnerUpBackfillMixin:
         """Append the day's activity as its RunnerUp workout, once it adds up.
 
         One rule for runs and walks alike (see :mod:`screen_locker._walk_tcx`):
-        the day's activities are summed, never judged one file at a time. They
-        share the ``runnerup_verified:{date}`` slot, so a walk and a run on
-        one day are one RunnerUp credit. ``activity: walking`` is kept for the
+        the day's activities are summed into the ``runnerup_verified:{date}``
+        slot. A further one that is long enough on its own is logged as its own
+        workout (:func:`_split_extras`). ``activity: walking`` is kept for the
         phone's history display only; it never decides credit.
         """
         if not activities:
             return False
-        day = activity_day(activities)
+        first, extras = _split_extras(date_str, activities, log_file)
+        day = activity_day(first)
         if not day.qualifies:
             _logger.warning(
                 "RunnerUp activity for %s does not count yet: %s",
@@ -179,16 +239,12 @@ class RunnerUpBackfillMixin:
             )
             record_progress(date_str, day.metres, day.moving_seconds)
             return False
-        workout_data: dict[str, Any] = {
-            "type": "runnerup_verified",
-            "source": f"Auto-scanned: {day.message()}",
-            "distance_km": round(day.distance_km, 2),
-            "duration_minutes": round(day.moving_minutes, 1),
-            "completed_at": day.completed_at,
-        }
-        if day.all_walks:
-            workout_data["activity"] = "walking"
-        return _record(log_file, date_str, workout_data, on_ingested)
+        filled = _record(log_file, date_str, _workout_data(day), on_ingested)
+        for ended, activity in extras:
+            data = _workout_data(activity_day([activity]))
+            data["workout_id"] = f"{RUNNERUP_TYPE}:{date_str}#{ended}"
+            filled = _record(log_file, date_str, data, on_ingested) or filled
+        return filled
 
     def _scan_and_fill_week_runnerup(
         self, log_file: Path, on_ingested: OnIngestedCallback | None = None

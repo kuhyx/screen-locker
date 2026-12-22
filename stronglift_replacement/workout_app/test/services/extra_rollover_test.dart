@@ -72,4 +72,26 @@ void main() {
     ]);
     expect(result.countedDays, isEmpty);
   });
+
+  test('a second run of a day moves on its own', () {
+    final first = DateTime(2026, 12, 22, 2, 33);
+    final second = DateTime(2026, 12, 22, 20, 31);
+    num endOf(DateTime t) => t.millisecondsSinceEpoch / 1000 + 3000;
+    final result = ExtraRollover.of([
+      {
+        'kind': 'runnerup_verified',
+        'date': '2026-12-22',
+        'completed_at': endOf(first),
+      },
+      {
+        'kind': 'runnerup_verified',
+        'date': '2026-12-22',
+        'completed_at': endOf(second),
+        'workout_id': 'runnerup_verified:2026-12-22#1',
+      },
+    ], DateTime(2026, 12, 22));
+    expect(result.runMovedTo(first), isNull);
+    expect(result.runMovedTo(second), '2026-12-23');
+    expect(result.countedDays, {'2026-12-22', '2026-12-23'});
+  });
 }

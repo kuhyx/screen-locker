@@ -89,6 +89,9 @@ workout was done. "Does this day count" readers use `load_credited_log`;
 budget, sync and kcal readers use `load_workout_log`. `_extra_settle` re-dates
 the signed ledger row and tells the live credit which day gained. Days before
 `EXTRA_ROLLOVER_FROM` still stack extras (+1h).
+A further run or walk long enough on its own is its own workout
+(`_runnerup_backfill._split_extras`, id `runnerup_verified:{day}#{end}`);
+shorter ones only add up.
 The phone mirrors the rule in `lib/services/extra_rollover.dart` (home check,
 launch auto-open, `→ date` in History); `tests/fixtures/extra_rollover.json`
 pins both sides, so change the rule in both.
