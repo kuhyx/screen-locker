@@ -43,6 +43,9 @@ extension _HomeScreenLaunch on _HomeScreenState {
     // A run in progress opens its own screen (see `_load`).
     if (!firstLoad || !widget.openWorkoutOnLaunch) return stay;
     if (widget.openRunOnLaunch) return stay;
+    // The browser version starts on home, so a visitor sees the plan and the
+    // history first, and has no sync to be warned about.
+    if (siteApp) return stay;
     final wantsFresh = !hasSaved && !doneLocally && !lockModeEnabled;
     if (!hasSaved && !wantsFresh) return stay;
 
