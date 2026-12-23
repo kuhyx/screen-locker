@@ -9,7 +9,7 @@ freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.6#subdirectory=freed
 gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.18.1#subdirectory=gatelock
 holds @ git+https://github.com/kuhyx/utils@holds-v0.1.0#subdirectory=holds
 kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.6#subdirectory=kuhy_credit
-mcp==2.4.0
+mcp==2.4.1
 mypy==2.5.0
 pre-commit==4.7.0
 pylint==4.2.1
