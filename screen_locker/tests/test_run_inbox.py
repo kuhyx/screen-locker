@@ -155,6 +155,51 @@ def test_head_sends_basic_auth(url: str, cls_name: str, port: int | None) -> Non
     conn.close.assert_called_once()
 
 
+# --- is this PC the host? ---------------------------------------------------
+
+
+def test_login_file_alone_makes_this_pc_the_host(login: Path) -> None:
+    with patch(f"{_PKG}.subprocess.run") as run:
+        assert ri.hosts_run_inbox(login)
+    run.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("load_state", "hosted"),
+    [("not-found\n", False), ("loaded\n", True), ("masked\n", True), ("", True)],
+)
+def test_without_login_file_the_unit_decides(
+    tmp_path: Path, load_state: str, *, hosted: bool
+) -> None:
+    which, run = _systemctl(load_state)
+    with which, run:
+        assert ri.hosts_run_inbox(tmp_path / "nope.env") is hosted
+
+
+def test_systemd_that_cannot_be_asked_counts_as_host(tmp_path: Path) -> None:
+    path = tmp_path / "nope.env"
+    with patch(f"{_PKG}.shutil.which", return_value=None):
+        assert ri.hosts_run_inbox(path)
+    with (
+        patch(f"{_PKG}.shutil.which", return_value="/usr/bin/systemctl"),
+        patch(f"{_PKG}.subprocess.run", side_effect=OSError("no")),
+    ):
+        assert ri.hosts_run_inbox(path)
+
+
+def test_a_pc_that_is_not_the_host_has_no_problem(tmp_path: Path) -> None:
+    with (
+        patch(f"{_PKG}.hosts_run_inbox", return_value=False),
+        patch(f"{_PKG}.service_problem") as service,
+        patch(f"{_PKG}.route_problem") as route,
+    ):
+        state = ri.run_inbox_state(tmp_path / "nope.env")
+    assert state.up
+    assert "another PC" in state.reason
+    service.assert_not_called()
+    route.assert_not_called()
+
+
 # --- combined state --------------------------------------------------------
 
 

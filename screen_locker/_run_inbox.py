@@ -50,6 +50,7 @@ class InboxState:
     """Whether uploads can land, with every problem found."""
 
     problems: tuple[str, ...]
+    hosted_here: bool = True
 
     @property
     def up(self) -> bool:
@@ -59,9 +60,42 @@ class InboxState:
     @property
     def reason(self) -> str:
         """One line a human can act on."""
+        if not self.hosted_here:
+            return f"another PC takes the phone's uploads (no {RUN_INBOX_UNIT} here)"
         if self.up:
             return f"{RUN_INBOX_UNIT} is active and the phone's upload URL answers"
         return "; ".join(self.problems)
+
+
+def hosts_run_inbox(login_file: Path = LOGIN_FILE) -> bool:
+    """Whether this PC is the one the phone uploads to.
+
+    Only one PC runs dufs. On any other (the Yoga, 2026-12-23) there is no
+    unit and no upload login, and a check for them fails every 15 minutes
+    about nothing. One of the two is enough to be the host, so a host that
+    lost its unit or its login file still gets a loud failure; so does a PC
+    where systemd cannot be asked.
+
+    Returns:
+        False only when there is no login file and systemd knows no such unit.
+    """
+    if login_file.exists():
+        return True
+    binary = shutil.which("systemctl")
+    if binary is None:
+        return True
+    try:
+        proc = subprocess.run(
+            [binary, "show", "--property=LoadState", "--value", RUN_INBOX_UNIT],
+            capture_output=True,
+            text=True,
+            timeout=_TIMEOUT_SECONDS,
+            check=False,
+        )
+    except OSError, subprocess.SubprocessError:
+        _logger.exception("Could not ask systemd about %s", RUN_INBOX_UNIT)
+        return True
+    return proc.stdout.strip() != "not-found"
 
 
 def service_problem() -> str | None:
@@ -186,7 +220,9 @@ def run_inbox_state(login_file: Path = LOGIN_FILE) -> InboxState:
     """Run both checks and collect every problem.
 
     Returns:
-        The combined state.
+        The combined state; no problems on a PC the phone does not upload to.
     """
+    if not hosts_run_inbox(login_file):
+        return InboxState(problems=(), hosted_here=False)
     problems = [p for p in (service_problem(), route_problem(login_file)) if p]
     return InboxState(problems=tuple(problems))
