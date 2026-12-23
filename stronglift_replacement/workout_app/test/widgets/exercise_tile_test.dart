@@ -80,6 +80,40 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     });
 
+    testWidgets('a long name shrinks on a narrow phone', (tester) async {
+      const long = Exercise(
+        name: 'Dumbbell Bulgarian Split Squat',
+        sets: 3,
+        reps: 12,
+        weight: 22.5,
+      );
+      tester.view
+        ..physicalSize = const Size(360, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          ExerciseTile(
+            exercise: long,
+            state: ExerciseState.initial(long),
+            tapped: const [false, false, false],
+            doneReps: const [12, 12, 12],
+            warmupTapped: false,
+            onTapCircle: (_) {},
+            onLongPressCircle: (_) {},
+            onTapWarmup: () {},
+            onSettingsChanged: (_) {},
+            onDeload: () async => null,
+            onTargetChange: (_, _, _) async => null,
+          ),
+        ),
+      );
+      final name = find.text(long.name);
+      final info = find.textContaining('3×12×');
+      expect(tester.getTopRight(name).dx, lessThan(tester.getTopLeft(info).dx));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('shows exercise name and weight info', (tester) async {
       await tester.pumpWidget(_wrap(_tile()));
       expect(find.text('Squat'), findsOneWidget);

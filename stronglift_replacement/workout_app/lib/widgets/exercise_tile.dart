@@ -118,14 +118,18 @@ class ExerciseTile extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    exercise.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: onHeader,
-                      fontWeight: FontWeight.bold,
-                      fontSize: AppTextSize.body,
+                  // A long name shrinks: a cut one hides which lift it is.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      exercise.name,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: onHeader,
+                        fontWeight: FontWeight.bold,
+                        fontSize: AppTextSize.body,
+                      ),
                     ),
                   ),
                 ),
