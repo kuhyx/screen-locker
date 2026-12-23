@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 import earned_time
 
 from screen_locker import _earned
+from screen_locker._gate_facts import better_progress
 from screen_locker._gate_off import gate_off
 
 if TYPE_CHECKING:
@@ -42,11 +43,14 @@ def _warn_no_progress() -> None:
     )
 
 
-def progress_for(day: date) -> dict[str, earned_time.Progress] | None:
+def progress_for(
+    day: date, *, shared: bool = True
+) -> dict[str, earned_time.Progress] | None:
     """Each non-workout earner's signed progress on ``day``; ``None`` if none.
 
     ``None`` for no row at all (so ``resolve`` is called exactly as before)
-    and on an ``earned_time`` without ``progress_map``.
+    and on an ``earned_time`` without ``progress_map``. A larger share signed
+    on another PC counts instead, unless ``shared`` is off.
     """
     fn = getattr(earned_time, "progress_map", None)
     if fn is None:
@@ -62,6 +66,11 @@ def progress_for(day: date) -> dict[str, earned_time.Progress] | None:
         earners=earners,
         gate_off={e.name for e in earners if gate_off(e, day)},
     )
+    if shared:
+        for name in (e.name for e in earners):
+            best = better_progress(name, day, _earned.HMAC_KEY_FILE, found.get(name))
+            if best is not None:
+                found[name] = best
     return found or None
 
 
@@ -84,4 +93,5 @@ def term_minutes(earner: earned_time.Earner, day: date, *, answer: bool | None) 
         day,
         gate_off=gate_off(earner, day),
     )
-    return int(term_for(earner, day, answer=answer, progress=fact).shutdown_minutes)
+    best = better_progress(earner.name, day, _earned.HMAC_KEY_FILE, fact)
+    return int(term_for(earner, day, answer=answer, progress=best).shutdown_minutes)

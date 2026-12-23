@@ -15,12 +15,16 @@ from screen_locker._day import today_str
 from screen_locker._earned import span
 from screen_locker._earner_units import sync_path_unit
 from screen_locker._extra_settle import gained_day
+from screen_locker._gate_share import share_gate_facts
 from screen_locker._manual_pending import local_pending_records
 from screen_locker._manual_push import push_pc_workouts
 from screen_locker._manual_sync import ingest_manual_records
 from screen_locker._run_sync import ingest_run_records
 from screen_locker._session_sync import ingest_session_records
-from screen_locker._shutdown_base import apply_flat_bonuses_if_new
+from screen_locker._shutdown_base import (
+    apply_flat_bonuses_if_new,
+    reset_to_base_if_new_day,
+)
 from screen_locker._workout_sync import (
     pull_all_manual_records,
     pull_all_run_records,
@@ -52,6 +56,11 @@ class SyncMixin:
         self._ingest_synced_manual_workouts()
         self._ingest_synced_sessions()
         self._auto_fill_week_runnerup_bonus()
+        # Before the bonuses, so a gate paid on another PC earns in this pass.
+        if share_gate_facts():
+            reset_to_base_if_new_day(
+                SHUTDOWN_BASE_FILE, self, self.log_file, again=True
+            )
         # Same reason: a LeetCode solve or a reading session made after login
         # must not wait for the next login to earn its hour.
         apply_flat_bonuses_if_new(SHUTDOWN_BASE_FILE, self)

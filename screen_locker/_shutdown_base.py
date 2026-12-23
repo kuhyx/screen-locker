@@ -87,11 +87,7 @@ def base_minutes(day: date | None = None) -> int:
 
 
 def today_credit_count(log_file: Path, today: str) -> int:
-    """Return how many distinct workouts today's log counts.
-
-    Counted with the same :func:`~screen_locker._weekly_check.count_day_credits`
-    rule as the weekly total, so a workout recorded twice earns once.
-    """
+    """How many distinct workouts today's log counts, by the weekly total's rule."""
     entries = load_credited_log(log_file).get(today, [])
     return count_day_credits(today, [e for e in entries if isinstance(e, dict)])
 
@@ -100,8 +96,7 @@ def _load_state(state_file: Path) -> dict[str, Any]:
     """Return the reset state, or an empty dict when it is missing or corrupt.
 
     A corrupt file is logged and treated as "nothing stamped": the reset then
-    runs again, which is idempotent, and a flat hour is re-applied at worst
-    once, capped by the ceiling.
+    runs again, which is idempotent.
     """
     if not state_file.exists():
         return {}
@@ -132,6 +127,8 @@ def reset_to_base_if_new_day(
     state_file: Path,
     mixin: object,
     log_file: Path | None = None,
+    *,
+    again: bool = False,
 ) -> bool:
     """Reset the shutdown config to the base if a new calendar day began.
 
@@ -139,22 +136,25 @@ def reset_to_base_if_new_day(
     time in *log_file* (see :func:`today_credit_count`) and every flat
     earner's time -- via *mixin*._write_shutdown_config (with restore=True so
     the script allows moving the time earlier) and stamps ``last_reset_date``
-    in *state_file*.
+    in *state_file*. With *again* it repeats today's reset, and only that:
+    another PC told of a penalty the first one left out (:mod:`._gate_share`).
 
-    Returns True if a reset was performed, False if today was already reset.
+    Returns True if a reset was performed.
     """
     with bonus_lock(state_file):
-        return _reset(state_file, mixin, log_file)
+        return _reset(state_file, mixin, log_file, again=again)
 
 
 def _reset(
     state_file: Path,
     mixin: object,
     log_file: Path | None,
+    *,
+    again: bool,
 ) -> bool:
     """:func:`reset_to_base_if_new_day`'s body; the caller holds the lock."""
     today = today_str()
-    if _load_state(state_file).get("last_reset_date") == today:
+    if (_load_state(state_file).get("last_reset_date") == today) != again:
         return False
 
     derived = gather(date.fromisoformat(today), log_file)
@@ -200,10 +200,9 @@ def _apply_flat_bonus(
 ) -> bool:
     """Push shutdown later by what one earner's bonus has earned beyond its stamp.
 
-    What it has earned is ``earned_time``'s
-    (:func:`~screen_locker._earned_progress.term_minutes`); only the rise over
-    :func:`applied_minutes` goes out: never twice, never a claw-back.
-    Returns True if minutes were applied on this call.
+    What it has earned is ``earned_time``'s (:func:`.term_minutes`); only the
+    rise over :func:`applied_minutes` goes out: never twice, never a claw-back.
+    Returns True if minutes were applied.
     """
     today = today_str()
     day = date.fromisoformat(today)

@@ -99,6 +99,8 @@ ISOLATED_STATE: tuple[tuple[str, tuple[str, ...]], ...] = (
             "_sick_floor.GRACE_STATE_FILE",
         ),
     ),
+    # The other PCs' gate results: a real one would add minutes to every test.
+    ("gate_facts.json", ("_constants.GATE_FACTS_FILE",)),
     # wake-alarm's workday-stick file. A test that forgot this would read
     # the developer's real penalty state.
     (

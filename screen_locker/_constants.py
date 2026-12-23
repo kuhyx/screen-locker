@@ -198,6 +198,11 @@ SYNC_STATE_FILE: Path = (
     Path.home() / ".local" / "share" / "screen_locker" / "sync_state.json"
 )
 SYNC_TIMEOUT_SECONDS: float = 10.0
+# What the gates on the other PCs earned (_gate_facts), signed with this PC's
+# key; the key that opens the shared documents is cached beside it.
+GATE_FACTS_FILE: Path = (
+    Path.home() / ".local" / "share" / "screen_locker" / "gate_facts.json"
+)
 
 # Published while the locker has DECIDED to lock but is waiting for a
 # higher-ranked holder (wake_alarm) to release the screen. From outside the

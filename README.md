@@ -115,6 +115,22 @@ It signs the entry with its own key.
 A run of a past day adds no time to this night.
 `screen_locker/_run_sync.py` holds this code.
 
+## Each PC takes the same stop time
+
+You can earn time at one PC and then use a second one.
+The `tutor` task and the `CS2` task keep their logs on one PC only.
+So each PC sends what it knows of the day to `Firebase`.
+It locks the data first, so the server can not read it.
+Each other PC takes the data in its next sync.
+Then the PC picks the best count for each task.
+The tool never adds two counts up.
+A task can also cut time, but only after it paid once.
+So each PC also sends the first day on which a task paid.
+The PC signs its copy of the data with its own key.
+The tool drops a copy that a user changed by hand.
+The PC keeps the last data when it has no network.
+`screen_locker/_gate_share.py` and `screen_locker/_gate_facts.py` hold this code.
+
 ## The PC drops `RunnerUp` in time
 
 The workout app can log a run too.

@@ -26,6 +26,7 @@ import earned_time
 
 from screen_locker._constants import HMAC_KEY_FILE
 from screen_locker._day import today_str
+from screen_locker._gate_facts import earliest_credit, shared_units
 from screen_locker._gate_off import gate_off
 
 _logger: Final = logging.getLogger(__name__)
@@ -103,10 +104,16 @@ def watched_earners() -> tuple[earned_time.Earner, ...]:
 
 
 def earned_today(
-    earner: earned_time.Earner, now: datetime | None = None
+    earner: earned_time.Earner, now: datetime | None = None, *, shared: bool = True
 ) -> bool | None:
-    """Whether ``earner``'s gate recorded today's credit; ``None`` if unknown."""
+    """Whether ``earner``'s gate recorded today's credit; ``None`` if unknown.
+
+    A gate paid on another PC counts too, unless ``shared`` is off
+    (:mod:`screen_locker._gate_facts`; the same for the readers below).
+    """
     day = (now or datetime.now(tz=UTC)).astimezone().date()
+    if shared and shared_units(earner.name, day, HMAC_KEY_FILE):
+        return True
     return earned_time.done_today(
         earner,
         ledger_file(earner),
@@ -116,23 +123,21 @@ def earned_today(
     )
 
 
-def earned_units(earner: earned_time.Earner, day: date) -> int | None:
+def earned_units(
+    earner: earned_time.Earner, day: date, *, shared: bool = True
+) -> int | None:
     """How many of a counted earner's units count for ``day``; ``None`` if unknown."""
-    return earned_time.credit_units(
-        earner,
-        ledger_file(earner),
-        HMAC_KEY_FILE,
-        day,
-        gate_off=gate_off(earner, day),
+    own: int | None = earned_time.credit_units(
+        earner, ledger_file(earner), HMAC_KEY_FILE, day, gate_off=gate_off(earner, day)
     )
+    other = shared_units(earner.name, day, HMAC_KEY_FILE) if shared else 0
+    return max(own or 0, other) if other else own
 
 
 def gate_answers(day: date | None = None) -> dict[str, int | bool | None]:
     """Every gate earner's answer for ``day`` (default today), unknown logged.
 
     Flat earners answer "done today"; counted ones (the tutor) their units.
-    On an earned_time without counted gates this is exactly
-    :func:`flat_answers`.
     """
     target = day or datetime.now().astimezone().date()
     answers: dict[str, int | bool | None] = dict(flat_answers())
@@ -195,7 +200,7 @@ def first_credit_time(earner: earned_time.Earner, day: date) -> float | None:
 
 @functools.cache
 def _warn_no_first_credit() -> None:
-    """Once per process: the installed earned_time predates first_credit_at."""
+    """Once per process: earned_time predates first_credit_at."""
     _logger.warning(
         "earned_time has no first_credit_at (needs >= 0.4); a late ledger "
         "credit counts from now, not from its own time"
@@ -203,16 +208,15 @@ def _warn_no_first_credit() -> None:
 
 
 def first_credits(
-    earners: tuple[earned_time.Earner, ...], day: date
+    earners: tuple[earned_time.Earner, ...], day: date, *, shared: bool = True
 ) -> dict[str, date | None] | None:
     """Each penalised ledger earner's first real credit up to ``day``, for resolve.
 
     ``earned_time.resolve`` / ``base_for`` take it as ``first_credits=`` (>= 0.6)
     and then start a penalty no earlier than the day after the gate first
-    paid out. Keyed by name over ``earners`` -- the registry the answers came
-    from, so the two ``automation`` earners (either side of ``TUTOR_FROM``)
-    never collide. An earner without ``penalty_from``, a ledger or a matcher
-    is left out (``resolve`` falls back to its ``confirmed_on``).
+    paid out. Keyed by name over ``earners``, the registry the answers came
+    from. An earner without ``penalty_from``, a ledger or a matcher is left
+    out (``resolve`` falls back to its ``confirmed_on``).
 
     Returns:
         The map; ``None`` for a day before today -- history keeps the shutdown
@@ -225,11 +229,14 @@ def first_credits(
     if fn is None:
         _warn_no_maturity()
         return None
-    return {
+    own = {
         e.name: fn(e, ledger_file(e), HMAC_KEY_FILE, day).first_credit
         for e in earners
         if e.penalty_from is not None and e.ledger is not None and e.match is not None
     }
+    if not shared:
+        return own
+    return {n: earliest_credit(n, day, HMAC_KEY_FILE, d) for n, d in own.items()}
 
 
 @functools.cache
