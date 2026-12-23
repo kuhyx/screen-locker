@@ -95,4 +95,35 @@ _t_has "$(guard_says "$TARGET" "$TMP/worktree_copy.sh" 2>&1)" \
 	"is not the live screen-locker" "the refusal names the reason"
 _t_allows "any copy may write a fixture config" refuse_foreign_copy "$TMP/worktree_copy.sh"
 
+echo "the live checkout is in the home of the user who called sudo"
+# The Yoga's user is kuchy: with the path fixed to /home/kuhy every write was
+# refused there. getent is a stand-in, so no real account is needed.
+IN_HOME=src/screen-locker/screen_locker/adjust_shutdown_schedule.sh
+mkdir -p "$TMP/users"
+cat >"$TMP/users/getent" <<EOF
+#!/bin/bash
+case "\$2" in
+kuchy | kuhy) echo "\$2:x:1000:1000::$TMP/home/\$2:/bin/bash" ;;
+*) exit 2 ;;
+esac
+EOF
+chmod +x "$TMP/users/getent"
+guard_for_user() {
+	local user="$1" self="$2"
+	env -u SHUTDOWN_CONFIG_FILE -u SHUTDOWN_LIVE_SCRIPT SUDO_USER="$user" \
+		PATH="$TMP/users:$PATH" \
+		bash -c 'source "$1"; refuse_foreign_copy "$2"' _ "$TARGET" "$self"
+}
+_t_allows "the checkout in that user's home may write" \
+	guard_for_user kuchy "$TMP/home/kuchy/$IN_HOME"
+_t_blocks "a copy elsewhere may not, for that user" \
+	guard_for_user kuchy "$TMP/worktree_copy.sh"
+_t_blocks "the checkout of another user may not" \
+	guard_for_user kuchy "$TMP/home/kuhy/$IN_HOME"
+_t_allows "root keeps the old home" guard_for_user root "$TMP/home/kuhy/$IN_HOME"
+# With no home the path would start at /: that path must not pass either.
+_t_blocks "a user with no known home is refused" guard_for_user nobody-here "/$IN_HOME"
+_t_has "$(guard_for_user nobody-here "/$IN_HOME" 2>&1)" \
+	"no known home directory" "that refusal names the reason"
+
 _t_summary

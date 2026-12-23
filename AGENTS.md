@@ -75,8 +75,9 @@ git-ignored, so a worktree or clone that runs a real mode (`--sync-only`,
 `--apply-bonuses`, `--production`) re-pays today's bonuses: 2026-12-14 a
 worktree's live check lifted 21:30 to 22:30. `adjust_shutdown_schedule.sh`
 refuses (`refuse_foreign_copy`) when a copy other than the live one would
-write `/etc/shutdown-schedule.conf`. Live-check a change in a worktree
-against fixtures, never by running its modes on this PC.
+write `/etc/shutdown-schedule.conf`. The live one is in the home of the user
+who called sudo, so a PC with another user name works too. Live-check a
+change in a worktree against fixtures, never by running its modes on this PC.
 
 ## An extra workout moves to the next day
 

@@ -26,7 +26,7 @@
 # for the whole ratchet.
 #
 # Add to /etc/sudoers.d/workout-locker:
-#   <username> ALL=(root) NOPASSWD: /home/kuhy/src/screen-locker/screen_locker/adjust_shutdown_schedule.sh
+#   <username> ALL=(root) NOPASSWD: /home/<username>/src/screen-locker/screen_locker/adjust_shutdown_schedule.sh
 
 set -euo pipefail
 
@@ -57,7 +57,20 @@ readonly RESTORE_LOG="${SHUTDOWN_RESTORE_LOG:-/var/log/shutdown-restore.log}"
 # sudo resets the environment, so under sudo neither the config path nor this
 # one can be redirected; the override is for the tests only.
 readonly REAL_CONFIG_FILE=/etc/shutdown-schedule.conf
-readonly LIVE_SCRIPT="${SHUTDOWN_LIVE_SCRIPT:-/home/kuhy/src/screen-locker/screen_locker/adjust_shutdown_schedule.sh}"
+
+# The live checkout is in the home of the user who called sudo (sudo sets
+# SUDO_USER itself), else of the caller. The path was fixed to /home/kuhy, so
+# on a PC whose user has another name every write was refused: the Yoga (user
+# kuchy), 2026-12-23, stayed at 19:00 and got no bonus. Root keeps the old
+# home. With no home known this prints nothing, and the guard then refuses.
+live_script() {
+	local user="${SUDO_USER:-$(id -un)}" home
+	[[ "$user" != root ]] || user=kuhy
+	home="$(getent passwd "$user" | cut -d: -f6)" || true
+	[[ -z "$home" ]] ||
+		printf '%s\n' "${home}/src/screen-locker/screen_locker/adjust_shutdown_schedule.sh"
+}
+readonly LIVE_SCRIPT="${SHUTDOWN_LIVE_SCRIPT:-$(live_script)}"
 SELF="${BASH_SOURCE[0]}"
 readonly SELF
 
@@ -65,6 +78,11 @@ readonly SELF
 refuse_foreign_copy() {
 	local self="$1" here live
 	[[ "$CONFIG_FILE" == "$REAL_CONFIG_FILE" ]] || return 0
+	if [[ -z "$LIVE_SCRIPT" ]]; then
+		echo "Error: the calling user has no known home directory, so the live" \
+			"screen-locker can not be found; ${REAL_CONFIG_FILE} is not written." >&2
+		return 1
+	fi
 	here="$(realpath -m -- "$self")"
 	live="$(realpath -m -- "$LIVE_SCRIPT")"
 	[[ "$here" == "$live" ]] && return 0
