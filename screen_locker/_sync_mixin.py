@@ -11,15 +11,19 @@ from __future__ import annotations
 import logging
 
 from screen_locker._constants import SHUTDOWN_BASE_FILE
+from screen_locker._day import today_str
 from screen_locker._earned import span
 from screen_locker._earner_units import sync_path_unit
+from screen_locker._extra_settle import gained_day
 from screen_locker._manual_pending import local_pending_records
 from screen_locker._manual_push import push_pc_workouts
 from screen_locker._manual_sync import ingest_manual_records
+from screen_locker._run_sync import ingest_run_records
 from screen_locker._session_sync import ingest_session_records
 from screen_locker._shutdown_base import apply_flat_bonuses_if_new
 from screen_locker._workout_sync import (
     pull_all_manual_records,
+    pull_all_run_records,
     pull_all_session_records,
 )
 
@@ -119,6 +123,40 @@ class SyncMixin:
             _logger.info("Ingested synced StrongLifts session: %s", record_id)
         self.workout_data = {}
 
+    def _ingest_synced_runs(self) -> None:
+        """Ingest the GPS runs and walks another PC checked.
+
+        Only the PC that can read the phone's exports credits a run from them;
+        it publishes the credit, and this takes it. Without it a second PC kept
+        asking for a workout the first one had already counted (2026-12-23).
+        A record this PC published itself is already in the log: a no-op.
+        """
+        ingested = ingest_run_records(
+            self.log_file,
+            pull_all_run_records(),
+            on_ingested=self._credit_synced_run,
+        )
+        for record_id in ingested:
+            _logger.info("Ingested synced run or walk: %s", record_id)
+        self.workout_data = {}
+
+    def _credit_synced_run(self, entry: dict, prior_entries: list[dict]) -> None:
+        """Pay a synced run tonight only when it counts for today.
+
+        That is what the daily reset derives from the log. A run of an earlier
+        day was paid on its own day by the PC that checked it; paying each one
+        again here would add two hours a run on the first sync of a new PC.
+        """
+        counts_for = gained_day(self.log_file, entry)
+        if counts_for == today_str():
+            self._credit_ingested_workout(entry, prior_entries)
+            return
+        _logger.info(
+            "Synced run %s counts for %s, not today: no shutdown time tonight",
+            entry.get("source", ""),
+            counts_for,
+        )
+
     def _credit_ingested_workout(
         self, entry: dict[str, str], prior_entries: list[dict]
     ) -> None:
@@ -149,7 +187,11 @@ class SyncMixin:
         :meth:`_credit_ingested_workout` callback as a synced manual workout
         or StrongLifts session, so the reward is the documented day rule
         (+2h first counted workout of its day, +1h each further one).
+
+        The runs another PC checked are taken first, so a run both PCs can
+        read is filed once, under the id they share.
         """
+        self._ingest_synced_runs()
         n_filled = self._scan_and_fill_week_runnerup(
             self.log_file, on_ingested=self._credit_ingested_workout
         )

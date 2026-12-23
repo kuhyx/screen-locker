@@ -27,6 +27,7 @@ from screen_locker._sync_records import (
     _is_session_payload,
     _manual_records,
     _records_matching,
+    _run_records,
     _session_records,
     merge_device_texts,
 )
@@ -41,6 +42,7 @@ __all__ = [
     "_records_matching",
     "_session_records",
     "pull_all_manual_records",
+    "pull_all_run_records",
     "pull_all_session_records",
     "pull_synced_workout",
     "sync_client",
@@ -182,6 +184,29 @@ def pull_all_session_records() -> list[tuple[str, dict]]:
 
     merged = _merge_device_records(client, _session_records, "sessions")
     return [(rid, payload) for rid, (payload, _hlc) in merged.items()]
+
+
+def pull_all_run_records() -> list[tuple[str, dict]]:
+    """Return every GPS run or walk a PC checked, across every device log.
+
+    Oldest first by the record's clock, which is the time the checking PC
+    wrote it: a day's first run then comes before its extra one, so this PC
+    files them in the same order and the same one moves to the next day.
+
+    Best-effort like :func:`pull_all_session_records`.
+    """
+    client = sync_client()
+    if client is None:
+        _logger.warning(
+            "No usable Firebase sync client (see the warning above) — runs "
+            "and walks another PC checked cannot be pulled, so they will NOT "
+            "count on this PC.",
+        )
+        return []
+
+    merged = _merge_device_records(client, _run_records, "runs and walks")
+    ordered = sorted(merged.items(), key=lambda item: item[1][1])
+    return [(rid, payload) for rid, (payload, _hlc) in ordered]
 
 
 def pull_all_manual_records() -> list[tuple[str, dict]]:

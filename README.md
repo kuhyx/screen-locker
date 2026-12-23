@@ -107,6 +107,14 @@ The tool tags that credit with `runnerup_verified:<date>`.
 The log shows the `activity` field, but no rule reads it.
 `screen_locker/_walk_tcx.py` holds this code.
 
+Only one PC reads the files of the phone.
+That PC sends each credit to `Firebase`.
+Each other PC takes the credit in its next sync.
+It checks the length and the time once more.
+It signs the entry with its own key.
+A run of a past day adds no time to this night.
+`screen_locker/_run_sync.py` holds this code.
+
 ## The PC drops `RunnerUp` in time
 
 The workout app can log a run too.

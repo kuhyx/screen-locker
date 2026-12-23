@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from crdt_sync import Hlc, Record
 
 from screen_locker._manual_workout import MANUAL_WORKOUT_SYNC_KIND
+from screen_locker._walk_supersede import RUNNERUP_TYPE
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -44,6 +45,20 @@ def _is_session_payload(payload: object) -> bool:
     ``duration_seconds`` a record that has neither.
     """
     return isinstance(payload, dict) and isinstance(payload.get("exercises"), list)
+
+
+def _is_run_payload(payload: object) -> bool:
+    """True if a decoded sync payload is a GPS run or walk a PC checked."""
+    return isinstance(payload, dict) and payload.get("kind") == RUNNERUP_TYPE
+
+
+def _run_records(log_json: str) -> dict[str, tuple[dict, Hlc]]:
+    """Return ``{record_id: (payload, hlc)}`` for checked runs in a log blob.
+
+    Raises the same decode errors as :func:`_records_matching`; callers treat a
+    corrupt device log as "no runs from that device".
+    """
+    return _records_matching(log_json, _is_run_payload)
 
 
 def _session_records(log_json: str) -> dict[str, tuple[dict, Hlc]]:
