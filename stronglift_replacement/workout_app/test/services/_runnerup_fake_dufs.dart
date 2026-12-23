@@ -13,9 +13,12 @@ import 'package:workout_app/services/tcx_codec.dart';
 
 const String kFixtureDir = '../../screen_locker/tests/fixtures/run_tcx';
 
-/// The three golden exports, by file name.
+/// The three golden exports, by file name, oldest first: the disk lists them
+/// in its own order, and a test takes the first and the last.
 Map<String, Uint8List> fixtureTcx() => {
-  for (final f in Directory(kFixtureDir).listSync().whereType<File>())
+  for (final f
+      in Directory(kFixtureDir).listSync().whereType<File>().toList()
+        ..sort((a, b) => a.path.compareTo(b.path)))
     if (f.path.endsWith('.tcx')) f.uri.pathSegments.last: f.readAsBytesSync(),
 };
 
