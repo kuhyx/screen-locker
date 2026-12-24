@@ -9,6 +9,7 @@ import 'package:workout_app/services/http_server_service.dart';
 import 'package:workout_app/services/storage_service.dart';
 
 import 'fake_secure_storage.dart';
+import 'real_work.dart';
 
 void main() {
   setUpAll(() {
@@ -30,7 +31,7 @@ void main() {
   testWidgets('WorkoutApp renders HomeScreen', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(const WorkoutApp());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -43,7 +44,7 @@ void main() {
     addTearDown(() => Sandbox.enabled = false);
     await tester.runAsync(() async {
       await tester.pumpWidget(const WorkoutApp());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     expect(find.byType(Banner), findsOneWidget);
@@ -56,7 +57,7 @@ void main() {
   testWidgets('the daily build has no ribbon', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(const WorkoutApp());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     expect(find.byType(Banner), findsNothing);
@@ -65,7 +66,7 @@ void main() {
   testWidgets('app-lifecycle changes drive the HTTP server', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(const WorkoutApp());
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await realWork();
       // A valid forward transition path that visits every handled state.
       for (final state in const [
         AppLifecycleState.resumed,

@@ -11,6 +11,7 @@ import 'package:workout_app/services/storage_service.dart';
 import '../fake_audio_platform.dart';
 import '../fake_platform_location.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '../run_persist_rig.dart';
 import '_home_test_fixtures.dart';
 
@@ -54,9 +55,7 @@ void main() {
     expect(find.byType(RunScreen), findsNothing);
     expect(find.byKey(const Key('home_run')), findsOneWidget);
     // Home reloads on return; let its database reads finish on the real loop.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump(const Duration(minutes: 2));
   });
 }

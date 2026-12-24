@@ -9,6 +9,7 @@ import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/services/pace_target_store.dart';
 import 'package:workout_app/widgets/run_map_slot.dart';
 
+import '../real_work.dart';
 import '../widgets/_run_map_fixtures.dart';
 
 /// An in-memory [PaceTargetStore].
@@ -59,9 +60,7 @@ Future<void> tapFinish(WidgetTester tester) async {
   // The host finishes on the real event loop (a stream cancel and messages
   // between the screen and the host); give it turns, then settle the frames.
   for (var i = 0; i < 3; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
   }
   await tester.pumpAndSettle();

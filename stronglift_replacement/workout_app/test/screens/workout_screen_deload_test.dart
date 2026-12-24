@@ -18,6 +18,7 @@ import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 // Real plan names, seeded as Lunge 7.5 kg x 12 and Row 22.5 kg x 6.
@@ -84,10 +85,10 @@ void main() {
   Future<void> finish(WidgetTester tester) async {
     await tester.runAsync(() async {
       await tester.tap(buttonLabeled<FilledButton>('Finish'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
       await tester.pump();
       await tester.tap(buttonLabeled<FilledButton>('Finish').last);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await realWork();
       await tester.pump();
     });
     await tester.pump(const Duration(milliseconds: 300));
@@ -237,7 +238,7 @@ void main() {
       await tester.tap(iconLabeled('Deload'));
       await Future<void>.delayed(Duration.zero);
       await tester.pumpWidget(const SizedBox());
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await realWork();
     });
 
     final stored = await tester.runAsync(

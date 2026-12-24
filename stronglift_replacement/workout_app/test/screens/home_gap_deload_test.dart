@@ -13,6 +13,7 @@ import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
 
 import '../fake_audio_platform.dart';
+import '../real_work.dart';
 
 void main() {
   setUpAll(() {
@@ -56,16 +57,14 @@ void main() {
           home: HomeScreen(configuredProbe: () async => false),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
       await tester.pump(); // fire the post-frame auto-open
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await realWork();
     });
     await tester.pump();
     // The workout's own load (targets, then the deload marks) on the real
     // loop too.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 500)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
 
     expect(find.byType(WorkoutScreen), findsOneWidget);

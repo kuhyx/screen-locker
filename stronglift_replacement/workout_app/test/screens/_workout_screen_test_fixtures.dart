@@ -12,6 +12,8 @@ import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/foreground_break_client.dart';
 import 'package:workout_app/widgets/break_banner.dart';
 
+import '../real_work.dart';
+
 export '../icon_finders.dart';
 
 Map<String, dynamic> completeSaved() => {
@@ -95,7 +97,7 @@ Widget wrapWorkout({
 Future<void> pumpWorkout(WidgetTester tester, Widget w) async {
   await tester.runAsync(() async {
     await tester.pumpWidget(w);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await realWork();
   });
   await tester.pump();
 }
@@ -103,7 +105,7 @@ Future<void> pumpWorkout(WidgetTester tester, Widget w) async {
 Future<void> tapReal(WidgetTester tester, Finder f) async {
   await tester.runAsync(() async {
     await tester.tap(f);
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await realWork();
   });
   await tester.pump();
 }
@@ -117,7 +119,7 @@ Future<void> longPressReal(WidgetTester tester, Finder f) async {
     final gesture = await tester.startGesture(center);
     await Future<void>.delayed(const Duration(milliseconds: 700));
     await gesture.up();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    await realWork();
   });
   await tester.pump();
 }

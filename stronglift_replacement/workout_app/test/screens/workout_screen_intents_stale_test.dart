@@ -18,6 +18,7 @@ import 'package:workout_app/services/storage_service.dart';
 import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -61,7 +62,7 @@ void main() {
   Future<void> nudge(WidgetTester tester) async {
     await tester.runAsync(() async {
       client.onNudge!();
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await realWork();
     });
     await tester.pump();
   }
@@ -135,10 +136,10 @@ void main() {
     // _finishWorkout, which does several sqflite writes.
     await tester.runAsync(() async {
       await tester.tap(buttonLabeled<FilledButton>('Finish'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
       await tester.pump();
       await tester.tap(buttonLabeled<FilledButton>('Finish').last);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await realWork();
       await tester.pump();
     });
     await tester.pump();
@@ -151,7 +152,7 @@ void main() {
     await seed([(BreakIntentKind.done, 0, 0)]);
     await tester.runAsync(() async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await realWork();
     });
     await tester.pump();
     expect(tester.takeException(), isNull);
@@ -167,7 +168,7 @@ void main() {
 
     await tester.runAsync(() async {
       await tester.pumpWidget(const SizedBox.shrink());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
 
     expect(
@@ -181,10 +182,10 @@ void main() {
     await pump(tester, saved: completeSaved());
     await tester.runAsync(() async {
       await tester.tap(buttonLabeled<FilledButton>('Finish'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
       await tester.pump();
       await tester.tap(buttonLabeled<FilledButton>('Finish').last);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await realWork();
       await tester.pump();
     });
     await tester.pump();

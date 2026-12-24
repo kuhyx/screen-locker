@@ -16,6 +16,8 @@ import 'package:workout_app/screens/history_screen.dart';
 import 'package:workout_app/services/map_tile_cache.dart';
 import 'package:workout_app/services/storage_service.dart';
 
+import '../real_work.dart';
+
 export '../icon_finders.dart';
 
 /// Shows [w] and lets its real file and database reads finish.
@@ -25,7 +27,7 @@ export '../icon_finders.dart';
 Future<void> pumpHistory(WidgetTester tester, Widget w, {Finder? until}) async {
   await tester.runAsync(() async {
     await tester.pumpWidget(w);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await realWork();
   });
   await tester.pump();
   if (until != null) {

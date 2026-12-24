@@ -11,6 +11,7 @@ import 'package:workout_app/services/storage_service.dart';
 
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 void main() {
   setUpAll(() {
@@ -40,7 +41,7 @@ void main() {
   Future<void> pump(WidgetTester tester, PcPairingState pairing) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(wrap(pairing));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     await tester.scrollUntilVisible(
@@ -57,7 +58,7 @@ void main() {
     await tester.ensureVisible(button);
     await tester.runAsync(() async {
       await tester.tap(button);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
     });
     await tester.pump();
   }

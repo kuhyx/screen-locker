@@ -16,6 +16,7 @@ import 'package:workout_app/widgets/workout_summary_dialog.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -99,12 +100,12 @@ void main() {
     // several sqflite writes that would hang under FakeAsync.
     await tester.runAsync(() async {
       await tester.tap(buttonLabeled<FilledButton>('Finish'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
       await tester.pump();
       expect(iconLabeled('Finish workout?'), findsOneWidget);
       // The dialog's Finish button is the last 'Finish' in the tree.
       await tester.tap(buttonLabeled<FilledButton>('Finish').last);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await realWork();
       await tester.pump();
     });
     await tester.pump();
@@ -143,7 +144,7 @@ void main() {
     // (The dialog's Reset button is the last 'Reset' in the tree.)
     await tester.runAsync(() async {
       await tester.tap(buttonLabeled<FilledButton>('Reset').last);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
 

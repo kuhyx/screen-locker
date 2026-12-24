@@ -13,6 +13,7 @@ import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 import '../fake_pc_pairing.dart';
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 const _situp = 'Situp exercise settings';
 const _lunge = 'Dumbbell Lunge exercise settings';
@@ -61,7 +62,7 @@ void main() {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
   }
@@ -80,17 +81,13 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(buttonLabeled<FilledButton>('Deload'));
     await tester.pump();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pumpAndSettle();
   }
 
   Future<void> closeSheet(WidgetTester tester) async {
     Navigator.of(tester.element(find.byType(ExerciseSettingsSheet))).pop();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pumpAndSettle();
   }
 
@@ -157,9 +154,7 @@ void main() {
     await deloadNow(tester);
 
     await tester.pump(const Duration(milliseconds: 700));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
     expect((await stored(tester, 'Dumbbell Lunge')).weight, 5);
     await closeSheet(tester);
@@ -173,15 +168,11 @@ void main() {
     await openExercise(tester, _lunge);
     for (var i = 0; i < 3; i++) {
       await tester.tap(find.bySemanticsLabel('Target reps down'));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
+      await tester.runAsync(realWork);
       await tester.pump();
     }
     await tester.tap(find.bySemanticsLabel('Target kg down'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
 
     final s = await stored(tester, 'Dumbbell Lunge');

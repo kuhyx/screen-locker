@@ -10,6 +10,7 @@ import 'package:workout_app/widgets/data_transfer_buttons.dart';
 
 import '../fake_pc_pairing.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 
 void main() {
   setUpAll(() {
@@ -40,7 +41,7 @@ void main() {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     final buttons = find.byType(DataTransferButtons);
@@ -54,9 +55,7 @@ void main() {
     expect(find.bySemanticsLabel('Import data'), findsOneWidget);
 
     tester.widget<DataTransferButtons>(buttons).onImported!();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
 
     expect(find.byType(DataTransferButtons), findsOneWidget);

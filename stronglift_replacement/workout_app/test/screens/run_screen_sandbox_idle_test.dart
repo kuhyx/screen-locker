@@ -13,6 +13,7 @@ import 'package:workout_app/services/run_wiring.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_run_uploader.dart';
+import '../real_work.dart';
 import '_run_screen_fixtures.dart';
 
 MapCamera _camera(WidgetTester tester) =>
@@ -45,9 +46,7 @@ void main() {
         home: RunScreen(uploader: FakeRunUploader(), mapBuilder: fakeTileMap),
       ),
     );
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
     await tester.pump();
 
@@ -57,9 +56,7 @@ void main() {
     expect(find.byKey(const Key('run_start')), findsOneWidget);
 
     // Not walking the lap before the run: a single dot, no route.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
     expect(find.byType(PolylineLayer), findsNothing);
     expect(_camera(tester).center.latitude, closeTo(first.latitude, 1e-6));

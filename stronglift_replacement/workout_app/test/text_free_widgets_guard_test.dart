@@ -18,6 +18,7 @@ import 'package:workout_app/widgets/sync_setup_banner.dart';
 import 'package:workout_app/widgets/sync_status_card.dart';
 
 import 'fake_secure_storage.dart';
+import 'real_work.dart';
 import 'text_free_guard.dart';
 
 Widget _app(Widget child) => MaterialApp(
@@ -103,7 +104,7 @@ void main() {
             home: const GitHubMirrorScreen(),
           ),
         );
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await realWork();
       });
       await tester.pump();
       expectTextFree(tester);

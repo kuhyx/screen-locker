@@ -18,6 +18,7 @@ import 'package:workout_app/services/storage_service.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_run_uploader.dart';
+import '../real_work.dart';
 import '_run_screen_fixtures.dart';
 
 void main() {
@@ -63,9 +64,7 @@ void main() {
         home: RunScreen(uploader: uploader, mapBuilder: fakeTileMap),
       ),
     );
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
 
     List<RunRecord>? runs;
@@ -75,7 +74,7 @@ void main() {
       // The lap is done when the distance stops growing near 4 km.
       var last = -1.0;
       while (DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await realWork();
         await tester.pump();
         final shown = double.parse(
           (find.byKey(const Key('run_distance')).evaluate().single.widget
@@ -89,7 +88,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(key('run_finish_confirm'));
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      await realWork();
       runs = await StorageService.instance.listRuns();
     });
     await tester.pump();
@@ -105,9 +104,7 @@ void main() {
     // the last ones can land after the final pump above. audioplayers starts a
     // frame callback per play and cancels only the newest on completion; let
     // them land and run, or the framework reports them as still running.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
     await tester.pump();
   });

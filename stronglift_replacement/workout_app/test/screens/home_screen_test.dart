@@ -7,6 +7,7 @@ import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
 
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_home_test_fixtures.dart';
 
 void main() {
@@ -117,9 +118,9 @@ void main() {
     // so both run on the real loop (sqflite hangs under fake async).
     await tester.runAsync(() async {
       await tester.pumpWidget(wrapHome(openWorkoutOnLaunch: true));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
       await tester.pump(); // fire the post-frame auto-resume callback
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump(const Duration(milliseconds: 300));
     // The post-frame auto-resume pushed the workout screen. Asserted by
@@ -148,9 +149,9 @@ void main() {
     // (auto-resume awaits getCurrentExercises, which hangs under FakeAsync).
     await tester.runAsync(() async {
       await tester.pumpWidget(wrapHome(openWorkoutOnLaunch: true));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
       await tester.pump(); // fire the post-frame auto-resume callback
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -159,7 +160,7 @@ void main() {
     // Return to home; auto-resume is now consumed so the Resume button shows.
     await tester.runAsync(() async {
       tester.state<NavigatorState>(find.byType(Navigator).last).pop();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -169,7 +170,7 @@ void main() {
     // Tapping Resume invokes onResume -> _openWorkout(resume:true) (line 153).
     await tester.runAsync(() async {
       await tester.tap(iconLabeled('Resume Workout'));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -189,7 +190,7 @@ void main() {
     // Pop back; the trailing _load() (line 135) needs the real loop for DB I/O.
     await tester.runAsync(() async {
       tester.state<NavigatorState>(find.byType(Navigator).last).pop();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

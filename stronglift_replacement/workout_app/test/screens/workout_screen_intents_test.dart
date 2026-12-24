@@ -19,6 +19,7 @@ import 'package:workout_app/widgets/rep_circle.dart';
 import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -68,7 +69,7 @@ void main() {
   Future<void> nudge(WidgetTester tester) async {
     await tester.runAsync(() async {
       client.onNudge!();
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await realWork();
     });
     await tester.pump();
   }

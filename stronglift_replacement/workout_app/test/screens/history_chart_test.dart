@@ -15,6 +15,7 @@ import 'package:workout_app/screens/history_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
 
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_history_test_fixtures.dart';
 
 void main() {
@@ -128,10 +129,10 @@ void main() {
     // drive the whole interaction on the real loop.
     await tester.runAsync(() async {
       await tester.tap(find.byType(DropdownButton<String>));
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await realWork();
       await tester.pump();
       await tester.tap(find.text(name).last);
-      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await realWork();
       await tester.pump();
     });
     await tester.pump();

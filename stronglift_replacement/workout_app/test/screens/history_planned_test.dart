@@ -14,6 +14,7 @@ import 'package:workout_app/widgets/calendar_widget.dart';
 
 import '../fake_path_provider.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_history_test_fixtures.dart';
 
 const _pcLog = 'screen-locker-sync/devices/pc/log.json';
@@ -87,9 +88,7 @@ DateTime _now() => DateTime(2026, 10, 16, 15);
 /// Lets the real-I/O sync calls finish, then rebuilds.
 Future<void> _settle(WidgetTester tester, [int rounds = 1]) async {
   for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
   }
 }

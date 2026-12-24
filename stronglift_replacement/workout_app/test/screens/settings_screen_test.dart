@@ -14,6 +14,7 @@ import 'package:workout_app/services/storage_service.dart';
 import '../fake_pc_pairing.dart';
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 void main() {
   setUpAll(() {
@@ -30,7 +31,7 @@ void main() {
   Future<void> _pump(WidgetTester tester, Widget w) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(w);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
   }

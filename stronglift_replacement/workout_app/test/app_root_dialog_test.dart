@@ -14,6 +14,7 @@ import 'package:workout_app/screens/home_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
 
 import 'fake_secure_storage.dart';
+import 'real_work.dart';
 
 void main() {
   setUpAll(() {
@@ -30,7 +31,7 @@ void main() {
   Future<BuildContext> pumpApp(WidgetTester tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(const WorkoutApp());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     return tester.element(find.byType(HomeScreen));

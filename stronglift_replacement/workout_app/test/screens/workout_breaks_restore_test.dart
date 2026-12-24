@@ -9,6 +9,7 @@ import 'package:workout_app/services/storage_service.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -37,9 +38,7 @@ void main() {
     tester,
   ) async {
     await pumpWorkout(tester, wrapWorkout(savedState: savedWithBreak(-45)));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
 
     expect(
@@ -56,9 +55,7 @@ void main() {
     tester,
   ) async {
     await pumpWorkout(tester, wrapWorkout(savedState: savedWithBreak(-7200)));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
 
     expect(
@@ -100,7 +97,7 @@ void main() {
     audio.clear();
     await tester.runAsync(() async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
 
@@ -111,7 +108,7 @@ void main() {
     await pumpWorkout(tester, wrapWorkout());
     await tester.runAsync(() async {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
     });
     await tester.pump();
     expect(restRunning(tester), isFalse);
@@ -130,9 +127,7 @@ void main() {
 
     audio.failNextPlay = true;
     await pumpWorkout(tester, wrapWorkout(savedState: savedWithBreak(-30)));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
     debugPrint = previous;
 

@@ -7,6 +7,7 @@ import 'package:workout_app/services/position_source.dart';
 import 'package:workout_app/widgets/run_map_slot.dart';
 
 import '../fake_audio_platform.dart';
+import '../real_work.dart';
 import '../run_test_fixtures.dart';
 import '_run_screen_fixtures.dart';
 
@@ -168,9 +169,7 @@ void main() {
 
     await tapKey(tester, 'run_finish');
     await tester.tap(key('run_finish_confirm'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(realWork);
     await tester.pump();
     expect(key('run_saving'), findsOneWidget);
     expect(h.uploader.passes, 1, reason: 'only the one on opening');
@@ -178,9 +177,7 @@ void main() {
     expect(_enabled(tester, 'run_close'), isFalse);
 
     gate.complete();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
+    await tester.runAsync(realWork);
     await tester.pumpAndSettle();
     expect(key('run_saving'), findsNothing);
     expect(h.uploader.passes, 2, reason: 'the saved run is sent at once');

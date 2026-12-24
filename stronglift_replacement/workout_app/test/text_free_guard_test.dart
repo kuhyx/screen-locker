@@ -23,6 +23,7 @@ import 'package:workout_app/widgets/workout_summary_dialog.dart';
 import 'fake_audio_platform.dart';
 import 'fake_pc_pairing.dart';
 import 'fake_secure_storage.dart';
+import 'real_work.dart';
 import 'screens/_history_test_fixtures.dart';
 import 'screens/_home_test_fixtures.dart';
 import 'screens/_manual_screen_fixtures.dart';
@@ -116,7 +117,7 @@ void main() {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     expectTextFree(tester);

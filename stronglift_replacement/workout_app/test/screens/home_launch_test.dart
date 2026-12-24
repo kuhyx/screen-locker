@@ -14,6 +14,7 @@ import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
 import 'package:workout_app/widgets/sync_setup_banner.dart';
 
+import '../real_work.dart';
 import '_home_test_fixtures.dart';
 
 /// A configured backend whose merged records are [payloads] -- or which
@@ -53,9 +54,9 @@ Widget _app({
 Future<void> _launch(WidgetTester tester, Widget app) async {
   await tester.runAsync(() async {
     await tester.pumpWidget(app);
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await realWork();
     await tester.pump(); // fire the post-frame auto-open
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await realWork();
   });
   await tester.pump();
 }
@@ -170,7 +171,7 @@ void main() {
 
     await tester.runAsync(() async {
       tester.state<NavigatorState>(find.byType(Navigator).last).pop();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     expect(find.byType(WorkoutScreen), findsNothing);

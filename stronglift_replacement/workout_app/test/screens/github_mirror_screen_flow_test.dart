@@ -18,6 +18,7 @@ import 'package:workout_app/services/sync_settings.dart';
 
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 /// Stub launcher that records the URL instead of opening it, so the device
 /// dialog's "Open GitHub & copy code" can be exercised without a real
@@ -96,7 +97,7 @@ void main() {
 
     await tester.runAsync(() async {
       await tester.pumpWidget(_wrap(httpClient: mock));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
       await tester.pump();
 
       await tester.tap(iconLabeled('Connect GitHub'));
@@ -144,7 +145,7 @@ void main() {
 
     await tester.runAsync(() async {
       await tester.pumpWidget(_wrap(httpClient: mock));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
       await tester.pump();
 
       await tester.tap(iconLabeled('Connect GitHub'));
@@ -208,7 +209,7 @@ void main() {
 
       await tester.runAsync(() async {
         await tester.pumpWidget(_wrap(httpClient: mock));
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await realWork();
       });
       await tester.pump();
 

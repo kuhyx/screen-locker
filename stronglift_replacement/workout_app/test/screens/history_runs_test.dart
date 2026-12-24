@@ -11,6 +11,7 @@ import 'package:workout_app/models/run_record.dart';
 import 'package:workout_app/widgets/calendar_widget.dart';
 
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '../widgets/_run_map_fixtures.dart';
 import '_history_test_fixtures.dart';
 
@@ -128,9 +129,7 @@ void main() {
     await tester.tap(find.text('5.20'));
     await tester.pumpAndSettle();
     // getRun is real sqflite: let it finish on the real event loop.
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(realWork);
     await tester.pumpAndSettle();
     expect(find.byType(RunDetailScreen), findsOneWidget);
     expect(find.text('2026-07-13 12:00'), findsOneWidget);
@@ -151,9 +150,7 @@ void main() {
       ),
     );
     await tester.tap(find.text('5.20'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(realWork);
     await tester.pumpAndSettle();
     expect(find.byType(RunDetailScreen), findsNothing);
   });

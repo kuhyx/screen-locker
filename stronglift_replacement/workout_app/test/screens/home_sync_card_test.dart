@@ -17,6 +17,7 @@ import 'package:workout_app/services/workout_sync_service.dart';
 import 'package:workout_app/widgets/sync_status_card.dart';
 
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_home_test_fixtures.dart';
 
 void main() {
@@ -117,7 +118,7 @@ void main() {
       // without needing an app restart.
       await tester.runAsync(() async {
         tester.state<NavigatorState>(find.byType(Navigator).last).pop();
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await realWork();
       });
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -142,7 +143,7 @@ void main() {
       expect(ticks, 1); // the automatic tick on open
       await tester.runAsync(() async {
         await tester.tap(iconLabeled('Retry'));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
+        await realWork();
       });
       await tester.pump();
       expect(ticks, 2);

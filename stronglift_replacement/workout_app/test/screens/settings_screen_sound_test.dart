@@ -10,6 +10,7 @@ import 'package:workout_app/services/storage_service.dart';
 import '../fake_pc_pairing.dart';
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 Widget _settings() => MaterialApp(
   theme: buildDarkTheme(),
@@ -27,7 +28,7 @@ Widget _settings() => MaterialApp(
 Future<void> _pump(WidgetTester tester) async {
   await tester.runAsync(() async {
     await tester.pumpWidget(_settings());
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await realWork();
   });
   await tester.pump();
 }
@@ -36,9 +37,7 @@ Future<void> _pump(WidgetTester tester) async {
 // reading its stored value once scrolled to; give that read time to land.
 Future<void> _reveal(WidgetTester tester) async {
   await tester.scrollUntilVisible(_switch, 200);
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 200)),
-  );
+  await tester.runAsync(realWork);
   await tester.pump();
 }
 
@@ -69,7 +68,7 @@ void main() {
     await _reveal(tester);
     await tester.runAsync(() async {
       await tester.tap(_switch);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
     });
     await tester.pump();
     expect(tester.widget<SwitchListTile>(_switch).value, isFalse);
@@ -94,7 +93,7 @@ void main() {
     expect(tester.widget<SwitchListTile>(_switch).value, isFalse);
     await tester.runAsync(() async {
       await tester.tap(_switch);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
     });
     await tester.pump();
     expect(

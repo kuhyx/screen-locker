@@ -10,6 +10,7 @@ import 'package:workout_app/services/storage_service.dart';
 import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -36,9 +37,7 @@ void main() {
   group('the sound switch also governs the break-end cue', () {
     testWidgets('on: an overdue rest still rings', (tester) async {
       await pumpWorkout(tester, wrapWorkout(savedState: savedWithBreak(-45)));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
-      );
+      await tester.runAsync(realWork);
       await tester.pump();
       expect(audio.resumedSources.where((s) => s.contains('break_end')), [
         isNotNull,
@@ -48,9 +47,7 @@ void main() {
     testWidgets('off: the same rest is silent', (tester) async {
       await setSound(tester, enabled: false);
       await pumpWorkout(tester, wrapWorkout(savedState: savedWithBreak(-45)));
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 300)),
-      );
+      await tester.runAsync(realWork);
       await tester.pump();
       expect(audio.resumedSources, isEmpty);
     });

@@ -12,6 +12,7 @@ import 'package:workout_app/services/storage_service.dart';
 import '../fake_pc_pairing.dart';
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 void main() {
   setUpAll(() {
@@ -48,7 +49,7 @@ void main() {
   Future<void> pump(WidgetTester tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(wrap());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     // The list, explicitly: the section's own TextField is a Scrollable too,
@@ -67,7 +68,7 @@ void main() {
     await tester.ensureVisible(f);
     await tester.runAsync(() async {
       await tester.tap(f);
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
     });
     await tester.pump();
   }
@@ -76,7 +77,7 @@ void main() {
     Sandbox.enabled = false;
     await tester.runAsync(() async {
       await tester.pumpWidget(wrap());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     expect(iconLabeled('SANDBOX'), findsNothing);

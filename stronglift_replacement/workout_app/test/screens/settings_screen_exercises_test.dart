@@ -12,6 +12,7 @@ import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 import '../fake_pc_pairing.dart';
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 const _situp = 'Situp exercise settings';
 
@@ -74,7 +75,7 @@ void main() {
           ),
         ),
       );
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
     await tester.scrollUntilVisible(find.bySemanticsLabel(_situp), 200);
@@ -90,9 +91,7 @@ void main() {
   /// Dismisses the sheet and lets the push (a real future) complete.
   Future<void> closeSheet(WidgetTester tester) async {
     Navigator.of(tester.element(find.byType(ExerciseSettingsSheet))).pop();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
     await tester.pumpAndSettle();
   }
 
@@ -130,7 +129,7 @@ void main() {
     await openSitup(tester);
     await tester.runAsync(() async {
       await tester.tap(find.bySemanticsLabel('Success rest up'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
     });
     await tester.pump();
     await tester.tap(iconLabeled('Reps'));

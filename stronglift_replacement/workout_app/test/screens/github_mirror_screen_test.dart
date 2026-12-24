@@ -18,6 +18,7 @@ import 'package:workout_app/services/sync_settings.dart';
 
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 /// The token field: the one whose prefix icon is labelled 'GitHub PAT'.
 final _patField = find.ancestor(
@@ -80,7 +81,7 @@ void main() {
   testWidgets('shows the app bar and Connect GitHub', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(_wrap());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
 
@@ -100,7 +101,7 @@ void main() {
     );
     await tester.runAsync(() async {
       await tester.pumpWidget(_wrap(httpClient: mock));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
 
@@ -123,7 +124,7 @@ void main() {
     );
     await tester.runAsync(() async {
       await tester.pumpWidget(_wrap(httpClient: mock));
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
 
@@ -138,7 +139,7 @@ void main() {
   testWidgets('the PAT fallback field is present', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(_wrap());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
 
@@ -149,7 +150,7 @@ void main() {
   testWidgets('saving a pasted token shows a confirmation', (tester) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(_wrap());
-      await Future<void>.delayed(const Duration(milliseconds: 300));
+      await realWork();
     });
     await tester.pump();
 

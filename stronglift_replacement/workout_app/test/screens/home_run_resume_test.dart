@@ -11,6 +11,7 @@ import 'package:workout_app/services/storage_service.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '../run_persist_rig.dart';
 import '_home_test_fixtures.dart';
 
@@ -60,9 +61,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(RunScreen), findsOneWidget);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 300)),
-    );
+    await tester.runAsync(realWork);
   });
 
   testWidgets('with no run owed home shows as before', (tester) async {

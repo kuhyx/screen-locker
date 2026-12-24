@@ -15,6 +15,7 @@ import 'package:workout_app/widgets/sync_setup_banner.dart';
 import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -55,9 +56,7 @@ void main() {
   ) async {
     await pumpWorkout(tester, wrapWorkout(breakClient: client));
     await tapReal(tester, find.byType(RepCircle).first);
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(realWork);
 
     expect(starts(), 1);
     // The push after start carries whatever was tapped while the
@@ -67,18 +66,14 @@ void main() {
     expect(client.pushed.last.setsRemaining, 5);
 
     await tapReal(tester, find.byType(RepCircle).first); // a rep decrement
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(realWork);
     expect(starts(), 1, reason: 'one service per workout screen');
   });
 
   testWidgets('a warmup is enough to start it', (tester) async {
     await pumpWorkout(tester, wrapWorkout(breakClient: client));
     await tapReal(tester, find.bySemanticsLabel('Squat warmup'));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 200)),
-    );
+    await tester.runAsync(realWork);
     expect(starts(), 1);
   });
 

@@ -11,6 +11,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/screens/home_screen.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
 
+import '../real_work.dart';
+
 export '../icon_finders.dart';
 
 // runAsync steps outside FakeAsync so real I/O (NetworkInterface.list) completes.
@@ -18,7 +20,7 @@ Future<void> pumpHome(WidgetTester tester, Widget w) async {
   await tester.runAsync(() async {
     await tester.pumpWidget(w);
     // Small real delay lets sqflite + NetworkInterface.list complete.
-    await Future<void>.delayed(const Duration(milliseconds: 200));
+    await realWork();
   });
   await tester.pump();
 }

@@ -16,6 +16,7 @@ import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -46,10 +47,10 @@ void main() {
     final logFile = File(p.join(workoutLogDirOverride!, kWorkoutLogFileName));
     final text = await tester.runAsync(() async {
       await tester.tap(buttonLabeled<FilledButton>('Finish'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      await realWork();
       await tester.pump();
       await tester.tap(buttonLabeled<FilledButton>('Finish').last);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
+      await realWork();
       await tester.pump();
       return logFile.existsSync() ? logFile.readAsString() : null;
     });
