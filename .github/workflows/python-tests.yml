@@ -100,7 +100,7 @@ jobs:
 
       # The slim cached SDK (utils/flutter-setup): subosito's full-SDK
       # cache cost ~38 s to restore even on a hit.
-      - uses: kuhyx/utils/flutter-setup@flutter-setup-v1
+      - uses: kuhyx/utils/flutter-setup@flutter-setup-v2
         with:
           flutter-version: 3.50.4
           working-directory: stronglift_replacement/workout_app
