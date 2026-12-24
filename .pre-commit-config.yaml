@@ -131,14 +131,14 @@ repos:
         types: [dart]
       - id: screens-fit
         name: Every lock screen fits 1366x768 (no scrolling required)
-        entry: python3 -m scripts.verify_screen_fits
+        entry: scripts/venv_python.sh -m scripts.verify_screen_fits
         language: system
         files: '^screen_locker/.*\.py$'
         pass_filenames: false
         require_serial: true
       - id: text-free
         name: No locker screen paints a word (textgate)
-        entry: python3 -m scripts.verify_text_free
+        entry: scripts/venv_python.sh -m scripts.verify_text_free
         language: system
         files: '^(screen_locker|scripts)/.*\.py$'
         pass_filenames: false
