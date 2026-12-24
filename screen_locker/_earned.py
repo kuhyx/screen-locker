@@ -26,6 +26,7 @@ import earned_time
 
 from screen_locker._constants import HMAC_KEY_FILE
 from screen_locker._day import today_str
+from screen_locker._first_credit import first_credit
 from screen_locker._gate_facts import earliest_credit, shared_units
 from screen_locker._gate_off import gate_off
 
@@ -230,7 +231,7 @@ def first_credits(
         _warn_no_maturity()
         return None
     own = {
-        e.name: fn(e, ledger_file(e), HMAC_KEY_FILE, day).first_credit
+        e.name: first_credit(fn, e, ledger_file(e), HMAC_KEY_FILE, day)
         for e in earners
         if e.penalty_from is not None and e.ledger is not None and e.match is not None
     }
