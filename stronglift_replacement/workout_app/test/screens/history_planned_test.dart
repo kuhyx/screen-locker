@@ -98,12 +98,17 @@ Future<void> _open(
   WidgetTester tester,
   http.Client client, {
   DateTime Function() clock = _now,
+  Finder? until,
 }) async {
   tester.view.physicalSize = const Size(500, 3000);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await pumpHistory(tester, wrapHistory(httpClient: client, clock: clock));
+  await pumpHistory(
+    tester,
+    wrapHistory(httpClient: client, clock: clock),
+    until: until ?? iconLabeled('Delete planned workout'),
+  );
 }
 
 Future<void> _confirmDelete(WidgetTester tester, String button) async {
@@ -170,14 +175,21 @@ void main() {
     await _open(tester, github.client);
 
     await _confirmDelete(tester, 'DELETE');
-    await _settle(tester, 4);
+    await settleUntil(
+      tester,
+      () =>
+          github.files.containsKey('screen-locker-sync/devices/phone/log.json'),
+    );
 
     final record = _phoneRecord(github.files, 'manual:2026-10-17T10:00');
     expect(record.deleted, isTrue);
     expect(record.deletedHlc, isNotNull);
     // The tile goes only once the reload has read the tombstone back; the
     // tick keeps its result locally first, which is more real file I/O.
-    await _settle(tester, 12);
+    await settleUntil(
+      tester,
+      () => iconLabeled('PLANNED (not done yet)').evaluate().isEmpty,
+    );
     await tester.pumpAndSettle();
     expect(iconLabeled('PLANNED (not done yet)'), findsNothing);
     expect(find.text('2026-10-17 10:00'), findsNothing);
@@ -201,7 +213,10 @@ void main() {
     await _open(tester, _github(_seed(), failPuts: true).client);
 
     await _confirmDelete(tester, 'DELETE');
-    await _settle(tester, 2);
+    await settleUntil(
+      tester,
+      () => iconLabeled('Not deleted').evaluate().isNotEmpty,
+    );
 
     expect(iconLabeled('Not deleted'), findsOneWidget);
     expect(find.byIcon(Icons.cloud_off), findsOneWidget);
@@ -220,7 +235,10 @@ void main() {
     now = DateTime(2026, 10, 17, 0, 1);
     await tester.tap(iconLabeled('DELETE'));
     await tester.pump();
-    await _settle(tester, 2);
+    await settleUntil(
+      tester,
+      () => iconLabeled('Not deleted').evaluate().isNotEmpty,
+    );
 
     expect(iconLabeled('Not deleted'), findsOneWidget);
     expect(find.byIcon(Icons.block), findsOneWidget);
@@ -229,11 +247,10 @@ void main() {
       isFalse,
     );
     // Reloaded against the new day: it is done now, not planned.
+    const done = ValueKey('synced-2026-10-17-Manual');
+    await settleUntil(tester, () => find.byKey(done).evaluate().isNotEmpty);
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey('synced-2026-10-17-Manual')),
-      findsOneWidget,
-    );
+    expect(find.byKey(done), findsOneWidget);
   });
 
   testWidgets('an extra workout names the day it counts for', (tester) async {
@@ -243,8 +260,12 @@ void main() {
         'manual:2026-12-22T18:00': _manual('2026-12-22', '18:00', 'squash'),
       }),
     });
-    await _open(tester, api.client, clock: () => DateTime(2026, 12, 22, 21));
-    await _settle(tester);
+    await _open(
+      tester,
+      api.client,
+      clock: () => DateTime(2026, 12, 22, 21),
+      until: find.text('→ 2026-12-23'),
+    );
     expect(find.text('→ 2026-12-23'), findsOneWidget);
   });
 }

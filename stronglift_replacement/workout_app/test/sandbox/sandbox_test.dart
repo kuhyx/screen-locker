@@ -15,14 +15,16 @@ void main() {
   }
 
   final printed = <String>[];
+  late DebugPrintCallback original;
   setUp(() {
+    original = debugPrint;
     printed.clear();
     debugPrint = (String? message, {int? wrapWidth}) => printed.add(message ?? '');
     Sandbox.enabled = false;
     Sandbox.restSecs = Sandbox.defaultRestSecs;
   });
   tearDown(() {
-    debugPrint = debugPrintThrottled;
+    debugPrint = original;
     answer(null);
     Sandbox.enabled = false;
   });

@@ -18,12 +18,29 @@ import 'package:workout_app/services/storage_service.dart';
 
 export '../icon_finders.dart';
 
-Future<void> pumpHistory(WidgetTester tester, Widget w) async {
+/// Shows [w] and lets its real file and database reads finish.
+///
+/// [until] is what the live read puts on screen: a busy PC may need longer for
+/// it than the fixed wait.
+Future<void> pumpHistory(WidgetTester tester, Widget w, {Finder? until}) async {
   await tester.runAsync(() async {
     await tester.pumpWidget(w);
     await Future<void>.delayed(const Duration(milliseconds: 300));
   });
   await tester.pump();
+  if (until != null) {
+    await settleUntil(tester, () => until.evaluate().isNotEmpty);
+  }
+}
+
+/// Lets real I/O go on until [done], for 10 s at most.
+Future<void> settleUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 200 && !done(); i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+  }
 }
 
 /// Wraps the history screen with sync pinned to a known state.

@@ -37,8 +37,13 @@ extension BackupServiceSession on BackupService {
   /// Best-effort like [export]. Called on every set/rep change, so a wipe of
   /// app-private storage — an uninstall, or `pm clear` — no longer costs the
   /// user the workout they are standing in the middle of.
+  ///
+  /// Only the newest call may change the file: a save that is still writing
+  /// when the session is cleared would put it back, and the next start would
+  /// resurrect a finished workout.
   Future<void> exportActiveSession(Map<String, dynamic>? data) async {
     if (siteApp) return;
+    final call = ++_sessionCalls;
     try {
       final f = File(_activeSessionPath);
       if (data == null) {
@@ -49,7 +54,13 @@ extension BackupServiceSession on BackupService {
       if (!dir.existsSync()) {
         dir.createSync(recursive: true);
       }
-      await f.writeAsString(jsonEncode(data));
+      final written = File('${f.path}.$call');
+      await written.writeAsString(jsonEncode(data));
+      if (call == _sessionCalls) {
+        written.renameSync(f.path);
+      } else {
+        written.deleteSync();
+      }
     } on Exception catch (error) {
       // Backup is best-effort; never throw mid-workout.
       debugPrint(

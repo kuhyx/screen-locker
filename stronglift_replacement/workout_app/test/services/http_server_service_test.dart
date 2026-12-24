@@ -5,8 +5,12 @@ import 'package:workout_app/services/http_server_service.dart';
 
 void main() {
   group('HttpServerService', () {
-    // Ephemeral port: the host may already run something on 8765.
-    setUp(() => HttpServerService.instance.port = 0);
+    setUp(() {
+      // Ephemeral port: the host may already run something on 8765.
+      HttpServerService.instance
+        ..port = 0
+        ..resetForTesting();
+    });
     tearDown(() async {
       await HttpServerService.instance.stop();
       HttpServerService.instance.port = kWorkoutServerPort;
@@ -56,6 +60,11 @@ void main() {
     });
 
     test('serves the latest workout over HTTP', () async {
+      // A widget test before this file, in a one-program run, left the client
+      // that answers 400 to everything.
+      final overrides = HttpOverrides.current;
+      addTearDown(() => HttpOverrides.global = overrides);
+      HttpOverrides.global = null;
       HttpServerService.instance.resetForTesting();
       await HttpServerService.instance.start();
       final port = HttpServerService.instance.boundPort!;

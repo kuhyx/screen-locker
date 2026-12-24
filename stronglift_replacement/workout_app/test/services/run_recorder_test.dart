@@ -56,10 +56,11 @@ void main() {
     test('the sandbox trace labels distance in metres, not km', () async {
       TestWidgetsFlutterBinding.ensureInitialized();
       final printed = <String>[];
+      final original = debugPrint;
       debugPrint = (message, {wrapWidth}) => printed.add(message ?? '');
       Sandbox.enabled = true;
       addTearDown(() {
-        debugPrint = debugPrintThrottled;
+        debugPrint = original;
         Sandbox.enabled = false;
       });
       final recorder = RunRecorder(

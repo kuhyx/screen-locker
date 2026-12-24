@@ -77,8 +77,10 @@ void main() {
           [5, 4, 0],
         ],
       });
-      // Give the unawaited mirror write a turn to land.
-      await Future<void>.delayed(Duration.zero);
+      // Nothing awaits the mirror write: wait until it landed.
+      while (!File('${tmp.path}/active_session.json').existsSync()) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
 
       // Simulate the wipe: app-private DB gone, external mirror untouched.
       StorageService.resetForTesting();
@@ -101,9 +103,12 @@ void main() {
         tmp.deleteSync(recursive: true);
       });
 
+      // The save's mirror write is still under way: it must not land later.
       await _svc.saveActiveSession({'workoutType': 'A'});
-      await Future<void>.delayed(Duration.zero);
       await _svc.clearActiveSession();
+      while (tmp.listSync().isNotEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
 
       StorageService.resetForTesting();
       await StorageService.init();

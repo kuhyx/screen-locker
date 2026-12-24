@@ -115,6 +115,7 @@ void main() {
 
   test('a queue with no injected client opens and closes its own', () async {
     await saveRun('2026-11-09T12:00:00Z');
+    final before = RunUploader.instance.status.value;
     final up = RunUploader(
       credentials: FixedStore(
         DufsCredentials(url: 'http://127.0.0.1:1', user: 'u', password: 'p'),
@@ -122,7 +123,7 @@ void main() {
     );
     final status = await up.uploadPending();
     expect(status.health, UploadHealth.retrying);
-    expect(RunUploader.instance.status.value.health, UploadHealth.idle);
+    expect(RunUploader.instance.status.value, same(before));
     up.dispose();
   });
 }

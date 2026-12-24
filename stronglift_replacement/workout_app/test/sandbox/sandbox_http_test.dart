@@ -7,13 +7,15 @@ import 'package:workout_app/services/pc_poke_wire.dart';
 
 void main() {
   final printed = <String>[];
+  late DebugPrintCallback original;
   setUp(() {
+    original = debugPrint;
     printed.clear();
     debugPrint = (String? message, {int? wrapWidth}) =>
         printed.add(message ?? '');
   });
   tearDown(() {
-    debugPrint = debugPrintThrottled;
+    debugPrint = original;
     SandboxHttpOverrides.pokeHost = null;
   });
 

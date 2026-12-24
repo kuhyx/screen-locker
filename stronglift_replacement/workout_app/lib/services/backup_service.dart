@@ -60,6 +60,9 @@ class BackupService {
 
   String get _activeSessionPath => '$baseDir/active_session.json';
 
+  // How often the active session's mirror was asked to change.
+  int _sessionCalls = 0;
+
   // ── Permission ─────────────────────────────────────────────────────────────
 
   // coverage:ignore-start

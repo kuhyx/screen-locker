@@ -18,7 +18,9 @@ void main() {
         });
   }
 
+  late DebugPrintCallback original;
   setUp(() {
+    original = debugPrint;
     printed.clear();
     sent.clear();
     debugPrint = (String? message, {int? wrapWidth}) =>
@@ -27,7 +29,7 @@ void main() {
     Sandbox.enabled = true;
   });
   tearDown(() {
-    debugPrint = debugPrintThrottled;
+    debugPrint = original;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(Sandbox.channel, null);
     Sandbox.enabled = false;
