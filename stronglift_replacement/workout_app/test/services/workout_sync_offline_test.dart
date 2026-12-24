@@ -98,6 +98,9 @@ void main() {
     final hung = syncService(httpClient: hanging).push(workoutSession());
     // Let the push keep its record and take the queue before the next tick.
     await Future<void>.delayed(const Duration(milliseconds: 10));
+    // The hung tick has read its short limit; the next one gets the real
+    // limit, so a busy PC cannot cut it off too.
+    WorkoutSyncSession.tickTimeout = saved;
     final results = await Future.wait([
       hung,
       syncService(httpClient: remote.client()).syncNow(),
