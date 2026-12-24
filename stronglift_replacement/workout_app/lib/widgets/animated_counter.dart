@@ -1,8 +1,9 @@
 /// A whole number that counts to its true value instead of snapping to it.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:workout_app/ui/theme.dart';
+import 'package:workout_app/ui/motion.dart';
 
 /// Rebuilds [builder] with a number that eases from 0 to [value] on arrival,
 /// and from the number on screen to a new [value] when it changes.

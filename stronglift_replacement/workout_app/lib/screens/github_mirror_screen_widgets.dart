@@ -12,43 +12,29 @@ class _SyncStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final status = Theme.of(context).extension<AppStatusColors>()!;
-    final color = switch (kind) {
-      _SyncStatusKind.success => status.success,
-      _SyncStatusKind.error => colorScheme.error,
-      _SyncStatusKind.pending => colorScheme.onSurfaceVariant,
-    };
     // textgate: the status sentence is spoken only; the pill shows the
     // state glyph in the state colour.
-    return Semantics(label: text, excludeSemantics: true, child: _pill(color));
-  }
-
-  Widget _pill(Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        children: [
-          if (kind == _SyncStatusKind.pending)
-            const SizedBox(
-              width: 14,
-              height: 14,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else
-            Icon(
-              kind == _SyncStatusKind.success
-                  ? Icons.check_circle
-                  : Icons.error,
-              color: color,
-              size: 16,
-            ),
-        ],
+    return Semantics(
+      label: text,
+      excludeSemantics: true,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: switch (kind) {
+          _SyncStatusKind.pending => const SizedBox.square(
+            dimension: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          _SyncStatusKind.success => AppPill.icon(
+            Icons.check_circle,
+            label: text,
+            tone: AppPillTone.success,
+          ),
+          _SyncStatusKind.error => AppPill.icon(
+            Icons.error,
+            label: text,
+            tone: AppPillTone.danger,
+          ),
+        },
       ),
     );
   }
@@ -62,7 +48,6 @@ class _SyncTokenField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -70,25 +55,13 @@ class _SyncTokenField extends StatelessWidget {
           child: TextField(
             controller: controller,
             obscureText: true,
-            style: TextStyle(color: colorScheme.onSurface),
-            // filled/fillColor/border inherit from the shared
-            // inputDecorationTheme (theme.dart) — only the field-specific
-            // hint/padding need setting here.
-            decoration: InputDecoration(
-              hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              prefixIcon: const Icon(
-                Icons.vpn_key,
-                semanticLabel: 'GitHub PAT',
-              ),
+            decoration: const InputDecoration(
+              prefixIcon: Icon(Icons.vpn_key, semanticLabel: 'GitHub PAT'),
             ),
           ),
         ),
         const SizedBox(width: 8),
-        ElevatedButton(
+        OutlinedButton(
           onPressed: onSave,
           child: const Icon(Icons.save, semanticLabel: 'Save'),
         ),
@@ -140,7 +113,6 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return AlertDialog(
-      backgroundColor: colorScheme.surfaceContainerHigh,
       // Was "Authorize on GitHub" / "Enter this code on GitHub:" /
       // "Waiting for authorization…": key glyph, the code, a spinner.
       title: Icon(
@@ -182,11 +154,7 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Icon(
-            Icons.close,
-            color: colorScheme.onSurfaceVariant,
-            semanticLabel: 'Cancel',
-          ),
+          child: const Icon(Icons.close, semanticLabel: 'Cancel'),
         ),
         // Was "Open GitHub & copy code".
         FilledButton(

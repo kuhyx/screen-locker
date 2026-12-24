@@ -78,10 +78,12 @@ class _DataTransferButtonsState extends State<DataTransferButtons> {
     return Row(
       children: [
         IconButton(
+          tooltip: 'Export data',
           onPressed: _busy ? null : () => _run('export', _export),
           icon: const Icon(Icons.save_alt, semanticLabel: 'Export data'),
         ),
         IconButton(
+          tooltip: 'Import data',
           onPressed: _busy ? null : () => _run('import', _import),
           icon: const Icon(Icons.file_open, semanticLabel: 'Import data'),
         ),

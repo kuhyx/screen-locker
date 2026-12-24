@@ -1,14 +1,14 @@
 // An exercise on an injury pause: no sets to tap, Finish does not wait for
 // it, the notification skips it, and it is recorded as FAILED.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/models/break_intent.dart';
+import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/services/break_intent_queue.dart';
 import 'package:workout_app/services/break_intent_store.dart';
-import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/widgets/break_banner.dart';
 import 'package:workout_app/widgets/rep_circle.dart';
@@ -17,8 +17,8 @@ import 'package:workout_app/widgets/workout_summary_dialog.dart';
 import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
-import '_workout_screen_test_fixtures.dart';
 import '../icon_finders.dart';
+import '_workout_screen_test_fixtures.dart';
 
 // Real plan names, so each has a progression-state row to pause.
 const _lunge = Exercise(name: 'Dumbbell Lunge', sets: 2, reps: 5, weight: 10);
@@ -83,10 +83,10 @@ void main() {
     expect(client.pushed.last.setsRemaining, 0);
 
     await tester.runAsync(() async {
-      await tester.tap(buttonLabeled<TextButton>('Finish'));
+      await tester.tap(buttonLabeled<FilledButton>('Finish'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await tester.pump();
-      await tester.tap(buttonLabeled<TextButton>('Finish').last);
+      await tester.tap(buttonLabeled<FilledButton>('Finish').last);
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await tester.pump();
     });

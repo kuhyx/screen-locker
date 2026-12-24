@@ -18,7 +18,7 @@ class LockDemoButton extends StatelessWidget {
   const LockDemoButton({super.key});
 
   @override
-  Widget build(BuildContext context) => FloatingActionButton.small(
+  Widget build(BuildContext context) => FloatingActionButton(
     tooltip: 'Lock demo',
     onPressed: () => unawaited(
       showLockDemo(

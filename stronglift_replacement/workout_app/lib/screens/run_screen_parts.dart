@@ -30,17 +30,15 @@ class _IssueButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final face = _issueFace(issue);
     if (face == null) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
-    final colors = Theme.of(context).extension<AppStatusColors>()!;
     return IconButton(
       key: Key('run_issue_${issue.name}'),
       onPressed: onTap,
       iconSize: size,
-      icon: Icon(
-        face.icon,
-        color: face.danger ? scheme.error : colors.warning,
-        semanticLabel: issue.name,
+      tooltip: issue.name,
+      style: AppButton.tinted(
+        face.danger ? AppButtonTone.danger : AppButtonTone.warning,
       ),
+      icon: Icon(face.icon, semanticLabel: issue.name),
     );
   }
 }
@@ -134,23 +132,31 @@ class _Controls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final view = controller.view;
-    final scheme = Theme.of(context).colorScheme;
+    // The main action of a phase is filled, the other one outlined.
     Widget button(
       String id,
       IconData icon,
       VoidCallback? onTap, {
-      Color? tint,
+      AppButtonTone? tone,
+      bool main = true,
     }) {
-      return IconButton.filled(
-        key: Key('run_$id'),
+      final key = Key('run_$id');
+      final child = Icon(icon, semanticLabel: id);
+      if (!main) {
+        return OutlinedButton(
+          key: key,
+          style: AppButton.big,
+          onPressed: onTap,
+          child: child,
+        );
+      }
+      return FilledButton(
+        key: key,
+        style: tone == null
+            ? AppButton.big
+            : AppButton.filled(tone).merge(AppButton.big),
         onPressed: onTap,
-        iconSize: 40,
-        style: IconButton.styleFrom(
-          fixedSize: const Size.square(88),
-          backgroundColor: tint ?? scheme.primary,
-          foregroundColor: scheme.onPrimary,
-        ),
-        icon: Icon(icon, semanticLabel: id),
+        child: child,
       );
     }
 
@@ -158,7 +164,7 @@ class _Controls extends StatelessWidget {
     // makes this button pulse: the run ends on the modal's check, nowhere else.
     final finish = _PulsingFinish(
       pulsing: view.suggestion != null,
-      child: button('finish', Icons.stop, onFinish, tint: scheme.error),
+      child: button('finish', Icons.stop, onFinish, tone: AppButtonTone.danger),
     );
     final buttons = switch (view.phase) {
       RunPhase.idle => [
@@ -177,7 +183,7 @@ class _Controls extends StatelessWidget {
         ),
       ],
       RunPhase.recording => [
-        button('pause', Icons.pause, controller.pause),
+        button('pause', Icons.pause, controller.pause, main: false),
         finish,
       ],
       RunPhase.paused => [
@@ -185,7 +191,12 @@ class _Controls extends StatelessWidget {
         finish,
       ],
       RunPhase.finished => [
-        button('again', Icons.refresh, controller.saving ? null : onAgain),
+        button(
+          'again',
+          Icons.refresh,
+          controller.saving ? null : onAgain,
+          main: false,
+        ),
         button('close', Icons.check, controller.saving ? null : onClose),
       ],
     };

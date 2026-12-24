@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show HttpOverrides, Platform;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 // Framework material, for its MaterialLocalizations delegate only: material_ui
 // ships its own MaterialLocalizations type, so a package that still calls the
@@ -37,7 +38,6 @@ import 'package:workout_app/services/workout_resync.dart';
 import 'package:workout_app/site/site_start_stub.dart'
     if (dart.library.js_interop) 'package:workout_app/site/site_start.dart';
 import 'package:workout_app/site_app.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_landing.dart';
 
 // coverage:ignore-start
@@ -234,7 +234,8 @@ class _WorkoutAppState extends State<WorkoutApp> with WidgetsBindingObserver {
       // textgate: no title. Was 'Workout Tracker'; the recents card shows
       // the launcher icon and the manifest label (android:label) already.
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
         fw.DefaultMaterialLocalizations.delegate,
         DefaultWidgetsLocalizations.delegate,

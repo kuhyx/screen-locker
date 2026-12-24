@@ -18,10 +18,8 @@ class _SoundSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      color: colorScheme.surfaceContainerHigh,
+    return AppCard(
+      padding: EdgeInsets.zero,
       child: SwitchListTile(
         value: enabled,
         onChanged: onChanged,

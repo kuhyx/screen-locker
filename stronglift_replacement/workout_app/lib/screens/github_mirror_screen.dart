@@ -14,13 +14,13 @@ library;
 import 'dart:async';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:workout_app/services/github_device_auth.dart';
 import 'package:workout_app/services/sync_settings.dart';
-import 'package:workout_app/ui/theme.dart';
 
 part 'github_mirror_screen_widgets.dart';
 
@@ -195,17 +195,10 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: colorScheme.surfaceContainerHigh,
         // textgate: was "Advanced sync (GitHub)".
-        title: Icon(
-          Icons.code,
-          color: colorScheme.onSurface,
-          semanticLabel: 'Advanced sync (GitHub)',
-        ),
-        iconTheme: IconThemeData(color: colorScheme.onSurface),
+        title: const Icon(Icons.code, semanticLabel: 'Advanced sync (GitHub)'),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -219,7 +212,7 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
                 ],
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: ElevatedButton(
+                  child: FilledButton(
                     onPressed: _connectGitHub,
                     child: const Icon(
                       Icons.login,

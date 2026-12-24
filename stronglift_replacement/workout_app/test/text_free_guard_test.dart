@@ -5,8 +5,9 @@
 // besides exercise names and unit symbols after numbers.
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_result.dart';
@@ -17,7 +18,6 @@ import 'package:workout_app/screens/settings_screen.dart';
 import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/workout_summary_dialog.dart';
 
 import 'fake_audio_platform.dart';
@@ -104,7 +104,7 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: SettingsScreen(
             pcPairingLoader: fakePcPairing,
             firebaseFactory: () async => null,
@@ -134,7 +134,7 @@ void main() {
     testWidgets('summary dialog, all succeeded: $ok', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(ok: ok),
             syncResult: const SyncResult(success: true, path: '/sdcard/x.json'),

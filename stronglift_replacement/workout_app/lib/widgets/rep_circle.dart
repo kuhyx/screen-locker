@@ -12,8 +12,8 @@
 ///   long press  → reset to neutral
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// Visual state of a [RepCircle].
 enum RepCircleState {
@@ -77,7 +77,11 @@ class RepCircle extends StatelessWidget {
     final state = _state;
     // on-fill: this circle is a solid filled surface — text on it always
     // needs dark (ink) text, never the page's near-white text-on-dark.
-    final fg = colorScheme.onPrimary;
+    // The neutral circle is a bright fill on the dark page and a card-like
+    // one on the light page, where ink on an ink fill could not be read.
+    final light = colorScheme.brightness == Brightness.light;
+    final neutral = state == RepCircleState.neutral;
+    final fg = neutral && light ? colorScheme.onSurface : colorScheme.onPrimary;
     final Color bg;
     final String label;
 
@@ -85,7 +89,7 @@ class RepCircle extends StatelessWidget {
       case RepCircleState.neutral:
         // Not yet acted upon — a near-white fill (not pure Colors.white)
         // still reads as "the bright/blank one" against the dark page.
-        bg = colorScheme.onSurface;
+        bg = light ? colorScheme.surfaceContainer : colorScheme.onSurface;
         label = '$targetReps';
       case RepCircleState.success:
         bg = status.success;

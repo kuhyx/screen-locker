@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise_state.dart';
 import 'package:workout_app/models/progression.dart';
 import 'package:workout_app/models/workout_plan.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 
 import '../icon_finders.dart';
@@ -17,7 +17,7 @@ Future<List<ExerciseState>> _pump(
   final edits = <ExerciseState>[];
   await tester.pumpWidget(
     MaterialApp(
-      theme: buildAppTheme(),
+      theme: buildDarkTheme(),
       home: Scaffold(
         body: ExerciseSettingsSheet(
           state: state ?? _base,
@@ -169,7 +169,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildAppTheme(),
+        theme: buildDarkTheme(),
         home: Builder(
           builder: (context) => TextButton(
             onPressed: () => showExerciseSettingsSheet(

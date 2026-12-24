@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_result.dart';
 import 'package:workout_app/models/set_result.dart';
 import 'package:workout_app/models/workout_session.dart';
 import 'package:workout_app/services/sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/workout_summary_dialog.dart';
 
 import '../icon_finders.dart';
@@ -43,7 +43,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(),
             syncResult: const SyncResult(
@@ -62,7 +62,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(allSucceeded: false),
             syncResult: const SyncResult(
@@ -82,7 +82,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(),
             syncResult: const SyncResult(success: true, path: '/p'),
@@ -95,7 +95,7 @@ void main() {
     testWidgets('shows hours in duration for long workouts', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(
               duration: const Duration(hours: 1, minutes: 5, seconds: 3),
@@ -112,7 +112,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(),
             syncResult: const SyncResult(success: true, path: '/p'),
@@ -125,7 +125,7 @@ void main() {
     testWidgets('shows exercise name with cross on failure', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(allSucceeded: false),
             syncResult: const SyncResult(
@@ -142,7 +142,7 @@ void main() {
     testWidgets('shows saved path on sync success', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(),
             syncResult: const SyncResult(
@@ -161,7 +161,7 @@ void main() {
     testWidgets('shows error message on sync failure', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: WorkoutSummaryDialog(
             session: _session(allSucceeded: false),
             syncResult: const SyncResult(
@@ -181,7 +181,7 @@ void main() {
     testWidgets('"Back to Home" button pops to first route', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: Scaffold(
             body: WorkoutSummaryDialog(
               session: _session(),

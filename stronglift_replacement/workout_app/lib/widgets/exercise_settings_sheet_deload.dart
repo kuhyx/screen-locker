@@ -22,7 +22,7 @@ class _TargetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return SizedBox(
-      height: 40,
+      height: AppButtonSize.normal,
       child: Row(
         children: [
           Icon(Icons.fitness_center, size: 18, color: colorScheme.onSurface),
@@ -117,7 +117,7 @@ class _DeloadRow extends StatelessWidget {
     final change = describeTargetChange(state, targetAfterFailure(state));
     final canDeload = change != kNoTargetChange;
     return SizedBox(
-      height: 40,
+      height: AppButtonSize.normal,
       child: Row(
         children: [
           // Was "Deload  <target> → <change>" / "Deload  nothing lower to
@@ -132,13 +132,10 @@ class _DeloadRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          TextButton(
+          OutlinedButton(
+            style: AppButton.tinted(AppButtonTone.danger),
             onPressed: canDeload ? onDeload : null,
-            child: Icon(
-              Icons.trending_down,
-              color: canDeload ? colorScheme.error : null,
-              semanticLabel: 'Deload now',
-            ),
+            child: const Icon(Icons.trending_down, semanticLabel: 'Deload now'),
           ),
         ],
       ),
@@ -162,7 +159,6 @@ Future<bool> _confirmDeload(BuildContext context, ExerciseState s) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      backgroundColor: colorScheme.surfaceContainerHigh,
       // Was "Deload <name>?" / "<target> → <change>\n\nStreaks reset. Only
       // finished workouts raise it again.": glyph + the numbers.
       title: Icon(
@@ -177,19 +173,12 @@ Future<bool> _confirmDeload(BuildContext context, ExerciseState s) async {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext, false),
-          child: Icon(
-            Icons.close,
-            color: colorScheme.onSurfaceVariant,
-            semanticLabel: 'Cancel',
-          ),
+          child: const Icon(Icons.close, semanticLabel: 'Cancel'),
         ),
-        TextButton(
+        FilledButton(
+          style: AppButton.filled(AppButtonTone.danger),
           onPressed: () => Navigator.pop(dialogContext, true),
-          child: Icon(
-            Icons.trending_down,
-            color: colorScheme.error,
-            semanticLabel: 'Deload',
-          ),
+          child: const Icon(Icons.trending_down, semanticLabel: 'Deload'),
         ),
       ],
     ),

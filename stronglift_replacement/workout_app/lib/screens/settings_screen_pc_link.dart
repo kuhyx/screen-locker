@@ -87,13 +87,12 @@ class _PcLinkSectionState extends State<_PcLinkSection> {
                 keyboardType: TextInputType.url,
                 // Was labelText 'PC address'.
                 decoration: const InputDecoration(
-                  isDense: true,
                   prefixIcon: Icon(Icons.computer, semanticLabel: 'PC address'),
                 ),
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            TextButton(
+            OutlinedButton(
               key: const Key('pc-host-save'),
               onPressed: () => unawaited(_save()),
               // Distinct label: the sandbox section has its own "Save", and

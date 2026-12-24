@@ -22,7 +22,6 @@ extension _SettingsScreenActions on _SettingsScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: colorScheme.surfaceContainerHigh,
         // Was "Reset to defaults?" / "All weights and thresholds will be
         // reset. Streak counters will be cleared.".
         title: Icon(
@@ -33,19 +32,12 @@ extension _SettingsScreenActions on _SettingsScreenState {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Icon(
-              Icons.close,
-              color: colorScheme.onSurfaceVariant,
-              semanticLabel: 'Cancel',
-            ),
+            child: const Icon(Icons.close, semanticLabel: 'Cancel'),
           ),
-          TextButton(
+          FilledButton(
+            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => Navigator.pop(context, true),
-            child: Icon(
-              Icons.restart_alt,
-              color: colorScheme.error,
-              semanticLabel: 'Reset',
-            ),
+            child: const Icon(Icons.restart_alt, semanticLabel: 'Reset'),
           ),
         ],
       ),
@@ -92,14 +84,13 @@ extension _SettingsScreenActions on _SettingsScreenState {
   /// now goes to the log, the screen shows the glyph.
   void _flagUnsynced(String reason) {
     log('Settings: saved on this phone, not synced: $reason', level: 900);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Icon(
-          Icons.cloud_off,
-          color: Theme.of(context).colorScheme.error,
-          semanticLabel: 'Saved on this phone, not synced',
-        ),
+    showMark(
+      context,
+      const Icon(
+        Icons.cloud_off,
+        semanticLabel: 'Saved on this phone, not synced',
       ),
+      error: true,
     );
   }
 }

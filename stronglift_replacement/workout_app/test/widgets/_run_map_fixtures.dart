@@ -6,13 +6,13 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/run_track.dart';
-import 'package:workout_app/ui/theme.dart';
 
 final _transparentPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
@@ -84,7 +84,7 @@ RunTrack buildTrack({
 
 /// Wraps [child] in the app theme, filling a phone-sized surface.
 Widget themed(Widget child) =>
-    MaterialApp(theme: buildAppTheme(), home: child);
+    MaterialApp(theme: buildDarkTheme(), home: child);
 
 /// Runs [body] and returns every `debugPrint` line it wrote.
 ///

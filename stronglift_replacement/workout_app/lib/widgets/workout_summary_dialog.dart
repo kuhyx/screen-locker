@@ -1,11 +1,11 @@
 /// Dialog shown after a workout is finished, summarising results.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/workout_session.dart';
 import 'package:workout_app/services/pc_poke_result.dart';
 import 'package:workout_app/services/sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/pc_poke_line.dart';
 
 /// Dialog that summarises a completed workout and reports the sync status.
@@ -45,7 +45,6 @@ class WorkoutSummaryDialog extends StatelessWidget {
     final status = Theme.of(context).extension<AppStatusColors>()!;
     final succeeded = session.fullySucceeded;
     return AlertDialog(
-      backgroundColor: colorScheme.surfaceContainerHigh,
       // textgate: was "Workout Complete! 💪" / "Workout Done".
       title: Icon(
         succeeded ? Icons.emoji_events : Icons.flag,
@@ -99,15 +98,11 @@ class WorkoutSummaryDialog extends StatelessWidget {
         ],
       ),
       actions: [
-        TextButton(
+        FilledButton(
           onPressed: () {
             Navigator.of(context).popUntil((r) => r.isFirst);
           },
-          child: Icon(
-            Icons.home,
-            color: colorScheme.primary,
-            semanticLabel: 'Back to Home',
-          ),
+          child: const Icon(Icons.home, semanticLabel: 'Back to Home'),
         ),
       ],
     );

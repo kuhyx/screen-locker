@@ -1,15 +1,15 @@
 // In the sandbox flavor the idle map sits on the replay's first fix: one dot
 // at the loop's start, not the whole lap walked before the run.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:workout_app/sandbox/sandbox.dart';
 import 'package:workout_app/sandbox/sandbox_run_replay.dart';
 import 'package:workout_app/screens/run_screen.dart';
 import 'package:workout_app/services/run_wiring.dart';
-import 'package:workout_app/ui/theme.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_run_uploader.dart';
@@ -41,7 +41,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildAppTheme(),
+        theme: buildDarkTheme(),
         home: RunScreen(uploader: FakeRunUploader(), mapBuilder: fakeTileMap),
       ),
     );

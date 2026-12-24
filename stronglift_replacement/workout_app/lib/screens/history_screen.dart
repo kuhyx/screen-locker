@@ -10,6 +10,7 @@ import 'dart:developer' as developer;
 import 'dart:math';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/manual_workout.dart';
@@ -24,7 +25,6 @@ import 'package:workout_app/services/run_format.dart';
 import 'package:workout_app/services/run_history_merge.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/animated_counter.dart';
 import 'package:workout_app/widgets/calendar_widget.dart';
 
@@ -114,12 +114,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final allNames = [_kTotal, ..._exerciseNames];
     final isTotal = _selected == _kTotal;
 
-    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: colorScheme.surfaceContainerHigh,
         title: const Icon(Icons.timeline, size: 20, semanticLabel: 'Progress'),
-        iconTheme: IconThemeData(color: colorScheme.onSurface),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

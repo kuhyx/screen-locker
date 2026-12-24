@@ -187,14 +187,10 @@ extension _WorkoutScreenBreaks on _WorkoutScreenState {
     log('WorkoutScreen: deload not applied — $why', level: 900);
     if (mounted) {
       // Was the refusal reason as a sentence; it stays in the log above.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Icon(
-            Icons.block,
-            color: Theme.of(context).colorScheme.error,
-            semanticLabel: 'Deload refused',
-          ),
-        ),
+      showMark(
+        context,
+        const Icon(Icons.block, semanticLabel: 'Deload refused'),
+        error: true,
       );
     }
     return null;

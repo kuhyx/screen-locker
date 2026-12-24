@@ -2,11 +2,12 @@
 /// one row of warmup + set circles, and the progress line.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_state.dart';
 import 'package:workout_app/models/progression.dart';
-import 'package:workout_app/ui/theme.dart';
+import 'package:workout_app/ui/motion.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 import 'package:workout_app/widgets/rep_circle.dart';
 
@@ -90,11 +91,8 @@ class ExerciseTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final status = Theme.of(context).extension<AppStatusColors>()!;
     final paused = state.isPausedAt(DateTime.now());
-    var headerColor = colorScheme.surfaceContainerHigh;
     // A paused card never turns green/red: its taps no longer count.
-    if (_allCompleted && !paused) {
-      headerColor = _allSucceeded ? status.success : colorScheme.error;
-    }
+    final headerColor = _allSucceeded ? status.success : colorScheme.error;
     // A filled success/danger card needs on-fill text throughout (tokens.md:
     // one on-fill value for all four fills, never a per-fill judgment call).
     final filled = _allCompleted && !paused;
@@ -109,7 +107,8 @@ class ExerciseTile extends StatelessWidget {
         : colorScheme.onSurface;
 
     return Card(
-      color: headerColor,
+      // one-look: state fill (all sets done or failed); AppCard has no tone.
+      color: filled ? headerColor : null,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(

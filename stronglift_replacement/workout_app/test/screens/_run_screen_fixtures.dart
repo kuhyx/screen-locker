@@ -2,10 +2,11 @@
 // fake, so nothing here needs the real event loop or the database.
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/screens/run_screen.dart';
 import 'package:workout_app/services/pace_target_store.dart';
@@ -13,7 +14,6 @@ import 'package:workout_app/services/position_source.dart';
 import 'package:workout_app/services/run_controller.dart';
 import 'package:workout_app/services/run_engine_recorder.dart';
 import 'package:workout_app/services/run_link.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_map_slot.dart';
 
 import '../fake_run_service.dart';
@@ -70,7 +70,7 @@ class RunHarness {
 
   Widget app() => MaterialApp(
     navigatorKey: navigator,
-    theme: buildAppTheme(),
+    theme: buildDarkTheme(),
     home: const SizedBox(),
   );
 

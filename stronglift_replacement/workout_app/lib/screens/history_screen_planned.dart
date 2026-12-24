@@ -60,13 +60,10 @@ extension _HistoryPlanned on _HistoryScreenState {
             onPressed: () => Navigator.of(context).pop(false),
             child: const Icon(Icons.close, semanticLabel: 'KEEP'),
           ),
-          TextButton(
+          FilledButton(
+            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => Navigator.of(context).pop(true),
-            child: Icon(
-              Icons.delete_outline,
-              color: Theme.of(context).colorScheme.error,
-              semanticLabel: 'DELETE',
-            ),
+            child: const Icon(Icons.delete_outline, semanticLabel: 'DELETE'),
           ),
         ],
       ),
@@ -78,15 +75,14 @@ extension _HistoryPlanned on _HistoryScreenState {
     if (!_isPlanned(payload, dayKey((widget.clock ?? DateTime.now)()))) {
       // Was "Not deleted — <date> has started, so it is no longer a
       // planned workout.": a blocked glyph next to the date.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Row(
-            children: [
-              const Icon(Icons.block, semanticLabel: 'Not deleted'),
-              const SizedBox(width: 8),
-              Text(date),
-            ],
-          ),
+      showMark(
+        context,
+        Row(
+          children: [
+            const Icon(Icons.block, semanticLabel: 'Not deleted'),
+            const SizedBox(width: 8),
+            Text(date),
+          ],
         ),
       );
       await _load();
@@ -105,14 +101,10 @@ extension _HistoryPlanned on _HistoryScreenState {
         'History: planned $id not deleted: ${result.reason}',
         level: 900,
       );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Icon(
-            Icons.cloud_off,
-            color: Theme.of(context).colorScheme.error,
-            semanticLabel: 'Not deleted',
-          ),
-        ),
+      showMark(
+        context,
+        const Icon(Icons.cloud_off, semanticLabel: 'Not deleted'),
+        error: true,
       );
       return;
     }
@@ -136,14 +128,9 @@ class _PlannedWorkoutTile extends StatelessWidget {
     final detail = '${payload['source'] ?? ''}';
     final time = '${payload['start_time'] ?? ''}';
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.only(left: 14, top: 4, bottom: 4),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: colorScheme.outline),
-      ),
       child: Row(
         children: [
           Icon(Icons.event, color: colorScheme.onSurfaceVariant, size: 20),
@@ -173,9 +160,10 @@ class _PlannedWorkoutTile extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: Icon(
+            tooltip: 'Delete planned workout',
+            style: AppButton.tinted(AppButtonTone.danger),
+            icon: const Icon(
               Icons.delete_outline,
-              color: colorScheme.error,
               semanticLabel: 'Delete planned workout',
             ),
             onPressed: onDelete,

@@ -85,17 +85,11 @@ class _RunTile extends StatelessWidget {
     return Semantics(
       button: true,
       label: isRun ? 'Run' : 'Walk',
-      child: InkWell(
+      child: AppCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Container(
-          width: 104,
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: scheme.outline),
-          ),
+        padding: const EdgeInsets.all(AppSpacing.sm),
+        child: SizedBox(
+          width: 104 - 2 * AppSpacing.sm,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

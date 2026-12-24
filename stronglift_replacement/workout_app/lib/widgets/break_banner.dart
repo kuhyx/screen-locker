@@ -1,8 +1,8 @@
 /// Countdown strip permanently reserved at the top of the workout screen.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// Fixed-height strip: the rest countdown, Skip, and the workout's Reset and
 /// Finish actions.
@@ -74,63 +74,52 @@ class BreakBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final status = Theme.of(context).extension<AppStatusColors>()!;
-    return Container(
+    return SizedBox(
       height: height,
-      // Elevation via fill step (ink-raised-2), not a shadow — differentiates
-      // the banner from the page without a saturated attention-grabbing fill.
-      color: colorScheme.surfaceContainerHighest,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Text(
-            _fmt(breakRemaining),
-            style: TextStyle(
-              // Warning (caution/pending) while the countdown runs; muted
-              // between rests so the idle strip recedes.
-              color: active ? status.warning : colorScheme.onSurfaceVariant,
-              fontSize: AppTextSize.title,
-              fontWeight: FontWeight.bold,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          const Spacer(),
-          _slot(
-            visible: active,
-            child: TextButton(
-              onPressed: onSkip,
-              child: Icon(
-                Icons.skip_next,
-                color: colorScheme.primary,
-                semanticLabel: 'Skip',
+      child: AppCard(
+        margin: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Row(
+          children: [
+            Text(
+              _fmt(breakRemaining),
+              style: TextStyle(
+                // Warning (caution/pending) while the countdown runs; muted
+                // between rests so the idle strip recedes.
+                color: active ? status.warning : colorScheme.onSurfaceVariant,
+                fontSize: AppTextSize.title,
+                fontWeight: FontWeight.bold,
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-          ),
-          _slot(
-            visible: !finished,
-            child: TextButton(
-              onPressed: onReset,
-              child: Icon(
-                Icons.restart_alt,
-                color: colorScheme.error,
-                semanticLabel: 'Reset',
+            const Spacer(),
+            _slot(
+              visible: active,
+              child: OutlinedButton(
+                onPressed: onSkip,
+                child: const Icon(Icons.skip_next, semanticLabel: 'Skip'),
               ),
             ),
-          ),
-          _slot(
-            visible: !finished,
-            child: TextButton(
-              onPressed: canFinish ? onFinish : null,
-              // Muted while finishing is not allowed yet, as the old label.
-              child: Icon(
-                Icons.done_all,
-                color: canFinish
-                    ? status.success
-                    : colorScheme.onSurfaceVariant,
-                semanticLabel: 'Finish',
+            const SizedBox(width: 8),
+            _slot(
+              visible: !finished,
+              child: TextButton(
+                style: AppButton.tinted(AppButtonTone.danger),
+                onPressed: onReset,
+                child: const Icon(Icons.restart_alt, semanticLabel: 'Reset'),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 8),
+            _slot(
+              visible: !finished,
+              child: FilledButton(
+                style: AppButton.filled(AppButtonTone.success),
+                onPressed: canFinish ? onFinish : null,
+                child: const Icon(Icons.done_all, semanticLabel: 'Finish'),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

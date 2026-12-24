@@ -1,12 +1,12 @@
 /// The place on the run screen where the live map goes.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/services/map_tile_cache.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_map.dart';
 
 /// The live map on the run screen: [RunMap.live] over the recorder's points

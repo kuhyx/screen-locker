@@ -4,12 +4,12 @@
 // the interaction in `runAsync`: the widget-test zone fakes async, so a
 // sqflite-ffi write started from a plain pump hangs and takes the isolate
 // down on shutdown.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/foreground_break_client.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/break_banner.dart';
 
 export '../icon_finders.dart';
@@ -83,7 +83,7 @@ Widget wrapWorkout({
   Map<String, dynamic>? savedState,
   ForegroundBreakClient? breakClient,
 }) => MaterialApp(
-  theme: buildAppTheme(),
+  theme: buildDarkTheme(),
   home: WorkoutScreen(
     workoutType: type,
     exercises: exercises,

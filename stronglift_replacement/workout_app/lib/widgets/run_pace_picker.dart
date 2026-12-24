@@ -7,11 +7,11 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/pace_band.dart';
 import 'package:workout_app/services/run_format.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// How often a held step button repeats once it has started.
 const Duration kPaceRepeatEvery = Duration(milliseconds: 120);
@@ -41,19 +41,23 @@ class RunPacePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        IconButton(
-          key: const Key('run_pace_toggle'),
-          onPressed: onToggle,
-          color: on ? scheme.primary : scheme.onSurfaceVariant,
-          icon: Icon(
-            on ? Icons.flag : Icons.flag_outlined,
-            semanticLabel: 'pace target',
+        if (on)
+          IconButton.filled(
+            key: const Key('run_pace_toggle'),
+            onPressed: onToggle,
+            tooltip: 'Pace target',
+            icon: const Icon(Icons.flag, semanticLabel: 'pace target'),
+          )
+        else
+          IconButton(
+            key: const Key('run_pace_toggle'),
+            onPressed: onToggle,
+            tooltip: 'Pace target',
+            icon: const Icon(Icons.flag_outlined, semanticLabel: 'pace target'),
           ),
-        ),
         if (on) ...[
           _StepButton(
             id: 'run_pace_minus',
@@ -152,6 +156,8 @@ class _StepButtonState extends State<_StepButton> {
     onPointerDown: (_) => _down(),
     onPointerUp: (_) => _release(),
     onPointerCancel: (_) => _release(),
+    // No tooltip: its long-press popup would cover the value while a hold
+    // steps it.
     child: IconButton(
       key: Key(widget.id),
       onPressed: widget.onStep == null ? null : _tap,

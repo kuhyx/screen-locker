@@ -28,13 +28,13 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/services/map_tile_cache.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_map_layers.dart';
 
 /// Where an empty map starts: Poland, zoomed out, until a first fix.
@@ -205,7 +205,9 @@ class _RunMapState extends State<RunMap> {
           Positioned(
             left: AppSpacing.sm,
             bottom: AppSpacing.sm,
-            child: IconButton.filled(
+            child: IconButton(
+              style: AppButton.filled(AppButtonTone.onImage),
+              tooltip: 'Follow position',
               onPressed: () {
                 setState(() => _follow = true);
                 _followLast();

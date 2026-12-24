@@ -4,8 +4,8 @@
 // Split out of workout_screen_intents_test.dart to stay under the repo's
 // 250-line cap; the shared setup is duplicated rather than exported because
 // each test file owns its own fakes.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -134,10 +134,10 @@ void main() {
     // Whole flow on the real loop: _confirmFinish's showDialog resumes into
     // _finishWorkout, which does several sqflite writes.
     await tester.runAsync(() async {
-      await tester.tap(buttonLabeled<TextButton>('Finish'));
+      await tester.tap(buttonLabeled<FilledButton>('Finish'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await tester.pump();
-      await tester.tap(buttonLabeled<TextButton>('Finish').last);
+      await tester.tap(buttonLabeled<FilledButton>('Finish').last);
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await tester.pump();
     });
@@ -180,10 +180,10 @@ void main() {
   testWidgets('finishing the workout DOES stop the service', (tester) async {
     await pump(tester, saved: completeSaved());
     await tester.runAsync(() async {
-      await tester.tap(buttonLabeled<TextButton>('Finish'));
+      await tester.tap(buttonLabeled<FilledButton>('Finish'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await tester.pump();
-      await tester.tap(buttonLabeled<TextButton>('Finish').last);
+      await tester.tap(buttonLabeled<FilledButton>('Finish').last);
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await tester.pump();
     });

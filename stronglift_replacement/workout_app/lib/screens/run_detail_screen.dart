@@ -4,11 +4,11 @@
 /// value.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/services/map_tile_cache.dart';
 import 'package:workout_app/services/run_format.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_map.dart';
 
 /// Height reserved under the route for the stats panel, so the fitted route
@@ -50,7 +50,9 @@ class RunDetailScreen extends StatelessWidget {
           Positioned(
             left: AppSpacing.sm,
             top: top + AppSpacing.sm,
-            child: IconButton.filledTonal(
+            child: IconButton(
+              style: AppButton.filled(AppButtonTone.onImage),
+              tooltip: 'Back',
               onPressed: () => Navigator.maybePop(context),
               icon: const Icon(Icons.arrow_back, semanticLabel: 'Back'),
             ),
@@ -76,14 +78,9 @@ class _StatsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isRun = track.sport == RunSport.running;
-    return Container(
+    return AppCard(
       key: const Key('run_stats_panel'),
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: scheme.outline),
-      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

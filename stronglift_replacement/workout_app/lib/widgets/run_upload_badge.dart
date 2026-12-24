@@ -3,9 +3,9 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/run_uploader.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// The icon for a queue state; shared by the badge and its tests.
 IconData uploadBadgeIcon(UploadHealth health) => switch (health) {
@@ -38,28 +38,17 @@ class RunUploadBadge extends StatelessWidget {
           UploadHealth.notConfigured => scheme.error,
           UploadHealth.sandbox => scheme.onSurfaceVariant,
         };
-        return InkResponse(
+        return IconButton(
           key: const Key('run_upload_badge'),
-          onTap: () => unawaited(uploader.uploadPending()),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  uploadBadgeIcon(s.health),
-                  color: color,
-                  semanticLabel: s.health.name,
-                ),
-                if (s.pending > 0) ...[
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    '${s.pending}',
-                    key: const Key('run_upload_pending'),
-                    style: TextStyle(color: color, fontSize: AppTextSize.body),
-                  ),
-                ],
-              ],
+          onPressed: () => unawaited(uploader.uploadPending()),
+          tooltip: 'Upload runs',
+          icon: Badge(
+            isLabelVisible: s.pending > 0,
+            label: Text('${s.pending}', key: const Key('run_upload_pending')),
+            child: Icon(
+              uploadBadgeIcon(s.health),
+              color: color,
+              semanticLabel: s.health.name,
             ),
           ),
         );

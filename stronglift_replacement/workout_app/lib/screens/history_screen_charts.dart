@@ -59,11 +59,8 @@ class _ExercisePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return DropdownButton<String>(
-      value: selected,
-      dropdownColor: colorScheme.surfaceContainerHigh,
-      style: TextStyle(color: colorScheme.onSurface),
-      underline: const SizedBox(),
+    return DropdownButtonFormField<String>(
+      initialValue: selected,
       isExpanded: true,
       items: names
           .map(
@@ -100,12 +97,8 @@ class _ProgressStatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final status = Theme.of(context).extension<AppStatusColors>()!;
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

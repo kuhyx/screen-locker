@@ -2,8 +2,9 @@
 // home screen and lands on the workout, the way todo lands on the editor.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/screens/home_screen.dart';
 import 'package:workout_app/screens/workout_screen.dart';
@@ -11,7 +12,6 @@ import 'package:workout_app/services/done_today.dart';
 import 'package:workout_app/services/lock_mode.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/sync_setup_banner.dart';
 
 import '_home_test_fixtures.dart';
@@ -40,7 +40,7 @@ Widget _app({
   bool configured = false,
   DateTime Function()? clock,
 }) => MaterialApp(
-  theme: buildAppTheme(),
+  theme: buildDarkTheme(),
   home: HomeScreen(
     syncService: sync,
     configuredProbe: () async => configured,

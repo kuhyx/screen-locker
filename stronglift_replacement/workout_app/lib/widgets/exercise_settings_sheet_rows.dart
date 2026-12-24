@@ -118,7 +118,7 @@ class _Stepper extends StatelessWidget {
   );
 }
 
-/// One square `-` / `+` button; disabled when [onTap] is null.
+/// One `-` / `+` button; disabled when [onTap] is null.
 class _StepButton extends StatelessWidget {
   const _StepButton({
     required this.label,
@@ -132,35 +132,17 @@ class _StepButton extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Semantics(
-      container: true,
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            size: 16,
-            color: onTap != null
-                ? colorScheme.onSurface
-                : colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    label: label,
+    excludeSemantics: true,
+    child: OutlinedButton(
+      style: AppButton.small,
+      onPressed: onTap,
+      child: Icon(icon),
+    ),
+  );
 }
 
 /// Pause controls, one fixed-height line in both states:
@@ -192,7 +174,7 @@ class _PauseRow extends StatelessWidget {
     );
     final until = pausedUntil;
     return SizedBox(
-      height: 40,
+      height: AppButtonSize.normal,
       child: Row(
         children: until == null
             ? [
@@ -213,7 +195,7 @@ class _PauseRow extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 const Spacer(),
-                TextButton(
+                OutlinedButton(
                   onPressed: onPause,
                   child: const Icon(
                     Icons.pause,
@@ -235,7 +217,7 @@ class _PauseRow extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(formatShortDate(until), style: style),
                 const Spacer(),
-                TextButton(
+                OutlinedButton(
                   onPressed: onResume,
                   child: const Icon(
                     Icons.play_arrow,

@@ -1,8 +1,8 @@
 /// Monthly calendar showing which days had workouts.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// Monthly calendar widget that highlights days with completed workouts.
 class WorkoutCalendar extends StatelessWidget {
@@ -54,114 +54,108 @@ class WorkoutCalendar extends StatelessWidget {
     final totalCells = firstWeekday + daysInMonth;
     final rows = (totalCells / 7).ceil();
 
-    return Container(
+    return AppCard(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Column(
-        children: [
-          // Month navigation header
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              IconButton(
-                icon: Icon(
-                  Icons.chevron_left,
-                  color: colorScheme.onSurfaceVariant,
+      // The card would otherwise read out every day and header as one node.
+      child: Semantics(
+        explicitChildNodes: true,
+        child: Column(
+          children: [
+            // Month navigation header
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  tooltip: 'Previous month',
+                  icon: const Icon(Icons.chevron_left),
+                  onPressed: onPrevMonth,
                 ),
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-                onPressed: onPrevMonth,
-              ),
-              Text(
-                '${m.toString().padLeft(2, '0')}.$year',
-                style: TextStyle(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.bold,
-                  fontSize: AppTextSize.label,
+                Text(
+                  '${m.toString().padLeft(2, '0')}.$year',
+                  style: TextStyle(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.bold,
+                    fontSize: AppTextSize.label,
+                  ),
                 ),
-              ),
-              IconButton(
-                icon: Icon(
-                  Icons.chevron_right,
-                  color: colorScheme.onSurfaceVariant,
+                IconButton(
+                  tooltip: 'Next month',
+                  icon: const Icon(Icons.chevron_right),
+                  onPressed: onNextMonth,
                 ),
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-                onPressed: onNextMonth,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          // Day-of-week headers
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              for (var i = 0; i < 7; i++)
-                SizedBox(
-                  width: 30,
-                  child: Semantics(
-                    label: _weekdaySemanticsLabels[i],
-                    child: Center(
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          // Weekend: hollow ring; weekday: filled dot.
-                          color: i >= 5 ? null : colorScheme.onSurfaceVariant,
-                          border: Border.all(
-                            color: colorScheme.onSurfaceVariant,
+              ],
+            ),
+            const SizedBox(height: 6),
+            // Day-of-week headers
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                for (var i = 0; i < 7; i++)
+                  SizedBox(
+                    width: 30,
+                    child: Semantics(
+                      label: _weekdaySemanticsLabels[i],
+                      child: Center(
+                        child: Container(
+                          width: 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            // Weekend: hollow ring; weekday: filled dot.
+                            color: i >= 5 ? null : colorScheme.onSurfaceVariant,
+                            border: Border.all(
+                              color: colorScheme.onSurfaceVariant,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          // Day grid
-          ...List.generate(rows, (row) {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(7, (col) {
-                final cell = row * 7 + col;
-                final day = cell - firstWeekday + 1;
-                if (day < 1 || day > daysInMonth) {
-                  return const SizedBox(width: 30, height: 30);
-                }
-                final key = _dateKey(year, m, day);
-                final worked = workoutDates.contains(key);
-                return Container(
-                  width: 30,
-                  height: 30,
-                  margin: const EdgeInsets.symmetric(vertical: 2),
-                  decoration: worked
-                      ? BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: status.success,
-                        )
-                      : null,
-                  alignment: Alignment.center,
-                  child: Text(
-                    '$day',
-                    style: TextStyle(
-                      // on-fill (dark) on the success circle, muted otherwise.
-                      color: worked
-                          ? colorScheme.onPrimary
-                          : colorScheme.onSurfaceVariant,
-                      fontSize: AppTextSize.caption,
-                      fontWeight: worked ? FontWeight.bold : FontWeight.normal,
+              ],
+            ),
+            const SizedBox(height: 4),
+            // Day grid
+            ...List.generate(rows, (row) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: List.generate(7, (col) {
+                  final cell = row * 7 + col;
+                  final day = cell - firstWeekday + 1;
+                  if (day < 1 || day > daysInMonth) {
+                    return const SizedBox(width: 30, height: 30);
+                  }
+                  final key = _dateKey(year, m, day);
+                  final worked = workoutDates.contains(key);
+                  return Container(
+                    width: 30,
+                    height: 30,
+                    margin: const EdgeInsets.symmetric(vertical: 2),
+                    decoration: worked
+                        ? BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: status.success,
+                          )
+                        : null,
+                    alignment: Alignment.center,
+                    child: Text(
+                      '$day',
+                      style: TextStyle(
+                        // on-fill on the success circle, muted otherwise.
+                        color: worked
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurfaceVariant,
+                        fontSize: AppTextSize.caption,
+                        fontWeight: worked
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                      ),
                     ),
-                  ),
-                );
-              }),
-            );
-          }),
-        ],
+                  );
+                }),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }

@@ -93,59 +93,52 @@ class _ExerciseSettingsRow extends StatelessWidget {
       button: true,
       label: semanticsLabel,
       excludeSemantics: true,
-      child: InkWell(
+      child: AppCard(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      state.name,
-                      style: TextStyle(
-                        color: colorScheme.onSurface,
-                        fontWeight: FontWeight.bold,
-                        fontSize: AppTextSize.label,
-                      ),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    state.name,
+                    style: TextStyle(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.bold,
+                      fontSize: AppTextSize.label,
                     ),
+                  ),
+                  const SizedBox(height: 4),
+                  _summary(colorScheme.onSurfaceVariant),
+                  if (until != null) ...[
                     const SizedBox(height: 4),
-                    _summary(colorScheme.onSurfaceVariant),
-                    if (until != null) ...[
-                      const SizedBox(height: 4),
-                      // textgate: was "Paused — back on 11 Oct".
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.pause_circle_outline,
-                            size: 14,
+                    // textgate: was "Paused — back on 11 Oct".
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.pause_circle_outline,
+                          size: 14,
+                          color: colorScheme.error,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          formatShortDate(until),
+                          style: TextStyle(
                             color: colorScheme.error,
+                            fontSize: AppTextSize.caption,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            formatShortDate(until),
-                            style: TextStyle(
-                              color: colorScheme.error,
-                              fontSize: AppTextSize.caption,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ],
-                ),
+                ],
               ),
-              Icon(Icons.tune, color: colorScheme.onSurfaceVariant),
-            ],
-          ),
+            ),
+            Icon(Icons.tune, color: colorScheme.onSurfaceVariant),
+          ],
         ),
       ),
     );

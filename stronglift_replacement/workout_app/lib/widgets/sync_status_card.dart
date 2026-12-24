@@ -6,9 +6,9 @@
 /// all offer the fix rather than just reporting the problem.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/sync_status.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// Renders a [SyncStatus] as a card, with an action for the unhealthy states.
 class SyncStatusCard extends StatelessWidget {
@@ -73,7 +73,7 @@ class SyncStatusCard extends StatelessWidget {
     // reach here. `notConnected` is the default arm rather than a listed one
     // so the switch has no unreachable branch to leave uncovered.
     // textgate: the old title / body / button words are spoken only now;
-    // the painted card is state glyph + age + action glyph, accent-bordered.
+    // the painted card is state glyph + age + action glyph, accent-coloured.
     final (
       icon,
       accent,
@@ -114,34 +114,26 @@ class SyncStatusCard extends StatelessWidget {
     };
     final age = status.age;
 
-    return Card(
-      color: colorScheme.surfaceContainerHigh,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: accent),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(icon, color: accent, semanticLabel: spoken),
-            if (status.state == SyncState.outOfDate && age != null) ...[
-              const SizedBox(width: 12),
-              Text(
-                describeAge(age),
-                style: Theme.of(
-                  context,
-                ).textTheme.titleSmall?.copyWith(color: accent),
-              ),
-            ],
-            const Spacer(),
-            IconButton(
-              onPressed: action,
-              color: accent,
-              icon: Icon(actionIcon, semanticLabel: actionSpoken),
+    return AppCard(
+      child: Row(
+        children: [
+          Icon(icon, color: accent, semanticLabel: spoken),
+          if (status.state == SyncState.outOfDate && age != null) ...[
+            const SizedBox(width: 12),
+            Text(
+              describeAge(age),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(color: accent),
             ),
           ],
-        ),
+          const Spacer(),
+          IconButton(
+            onPressed: action,
+            tooltip: actionSpoken,
+            icon: Icon(actionIcon, semanticLabel: actionSpoken),
+          ),
+        ],
       ),
     );
   }

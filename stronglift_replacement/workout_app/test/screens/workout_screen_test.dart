@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/workout_plan.dart';
 import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/break_banner.dart';
 import 'package:workout_app/widgets/exercise_tile.dart';
 import 'package:workout_app/widgets/rep_circle.dart';
@@ -13,7 +13,6 @@ import 'package:workout_app/widgets/workout_summary_dialog.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_secure_storage.dart';
-
 import '_workout_screen_test_fixtures.dart';
 
 void main() {
@@ -62,8 +61,8 @@ void main() {
     tester,
   ) async {
     await pumpWorkout(tester, wrapWorkout());
-    final finishButton = tester.widget<TextButton>(
-      buttonLabeled<TextButton>('Finish'),
+    final finishButton = tester.widget<FilledButton>(
+      buttonLabeled<FilledButton>('Finish'),
     );
     expect(finishButton.onPressed, isNull);
   });
@@ -107,8 +106,8 @@ void main() {
       'warmupTapped': [false, false],
     };
     await pumpWorkout(tester, wrapWorkout(savedState: saved));
-    final finishButton = tester.widget<TextButton>(
-      buttonLabeled<TextButton>('Finish'),
+    final finishButton = tester.widget<FilledButton>(
+      buttonLabeled<FilledButton>('Finish'),
     );
     expect(finishButton.onPressed, isNotNull);
   });

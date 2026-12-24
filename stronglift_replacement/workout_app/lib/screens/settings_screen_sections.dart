@@ -59,9 +59,8 @@ class _SyncSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
-        Card(
-          margin: EdgeInsets.zero,
-          color: colorScheme.surfaceContainerHigh,
+        AppCard(
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               // textgate: was "Sync settings" / "Firebase sync".
@@ -77,10 +76,7 @@ class _SyncSection extends StatelessWidget {
                 ),
                 onTap: onOpenSyncSettings,
               ),
-              Divider(
-                height: 1,
-                color: colorScheme.onSurfaceVariant.withValues(alpha: 0.2),
-              ),
+              const Divider(height: 1),
               // textgate: was "Advanced sync (GitHub)" / "Cutover mirror —
               // not recommended": a code glyph, muted as the not-recommended
               // route.
@@ -142,7 +138,7 @@ class _OfflineBackupSection extends StatelessWidget {
         else
           Align(
             alignment: Alignment.centerLeft,
-            child: ElevatedButton(
+            child: OutlinedButton(
               onPressed: onGrantStorage,
               child: const Icon(
                 Icons.sd_storage,
@@ -178,16 +174,14 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return AppBar(
-      backgroundColor: colorScheme.surfaceContainerHigh,
       title: const Icon(Icons.settings, size: 20, semanticLabel: 'Settings'),
-      iconTheme: IconThemeData(color: colorScheme.onSurface),
       actions: [
         const RunnerUpImportBadge(),
         IconButton(
           onPressed: loading ? null : onReset,
-          color: colorScheme.error,
+          tooltip: 'Reset defaults',
+          style: AppButton.tinted(AppButtonTone.danger),
           icon: const Icon(Icons.restart_alt, semanticLabel: 'Reset defaults'),
         ),
       ],

@@ -25,11 +25,7 @@ h2 {
 }
 
 .card {
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   margin-bottom: var(--space-4);
-  padding: var(--space-4);
 }
 
 .headline {
@@ -59,43 +55,19 @@ h2 {
 }
 
 table {
-  border-collapse: collapse;
-  font-size: var(--text-label);
   width: 100%;
 }
 
-th {
-  color: var(--text-muted);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-align: left;
-}
-
-th,
 td {
-  border-bottom: 1px solid var(--border);
-  padding: var(--space-2) var(--space-2) var(--space-2) 0;
   vertical-align: top;
 }
 
-.pill {
-  background: var(--surface-2);
-  border-radius: 999px;
-  font-size: var(--text-caption);
-  letter-spacing: var(--tracking-caption);
-  padding: var(--space-1) var(--space-2);
-  white-space: nowrap;
-}
-
-.pill-lock { background: var(--danger); color: var(--on-fill); }
-.pill-ok { background: var(--success); color: var(--on-fill); }
-
+/* Messages stack; the banner itself comes from components.css. */
 .error {
-  border: 1px solid var(--danger);
-  border-radius: var(--radius-md);
-  color: var(--danger);
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
   margin-bottom: var(--space-4);
-  padding: var(--space-3);
 }
 
 [data-slot] {

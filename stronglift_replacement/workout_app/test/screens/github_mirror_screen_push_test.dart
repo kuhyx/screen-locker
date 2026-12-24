@@ -1,11 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:url_launcher_platform_interface/link.dart';
@@ -14,7 +15,6 @@ import 'package:workout_app/screens/github_mirror_screen.dart';
 import 'package:workout_app/services/backup_service.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/sync_settings.dart';
-import 'package:workout_app/ui/theme.dart';
 
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
@@ -52,7 +52,7 @@ void main() {
   });
 
   Widget _wrap({http.Client? httpClient}) => MaterialApp(
-    theme: buildAppTheme(),
+    theme: buildDarkTheme(),
     home: GitHubMirrorScreen(httpClient: httpClient),
   );
 

@@ -79,7 +79,7 @@ export function renderNow(slot: HTMLElement, status: StatusPayload): void {
       'Gaming budget today',
       el(
         'span',
-        gaming.workout_today ? 'pill pill-ok' : 'pill pill-lock',
+        gaming.workout_today ? 'pill is-success' : 'pill is-danger',
         `${String(budgetHours(gaming.workout_today))}h`,
       ),
       ' ',

@@ -4,8 +4,9 @@
 // workout-start paths.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/models/workout_plan.dart';
 import 'package:workout_app/screens/home_screen.dart';
@@ -13,7 +14,6 @@ import 'package:workout_app/screens/settings_screen.dart';
 import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/sync_status_card.dart';
 
 import '../fake_secure_storage.dart';
@@ -55,7 +55,7 @@ void main() {
       await pumpHome(
         tester,
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: HomeScreen(
             openWorkoutOnLaunch: false,
             configuredProbe: () async => true,
@@ -87,7 +87,7 @@ void main() {
         await pumpHome(
           tester,
           MaterialApp(
-            theme: buildAppTheme(),
+            theme: buildDarkTheme(),
             home: HomeScreen(
               openWorkoutOnLaunch: false,
               configuredProbe: () async => true,
@@ -130,7 +130,7 @@ void main() {
       await pumpHome(
         tester,
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: HomeScreen(
             openWorkoutOnLaunch: false,
             configuredProbe: () async => true,
@@ -156,7 +156,7 @@ void main() {
       await pumpHome(
         tester,
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: HomeScreen(
             openWorkoutOnLaunch: false,
             configuredProbe: () async => true,

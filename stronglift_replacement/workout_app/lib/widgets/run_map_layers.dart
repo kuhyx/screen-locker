@@ -1,11 +1,11 @@
 /// The route, endpoint markers and attribution button drawn by `RunMap`.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/run_track.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// [points] as map coordinates.
 List<LatLng> toLatLngs(List<RunPoint> points) => [
@@ -76,12 +76,9 @@ RichAttributionWidget attributionButton(ColorScheme scheme) =>
       attributions: const [TextSourceAttribution('OpenStreetMap contributors')],
       popupBackgroundColor: scheme.surfaceContainerHigh,
       openButton: (context, open) => IconButton(
+        style: AppButton.filled(AppButtonTone.onImage),
+        tooltip: 'Map attribution',
         onPressed: open,
-        icon: Icon(
-          Icons.info_outline,
-          size: 20,
-          color: scheme.onSurface,
-          semanticLabel: 'Map attribution',
-        ),
+        icon: const Icon(Icons.info_outline, semanticLabel: 'Map attribution'),
       ),
     );

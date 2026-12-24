@@ -3,6 +3,7 @@ library;
 
 import 'dart:async';
 import 'dart:developer';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/sandbox/sandbox_log.dart';
@@ -20,7 +21,6 @@ import 'package:workout_app/services/sync_status.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
 import 'package:workout_app/site/workout_lock_demo.dart';
 import 'package:workout_app/site_app.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/sync_status_card.dart';
 
 part 'home_screen_cards.dart';
@@ -162,26 +162,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: colorScheme.surfaceContainerHigh,
         // textgate: no title (was "Workout Tracker"); the app is the app.
         actions: [
           if (!siteApp) ...[
             IconButton(
               key: const Key('home_run'),
-              icon: Icon(
-                Icons.directions_run,
-                color: colorScheme.onSurface,
-                semanticLabel: 'run',
-              ),
+              tooltip: 'Run',
+              icon: const Icon(Icons.directions_run, semanticLabel: 'run'),
               onPressed: _openRun,
             ),
             IconButton(
-              icon: Icon(
+              tooltip: 'Log manual workout',
+              icon: const Icon(
                 Icons.edit_note,
-                color: colorScheme.onSurface,
                 semanticLabel: 'Log manual workout',
               ),
               onPressed: () => Navigator.of(context).push(
@@ -192,21 +187,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ],
           IconButton(
-            icon: Icon(
-              Icons.history,
-              color: colorScheme.onSurface,
-              semanticLabel: 'History',
-            ),
+            tooltip: 'History',
+            icon: const Icon(Icons.history, semanticLabel: 'History'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const HistoryScreen()),
             ),
           ),
           IconButton(
-            icon: Icon(
-              Icons.settings,
-              color: colorScheme.onSurface,
-              semanticLabel: 'Settings',
-            ),
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
             onPressed: () async {
               await Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),

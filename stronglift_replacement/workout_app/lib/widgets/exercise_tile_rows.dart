@@ -18,7 +18,7 @@ class _ModeChip extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  static const double width = 64;
+  static const double width = 72;
 
   // textgate: was 'kg' / 'reps'. The same mode glyphs as the settings
   // sheet's segmented control; double progression keeps its rep range.
@@ -37,18 +37,12 @@ class _ModeChip extends StatelessWidget {
       button: true,
       label: semanticsLabel,
       excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Container(
-          width: width,
-          height: 26,
-          decoration: BoxDecoration(
-            border: Border.all(color: color),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          alignment: Alignment.center,
-          child: Row(
+      child: SizedBox(
+        width: width,
+        child: ActionChip(
+          onPressed: onTap,
+          labelPadding: EdgeInsets.zero,
+          label: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.tune, size: 13, color: color),
@@ -59,10 +53,6 @@ class _ModeChip extends StatelessWidget {
                         '${state.repsLow}→${state.repsHigh}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: color,
-                          fontSize: AppTextSize.caption,
-                        ),
                       )
                     : Icon(_modeIcon, size: 14, color: color),
               ),

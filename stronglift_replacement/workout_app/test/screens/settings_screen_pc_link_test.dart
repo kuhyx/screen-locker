@@ -1,13 +1,13 @@
 // The PC LINK section: shows the pairing, validates and persists the host.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/sandbox/sandbox_http.dart';
 import 'package:workout_app/screens/settings_screen.dart';
 import 'package:workout_app/services/pc_pairing.dart';
 import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
-import 'package:workout_app/ui/theme.dart';
 
 import '../fake_secure_storage.dart';
 import '../icon_finders.dart';
@@ -26,7 +26,7 @@ void main() {
   tearDown(() => SandboxHttpOverrides.pokeHost = null);
 
   Widget wrap(PcPairingState pairing) => MaterialApp(
-    theme: buildAppTheme(),
+    theme: buildDarkTheme(),
     home: SettingsScreen(
       pcPairingLoader: () async => pairing,
       firebaseFactory: () async => null,

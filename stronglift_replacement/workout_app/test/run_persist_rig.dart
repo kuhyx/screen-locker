@@ -4,12 +4,12 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart' show WidgetTester, addTearDown;
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/screens/run_screen.dart';
 import 'package:workout_app/services/run_controller.dart';
 import 'package:workout_app/services/run_link.dart';
-import 'package:workout_app/ui/theme.dart';
 
 import 'fake_run_engine.dart';
 import 'fake_run_service.dart';
@@ -80,7 +80,7 @@ class PersistRig {
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: navigator,
-        theme: buildAppTheme(),
+        theme: buildDarkTheme(),
         home: const SizedBox(),
       ),
     );

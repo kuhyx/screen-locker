@@ -1,9 +1,9 @@
 /// The one-line PC status on the workout summary.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/pc_poke_result.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// A spinner until [poke] resolves, then a PC glyph, an outcome glyph and
 /// the numbers the PC sent back. [PokeResult.label] is the spoken label.

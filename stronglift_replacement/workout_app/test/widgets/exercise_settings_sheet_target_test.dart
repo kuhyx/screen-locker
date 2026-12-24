@@ -1,11 +1,11 @@
 // The kg and reps steppers: start at the target, lower per tap, stay inside
 // [floor, opened value], re-base after "Deload now", keep other edits.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise_state.dart';
 import 'package:workout_app/models/manual_deload.dart';
 import 'package:workout_app/models/workout_plan.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 
 import '../icon_finders.dart';
@@ -26,7 +26,7 @@ void main() {
     edits = [];
     await tester.pumpWidget(
       MaterialApp(
-        theme: buildAppTheme(),
+        theme: buildDarkTheme(),
         home: Scaffold(
           body: ExerciseSettingsSheet(
             state: state ?? _curl,
@@ -102,7 +102,7 @@ void main() {
 
     await tester.tap(iconLabeled('Deload now'));
     await tester.pumpAndSettle();
-    await tester.tap(buttonLabeled<TextButton>('Deload'));
+    await tester.tap(buttonLabeled<FilledButton>('Deload'));
     await tester.pumpAndSettle();
     expect(find.text('12.5'), findsOneWidget);
     await tap(tester, 'Target reps down');

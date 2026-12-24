@@ -17,6 +17,7 @@ library;
 import 'dart:async';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/manual_workout.dart';
 import 'package:workout_app/sandbox/sandbox_log.dart';
@@ -24,7 +25,6 @@ import 'package:workout_app/services/done_today.dart';
 import 'package:workout_app/services/manual_budget_limits_store.dart';
 import 'package:workout_app/services/sync_device_id.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 
 part 'manual_workout_actions.dart';
 part 'manual_workout_form_parts.dart';
@@ -143,13 +143,8 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
     final exhausted = budget.exhausted;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: colorScheme.surfaceContainerHigh,
         // textgate: was "Log Manual Workout".
-        title: Icon(
-          Icons.edit_note,
-          color: colorScheme.onSurface,
-          semanticLabel: 'Log Manual Workout',
-        ),
+        title: const Icon(Icons.edit_note, semanticLabel: 'Log Manual Workout'),
       ),
       body: !_budgetLoaded
           ? const Center(child: CircularProgressIndicator())
@@ -201,7 +196,7 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
                     ),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: ElevatedButton(
+                    child: FilledButton(
                       onPressed: _submitting ? null : _submit,
                       child: const Icon(Icons.save, semanticLabel: 'SUBMIT'),
                     ),
@@ -214,10 +209,8 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
 
   Widget _sportDropdown() => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: DropdownButton<String>(
-      value: _sport,
-      dropdownColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+    child: DropdownButtonFormField<String>(
+      initialValue: _sport,
       isExpanded: true,
       items: [
         // textgate: sport glyphs; the names are spoken only.

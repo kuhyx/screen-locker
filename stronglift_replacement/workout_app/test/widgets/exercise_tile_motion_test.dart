@@ -1,10 +1,10 @@
 // The warmup circle's fill is the app's one implicit animation: its duration
 // is the motion token, and the OS "remove animations" setting zeroes it.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_state.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/exercise_tile.dart';
 
 const _exercise = Exercise(name: 'Squat', sets: 3, reps: 5, weight: 20);
@@ -12,7 +12,7 @@ const _exercise = Exercise(name: 'Squat', sets: 3, reps: 5, weight: 20);
 Widget _tile({required bool disableAnimations}) => MediaQuery(
   data: MediaQueryData(disableAnimations: disableAnimations),
   child: MaterialApp(
-    theme: buildAppTheme(),
+    theme: buildDarkTheme(),
     home: Scaffold(
       body: ExerciseTile(
         exercise: _exercise,

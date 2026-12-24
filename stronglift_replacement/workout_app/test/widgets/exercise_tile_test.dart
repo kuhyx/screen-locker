@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_state.dart';
 import 'package:workout_app/models/progression.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 import 'package:workout_app/widgets/exercise_tile.dart';
 import 'package:workout_app/widgets/rep_circle.dart';
@@ -11,7 +11,7 @@ import 'package:workout_app/widgets/rep_circle.dart';
 import '../icon_finders.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-  theme: buildAppTheme(),
+  theme: buildDarkTheme(),
   home: Scaffold(body: child),
 );
 
@@ -42,8 +42,8 @@ ExerciseTile _tile({
   onTargetChange: (_, __, ___) async => null,
 );
 
-Color _cardColor(WidgetTester tester) =>
-    tester.widget<Card>(find.byType(Card)).color!;
+Color? _cardColor(WidgetTester tester) =>
+    tester.widget<Card>(find.byType(Card)).color;
 
 void main() {
   group('ExerciseTile', () {

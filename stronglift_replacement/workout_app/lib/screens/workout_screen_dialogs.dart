@@ -7,12 +7,10 @@ part of 'workout_screen.dart';
 extension _WorkoutScreenDialogs on _WorkoutScreenState {
   /// Asks for confirmation, then finishes the workout.
   Future<void> _confirmFinish() async {
-    final colorScheme = Theme.of(context).colorScheme;
     final status = Theme.of(context).extension<AppStatusColors>()!;
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: colorScheme.surfaceContainerHigh,
         // Was "Finish workout?" with Cancel / Finish buttons.
         title: Icon(
           Icons.done_all,
@@ -22,19 +20,12 @@ extension _WorkoutScreenDialogs on _WorkoutScreenState {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Icon(
-              Icons.close,
-              color: colorScheme.onSurfaceVariant,
-              semanticLabel: 'Cancel',
-            ),
+            child: const Icon(Icons.close, semanticLabel: 'Cancel'),
           ),
-          TextButton(
+          FilledButton(
+            style: AppButton.filled(AppButtonTone.success),
             onPressed: () => Navigator.pop(context, true),
-            child: Icon(
-              Icons.done_all,
-              color: status.success,
-              semanticLabel: 'Finish',
-            ),
+            child: const Icon(Icons.done_all, semanticLabel: 'Finish'),
           ),
         ],
       ),
@@ -48,7 +39,6 @@ extension _WorkoutScreenDialogs on _WorkoutScreenState {
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: colorScheme.surfaceContainerHigh,
         // Was "Reset workout?" / "All progress will be lost." with
         // Cancel / Reset buttons: the reset glyph in the error colour.
         title: Icon(
@@ -59,19 +49,12 @@ extension _WorkoutScreenDialogs on _WorkoutScreenState {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Icon(
-              Icons.close,
-              color: colorScheme.onSurfaceVariant,
-              semanticLabel: 'Cancel',
-            ),
+            child: const Icon(Icons.close, semanticLabel: 'Cancel'),
           ),
-          TextButton(
+          FilledButton(
+            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => Navigator.pop(context, true),
-            child: Icon(
-              Icons.restart_alt,
-              color: colorScheme.error,
-              semanticLabel: 'Reset',
-            ),
+            child: const Icon(Icons.restart_alt, semanticLabel: 'Reset'),
           ),
         ],
       ),

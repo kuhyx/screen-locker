@@ -6,12 +6,12 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_state.dart';
 import 'package:workout_app/models/manual_deload.dart';
 import 'package:workout_app/models/progression.dart';
-import 'package:workout_app/ui/theme.dart';
 
 part 'exercise_settings_sheet_deload.dart';
 part 'exercise_settings_sheet_rest.dart';

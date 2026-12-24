@@ -1,15 +1,15 @@
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_state.dart';
 import 'package:workout_app/models/progression.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/exercise_tile.dart';
 
 const _exercise = Exercise(name: 'Squat', sets: 3, reps: 5, weight: 17.5);
 
 Widget _tile(ProgressionTarget? from) => MaterialApp(
-  theme: buildAppTheme(),
+  theme: buildDarkTheme(),
   home: Scaffold(
     body: ExerciseTile(
       exercise: _exercise,

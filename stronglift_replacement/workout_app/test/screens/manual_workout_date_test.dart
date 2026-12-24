@@ -1,7 +1,7 @@
 // The workout date on the manual form: today up to a week ahead, the budget
 // read as of that date, and the refusals around it.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/screens/manual_workout_screen.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
 
@@ -123,8 +123,8 @@ void main() {
       expect(sync.pushed, isNotNull);
       expect(iconLabeled('Not saved — push failed: 500'), findsOneWidget);
       expect(iconLabeled('Log Manual Workout'), findsOneWidget);
-      final submit = tester.widget<ElevatedButton>(
-        buttonLabeled<ElevatedButton>('SUBMIT'),
+      final submit = tester.widget<FilledButton>(
+        buttonLabeled<FilledButton>('SUBMIT'),
       );
       expect(submit.onPressed, isNotNull);
     });

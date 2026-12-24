@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:workout_app/ui/theme.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/widgets/animated_counter.dart';
 
 Widget _host(int value, {bool disableAnimations = false}) => MediaQuery(

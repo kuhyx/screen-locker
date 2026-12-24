@@ -1,8 +1,8 @@
 // The feedback cues: a haptic on recording a set, and a haptic, a chime and
 // an arriving dialog on finishing. Reward the RECORDING, never the number.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -16,8 +16,8 @@ import 'package:workout_app/widgets/workout_summary_dialog.dart';
 import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
-import '_workout_screen_test_fixtures.dart';
 import '../icon_finders.dart';
+import '_workout_screen_test_fixtures.dart';
 
 const _select = 'HapticFeedbackType.selectionClick';
 const _medium = 'HapticFeedbackType.mediumImpact';
@@ -55,10 +55,10 @@ void main() {
 
   Future<void> finish(WidgetTester tester) async {
     await tester.runAsync(() async {
-      await tester.tap(buttonLabeled<TextButton>('Finish'));
+      await tester.tap(buttonLabeled<FilledButton>('Finish'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await tester.pump();
-      await tester.tap(buttonLabeled<TextButton>('Finish').last);
+      await tester.tap(buttonLabeled<FilledButton>('Finish').last);
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await tester.pump();
     });

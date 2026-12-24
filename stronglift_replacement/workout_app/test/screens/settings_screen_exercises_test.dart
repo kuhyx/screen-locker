@@ -1,12 +1,12 @@
 // The PER EXERCISE section: each row opens the workout tile's settings sheet,
 // edits persist as they happen, and closing the sheet pushes to Firebase.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/screens/settings_screen.dart';
 import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 
 import '../fake_pc_pairing.dart';
@@ -58,7 +58,7 @@ void main() {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: buildAppTheme(),
+          theme: buildDarkTheme(),
           home: SettingsScreen(
             pcPairingLoader: fakePcPairing,
             firebaseFactory: () async => null,

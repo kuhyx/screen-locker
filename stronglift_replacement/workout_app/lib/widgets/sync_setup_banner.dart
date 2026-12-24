@@ -6,8 +6,8 @@
 /// a workout gets logged into a void again.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:workout_app/ui/theme.dart';
 
 /// Tells the user this workout will not reach the PC until sync is set up.
 class SyncSetupBanner extends StatelessWidget {

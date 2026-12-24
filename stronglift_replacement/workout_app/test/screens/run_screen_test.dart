@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/screens/run_screen.dart';
 import 'package:workout_app/services/position_source.dart';
 import 'package:workout_app/widgets/run_map_slot.dart';
@@ -13,8 +13,12 @@ import '_run_screen_fixtures.dart';
 String _text(String id) =>
     (find.byKey(Key(id)).evaluate().single.widget as Text).data!;
 
-bool _enabled(WidgetTester tester, String id) =>
-    tester.widget<IconButton>(key(id)).onPressed != null;
+bool _enabled(WidgetTester tester, String id) {
+  final button = tester.widget(key(id));
+  return button is IconButton
+      ? button.onPressed != null
+      : (button as ButtonStyleButton).onPressed != null;
+}
 
 class _GatedSource extends ManualPositionSource {
   final gate = Completer<void>();

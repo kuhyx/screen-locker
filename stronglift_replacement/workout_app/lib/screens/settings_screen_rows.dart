@@ -142,22 +142,11 @@ class _StepperButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        alignment: Alignment.center,
-        child: Icon(icon, color: colorScheme.onSurface, size: 18),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => OutlinedButton(
+    style: AppButton.small,
+    onPressed: onTap,
+    child: Icon(icon),
+  );
 }
 
 /// An action's outcome as a glyph: a tick (success colour) or a warning

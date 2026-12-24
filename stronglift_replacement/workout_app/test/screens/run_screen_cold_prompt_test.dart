@@ -1,6 +1,7 @@
 // A notification tap on standing advice that lands while no screen is
 // listening (a cold start: the UI process was dead) still opens the finish
 // modal once the screen attaches and asks the host where the run stands.
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -8,7 +9,6 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/services/run_phase.dart';
 import 'package:workout_app/services/storage_service.dart';
-import 'package:workout_app/ui/theme.dart';
 
 import '../fake_audio_platform.dart';
 import '../run_persist_rig.dart';
@@ -41,7 +41,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         navigatorKey: rig.navigator,
-        theme: buildAppTheme(),
+        theme: buildDarkTheme(),
         home: const SizedBox(),
       ),
     );

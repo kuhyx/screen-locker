@@ -1,15 +1,15 @@
 import 'package:crdt_sync/crdt_sync.dart';
-import 'package:kuhy_credit/kuhy_credit.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:kuhy_credit/kuhy_credit.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/workout_plan.dart';
 import 'package:workout_app/screens/settings_screen.dart';
 import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
-import 'package:workout_app/ui/theme.dart';
 
 import '../fake_pc_pairing.dart';
 import '../fake_secure_storage.dart';
@@ -48,7 +48,7 @@ void main() {
     Future<bool> Function()? storageRequester,
     Future<ProgressionSyncResult> Function()? progressionPuller,
   }) => MaterialApp(
-    theme: buildAppTheme(),
+    theme: buildDarkTheme(),
     home: SettingsScreen(
       pcPairingLoader: fakePcPairing,
       httpClient: httpClient,

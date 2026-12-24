@@ -8,6 +8,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,7 +23,6 @@ import 'package:workout_app/services/run_format.dart';
 import 'package:workout_app/services/run_phase.dart';
 import 'package:workout_app/services/run_uploader.dart';
 import 'package:workout_app/services/run_view.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_finish_dialog.dart';
 import 'package:workout_app/widgets/run_map_slot.dart';
 import 'package:workout_app/widgets/run_pace_picker.dart';

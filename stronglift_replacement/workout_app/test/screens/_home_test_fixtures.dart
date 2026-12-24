@@ -5,11 +5,11 @@
 // statically and a fake could not intercept one.
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/screens/home_screen.dart';
 import 'package:workout_app/services/workout_sync_service.dart';
-import 'package:workout_app/ui/theme.dart';
 
 export '../icon_finders.dart';
 
@@ -36,7 +36,7 @@ Widget wrapHome({
   Future<bool> Function()? configuredProbe,
   bool openWorkoutOnLaunch = false,
 }) => MaterialApp(
-  theme: buildAppTheme(),
+  theme: buildDarkTheme(),
   home: HomeScreen(
     configuredProbe: configuredProbe ?? () async => false,
     clock: () => DateTime(2026, 8, 15, 18),

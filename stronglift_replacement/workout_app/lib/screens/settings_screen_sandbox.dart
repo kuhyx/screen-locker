@@ -88,7 +88,7 @@ class _SandboxSectionState extends State<_SandboxSection> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            ElevatedButton(
+            OutlinedButton(
               onPressed: () => unawaited(_wipe()),
               child: Icon(
                 Icons.delete_sweep,
@@ -96,14 +96,14 @@ class _SandboxSectionState extends State<_SandboxSection> {
                 semanticLabel: 'Wipe sandbox data',
               ),
             ),
-            ElevatedButton(
+            OutlinedButton(
               onPressed: () => unawaited(_markTodayNotDone()),
               child: const Icon(
                 Icons.undo,
                 semanticLabel: 'Mark today not done',
               ),
             ),
-            ElevatedButton(
+            OutlinedButton(
               onPressed: () => unawaited(_seedGaps()),
               child: const Icon(
                 Icons.history,
@@ -125,11 +125,10 @@ class _SandboxSectionState extends State<_SandboxSection> {
                 controller: _rest,
                 keyboardType: TextInputType.number,
                 textAlign: TextAlign.center,
-                decoration: const InputDecoration(isDense: true),
               ),
             ),
             const SizedBox(width: 8),
-            TextButton(
+            OutlinedButton(
               onPressed: () => unawaited(_saveRest()),
               // Spoken label distinct from the PC LINK "Save PC address".
               child: const Icon(Icons.save, semanticLabel: 'Save'),

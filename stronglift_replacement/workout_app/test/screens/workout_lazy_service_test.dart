@@ -1,14 +1,14 @@
 // When the break service starts: on open for a restored session, on the
 // first tap for a fresh one -- the launch opens the workout by itself, and
 // just opening the app must not leave a notification behind.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/rep_circle.dart';
 import 'package:workout_app/widgets/sync_setup_banner.dart';
 
@@ -94,7 +94,7 @@ void main() {
     await pumpWorkout(
       tester,
       MaterialApp(
-        theme: buildAppTheme(),
+        theme: buildDarkTheme(),
         home: WorkoutScreen(
           workoutType: 'A',
           exercises: testExercises,

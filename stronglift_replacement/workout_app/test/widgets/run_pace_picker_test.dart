@@ -1,10 +1,10 @@
 // The pace picker: a pace icon, and when on, - m:ss + in 0:05 steps. No
 // Scrollable, so it fits the no-scroll run screen.
+import 'package:design_system/design_system.dart';
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/pace_band.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/run_pace_picker.dart';
 
 Future<List<int>> _pump(
@@ -15,7 +15,7 @@ Future<List<int>> _pump(
   final picked = <int>[];
   await tester.pumpWidget(
     MaterialApp(
-      theme: buildAppTheme(),
+      theme: buildDarkTheme(),
       home: Scaffold(
         body: StatefulBuilder(
           builder: (context, setState) => RunPacePicker(

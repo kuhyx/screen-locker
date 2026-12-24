@@ -17,18 +17,11 @@ class _SyncedWorkoutTile extends StatelessWidget {
     final semanticLabel = isRun ? 'Run' : 'Manual';
     final detail = '${payload['source'] ?? ''}';
 
-    return Container(
+    return AppCard(
       // Tests find a tile by date and kind; nothing paints the kind word.
       key: ValueKey('synced-${payload['date']}-$semanticLabel'),
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        // Neutral — this distinguishes entry TYPE (run vs. manual), not a
-        // status/judgment, so it doesn't borrow a semantic status color.
-        border: Border.all(color: colorScheme.outline),
-      ),
       child: Row(
         children: [
           Icon(
@@ -117,14 +110,9 @@ class _AllSessionTile extends StatelessWidget {
     final dur = _formatDuration(row['duration_seconds'] as int);
     final statusColor = succeeded ? status.success : colorScheme.error;
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: statusColor),
-      ),
       child: Row(
         children: [
           Icon(
@@ -194,14 +182,9 @@ class _ExerciseSessionTile extends StatelessWidget {
       fontSize: AppTextSize.caption,
     );
 
-    return Container(
+    return AppCard(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(color: statusColor),
-      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

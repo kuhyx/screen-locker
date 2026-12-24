@@ -3,8 +3,8 @@
 // there for the first tick after sign-in.
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -15,8 +15,8 @@ import 'package:workout_app/services/workout_log_store.dart';
 import '../fake_audio_platform.dart';
 import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
-import '_workout_screen_test_fixtures.dart';
 import '../icon_finders.dart';
+import '_workout_screen_test_fixtures.dart';
 
 void main() {
   setUpAll(() {
@@ -45,10 +45,10 @@ void main() {
     );
     final logFile = File(p.join(workoutLogDirOverride!, kWorkoutLogFileName));
     final text = await tester.runAsync(() async {
-      await tester.tap(buttonLabeled<TextButton>('Finish'));
+      await tester.tap(buttonLabeled<FilledButton>('Finish'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await tester.pump();
-      await tester.tap(buttonLabeled<TextButton>('Finish').last);
+      await tester.tap(buttonLabeled<FilledButton>('Finish').last);
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await tester.pump();
       return logFile.existsSync() ? logFile.readAsString() : null;

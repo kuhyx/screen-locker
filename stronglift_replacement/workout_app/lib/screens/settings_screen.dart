@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:crdt_sync/crdt_sync.dart';
+import 'package:design_system/design_system.dart';
 import 'package:http/http.dart' as http;
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,7 +27,6 @@ import 'package:workout_app/services/pc_pairing.dart';
 import 'package:workout_app/services/progression_sync_service.dart';
 import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/site_app.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/data_transfer_buttons.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 import 'package:workout_app/widgets/runnerup_import_badge.dart';
@@ -225,19 +225,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const SizedBox(height: 20),
                 _SoundSection(enabled: _soundEnabled, onChanged: _setSound),
                 if (!siteApp) ...[
-                const SizedBox(height: 20),
-                _SyncSection(
-                  restoredCount: _restoredCount,
-                  onOpenSyncSettings: () => unawaited(_openSyncSettings()),
-                  onOpenGitHubMirror: () => unawaited(_openGitHubMirror()),
-                ),
-                const SizedBox(height: 20),
-                _PcLinkSection(pairingLoader: widget.pcPairingLoader),
-                const SizedBox(height: 20),
-                _OfflineBackupSection(
-                  storageGranted: _storageGranted,
-                  onGrantStorage: _grantStorage,
-                ),
+                  const SizedBox(height: 20),
+                  _SyncSection(
+                    restoredCount: _restoredCount,
+                    onOpenSyncSettings: () => unawaited(_openSyncSettings()),
+                    onOpenGitHubMirror: () => unawaited(_openGitHubMirror()),
+                  ),
+                  const SizedBox(height: 20),
+                  _PcLinkSection(pairingLoader: widget.pcPairingLoader),
+                  const SizedBox(height: 20),
+                  _OfflineBackupSection(
+                    storageGranted: _storageGranted,
+                    onGrantStorage: _grantStorage,
+                  ),
                 ],
                 if (Sandbox.enabled) ...[
                   const SizedBox(height: 20),

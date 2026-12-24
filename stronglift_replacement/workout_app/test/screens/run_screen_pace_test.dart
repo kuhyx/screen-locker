@@ -1,9 +1,9 @@
 // The optional pace target on the run screen: the picker before the start, the
 // coloured current pace while recording, the cues, the notification.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/pace_band.dart';
-import 'package:workout_app/ui/theme.dart';
 
 import '../fake_audio_platform.dart';
 import '_run_screen_fixtures.dart';

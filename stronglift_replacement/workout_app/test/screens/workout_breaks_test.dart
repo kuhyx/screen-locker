@@ -2,14 +2,14 @@
 //
 // Split out of workout_screen_test.dart, which keeps the render and
 // restore-on-construction tests.
-import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/workout_plan.dart';
 import 'package:workout_app/screens/workout_screen.dart';
 import 'package:workout_app/services/storage_service.dart';
-import 'package:workout_app/ui/theme.dart';
 import 'package:workout_app/widgets/exercise_tile.dart';
 import 'package:workout_app/widgets/rep_circle.dart';
 import 'package:workout_app/widgets/workout_summary_dialog.dart';
@@ -98,12 +98,12 @@ void main() {
     // resumes into _finishWorkout in the same zone, and _finishWorkout does
     // several sqflite writes that would hang under FakeAsync.
     await tester.runAsync(() async {
-      await tester.tap(buttonLabeled<TextButton>('Finish'));
+      await tester.tap(buttonLabeled<FilledButton>('Finish'));
       await Future<void>.delayed(const Duration(milliseconds: 200));
       await tester.pump();
       expect(iconLabeled('Finish workout?'), findsOneWidget);
       // The dialog's Finish button is the last 'Finish' in the tree.
-      await tester.tap(buttonLabeled<TextButton>('Finish').last);
+      await tester.tap(buttonLabeled<FilledButton>('Finish').last);
       await Future<void>.delayed(const Duration(milliseconds: 800));
       await tester.pump();
     });
@@ -142,7 +142,7 @@ void main() {
     // Confirm: clearActiveSession is a DB write, so run on the real loop.
     // (The dialog's Reset button is the last 'Reset' in the tree.)
     await tester.runAsync(() async {
-      await tester.tap(buttonLabeled<TextButton>('Reset').last);
+      await tester.tap(buttonLabeled<FilledButton>('Reset').last);
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await tester.pump();

@@ -94,16 +94,9 @@ extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
       key: Key('mw_$key'),
       controller: _fields[key],
       maxLines: lines,
-      style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
-      // filled/fillColor/border inherit from the shared inputDecorationTheme
-      // (theme.dart) — only the field-specific label needs setting here.
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(
-          icon,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-          semanticLabel: semanticsLabel,
-        ),
+        prefixIcon: Icon(icon, semanticLabel: semanticsLabel),
       ),
     ),
   );
