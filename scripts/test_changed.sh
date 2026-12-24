@@ -17,7 +17,7 @@ done < <({ git diff --name-only "${TEST_CHANGED_BASE:-HEAD}" 2>/dev/null || true
 pytest_run() {
     # addopts in pyproject adds -v and the 100% coverage bar, which a partial
     # run can never meet; replace it with the flags the suite really needs.
-    python3 -m pytest -o addopts="--strict-markers --strict-config -p screen_locker.tests.test_sync_fixtures" \
+    scripts/venv_python.sh -m pytest -o addopts="--strict-markers --strict-config -p screen_locker.tests.test_sync_fixtures" \
         -p no:sugar --no-cov "$@"
 }
 

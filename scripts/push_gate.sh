@@ -72,7 +72,7 @@ if (( ${#dart[@]} > 0 )); then
 fi
 if (( ${#py[@]} > 0 )); then
     echo "push-gate: Python ran: ${#py[@]} test files"
-    run_bg python python3 -m pytest -o addopts="--strict-markers --strict-config -p screen_locker.tests.test_sync_fixtures" \
+    run_bg python scripts/venv_python.sh -m pytest -o addopts="--strict-markers --strict-config -p screen_locker.tests.test_sync_fixtures" \
         -p no:sugar --no-cov -q --tb=short "${py[@]}"
 fi
 if [[ "$(field .web)" == true ]]; then
