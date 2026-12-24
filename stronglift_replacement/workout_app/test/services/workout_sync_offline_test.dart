@@ -90,16 +90,18 @@ void main() {
     final saved = WorkoutSyncSession.tickTimeout;
     WorkoutSyncSession.tickTimeout = const Duration(milliseconds: 50);
     addTearDown(() => WorkoutSyncSession.tickTimeout = saved);
-    final hanging = http_testing.MockClient(
-      (_) => Completer<http.Response>().future,
-    );
+    final asked = Completer<void>();
+    final hanging = http_testing.MockClient((_) {
+      if (!asked.isCompleted) asked.complete();
+      return Completer<http.Response>().future;
+    });
     final remote = FakeRemote();
 
     final hung = syncService(httpClient: hanging).push(workoutSession());
-    // Let the push keep its record and take the queue before the next tick.
-    await Future<void>.delayed(const Duration(milliseconds: 10));
-    // The hung tick has read its short limit; the next one gets the real
-    // limit, so a busy PC cannot cut it off too.
+    // Its first request proves the push kept its record, took the queue and
+    // read the short limit; a fixed wait was too short on a busy PC.
+    await asked.future;
+    // The next tick gets the real limit, so a busy PC cannot cut it off too.
     WorkoutSyncSession.tickTimeout = saved;
     final results = await Future.wait([
       hung,
