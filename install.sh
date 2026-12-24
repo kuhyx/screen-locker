@@ -120,6 +120,12 @@ for timer in "$SCRIPT_DIR"/*.timer; do
     systemctl --user enable --now "$(basename "$timer")"
     echo "  enabled $(basename "$timer")"
 done
+# The status server has no timer: without this line a second PC had the unit but
+# never ran it, so its bar said "status server down" and the gaming budget
+# failed closed. restart, not start: a rerun must serve the code just installed.
+systemctl --user enable screen-locker-web.service
+systemctl --user restart screen-locker-web.service
+echo "  enabled screen-locker-web.service"
 
 # 4. Verify the PRODUCTION import path ---------------------------------------
 # This gates rather than warns. An installer that reports success while the
