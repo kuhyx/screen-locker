@@ -42,7 +42,7 @@ class TestIsScheduledSkipToday:
     def test_today_not_marked(self, tmp_path: Path) -> None:
         """A pool holding some other date is not today's free day."""
         freedays.mark(
-            date(2026, 12, 24),
+            date(2099, 12, 24),
             paths=freedays.Paths.under(tmp_path / "freedays"),
         )
         assert is_scheduled_skip_today() is False
@@ -57,10 +57,10 @@ class TestIsScheduledSkipToday:
     def test_explicit_day_override(self, tmp_path: Path) -> None:
         """The `today` argument overrides the real date."""
         freedays.mark(
-            date(2026, 12, 24),
+            date(2099, 12, 24),
             paths=freedays.Paths.under(tmp_path / "freedays"),
         )
-        assert is_scheduled_skip_today(date(2026, 12, 24)) is True
+        assert is_scheduled_skip_today(date(2099, 12, 24)) is True
 
 
 class TestHasLoggedToday:

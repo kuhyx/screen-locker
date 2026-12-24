@@ -55,7 +55,7 @@ class TestIsScheduledSkipToday:
         """A pool holding some other date does not free today."""
         locker = self._make_locker(mock_tk, tmp_path)
         freedays.mark(
-            date(2026, 12, 24),
+            date(2099, 12, 24),
             paths=freedays.Paths.under(tmp_path / "freedays"),
         )
         assert locker._is_scheduled_skip_today() is False
