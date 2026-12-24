@@ -75,7 +75,7 @@ repos:
 
   - repo: local
     hooks:
-      # The CI mirror, one step per hook so each call stays under the 60 s
+      # The full gate, one step per hook so each call stays under the 60 s
       # action cap. Order matters: ci-venv (re)builds .ci-mirror-venv from
       # requirements.txt when it changed, so ci-pytest only reuses it.
       # `pre-commit run --all-files` is split into four ci-precommit-* steps
@@ -109,7 +109,7 @@ repos:
   - repo: local
     hooks:
       # Fails a commit that still points crdt_sync at a local path. Local
-      # tests would go green against a library CI has never seen, silently.
+      # tests would go green against a library no release build has, silently.
       - id: crdt-sync-override
         name: no local crdt_sync dependency_override
         entry: bash scripts/check_no_crdt_sync_override.sh stronglift_replacement/workout_app/pubspec.yaml
@@ -187,8 +187,7 @@ repos:
       # Runs WITHOUT --strict on purpose. Offline it degrades to the cached
       # answer and passes with a loud banner; `--no-verify` is banned here, so
       # a hook that hard-failed on a flaky connection would leave no way to
-      # commit at all. The strict run is local only (CI does not check
-      # freshness): scripts/check_dependency_freshness.sh --all --strict
+      # commit at all. The strict run (the night run skips freshness): scripts/check_dependency_freshness.sh --all --strict
       - id: dependency-freshness
         name: dependencies on newest stable
         entry: scripts/check_dependency_freshness.sh
@@ -198,14 +197,13 @@ repos:
           (pubspec\.(yaml|lock)|pyproject\.toml|requirements.*\.txt|uv\.lock
           |package\.json|package-lock\.json|pnpm-lock\.yaml
           |Cargo\.(toml|lock)|go\.(mod|sum)
-          |\.fvmrc|\.nvmrc|\.python-version
-          |\.github/workflows/.*\.ya?ml)$
+          |\.fvmrc|\.nvmrc|\.python-version)$
 
   - repo: local
     hooks:
       # The only pre-push hook. Everything that used to run here is now
       # `stages: [manual]` -- run on demand with `scripts/check_gate_stamp.sh
-      # full`, and by CI on every push. finish_auto.sh stamps HEAD after its
+      # full`, and by scripts/nightly.sh each night. finish_auto.sh stamps HEAD after its
       # gate; a tree without that receipt cannot leave the machine.
       - id: gate-stamp
         name: pushed tree passed the local gate (stamp check)

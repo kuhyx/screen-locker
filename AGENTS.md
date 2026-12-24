@@ -150,6 +150,7 @@ wait, and tests pin the retry to 0.
 
 - run: `./run.sh` (locks the screen; never launch on the live display for checks)
 - test: `python -m pytest -n auto -p no:sugar -q`
+- nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)

@@ -5,7 +5,7 @@ for itself, so gatelock's recovery tick covers it and disowns it within a
 second of opening. ``_manual_workout_dialog._mw_sport_row`` has the mechanism
 and the incident; ``scripts/verify_lock_popup_safety.py`` is the behavioural
 half of this guard and proves the fix still holds under a live recovery tick
-(run by the ``lock-popup-safety`` job in ``.github/workflows/python-tests.yml``).
+(run each night by ``scripts/nightly.sh``).
 
 The set of modules under the ban is DERIVED, not listed: anything in the
 package that both imports ``tkinter`` and paints onto the shared container is
