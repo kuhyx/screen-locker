@@ -38,6 +38,7 @@ jobs:
   release:
     name: release (APK)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: stronglift_replacement/workout_app
