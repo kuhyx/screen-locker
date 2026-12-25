@@ -81,43 +81,19 @@ class _WarmupCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final status = Theme.of(context).extension<AppStatusColors>()!;
     // Tapped = a completed milestone, same semantic as every other "done"
-    // indicator in this app. On-fill ink on the filled circle; muted on the
-    // outline-only one, which is what sets it apart from a working set.
-    final fg = tapped ? colorScheme.onPrimary : colorScheme.onSurfaceVariant;
-    final small = TextStyle(color: fg, fontSize: AppTextSize.caption);
-    return GestureDetector(
-      onTap: tapped ? null : onTap,
-      child: Semantics(
-        container: true,
-        button: true,
+    // indicator in this app. An untapped warm-up stays dim, which is what
+    // sets it apart from a working set.
+    return SizedBox.square(
+      dimension: 52,
+      child: AppDayCell(
+        'W×$kWarmupReps',
         label: semanticLabel,
-        excludeSemantics: true,
-        child: AnimatedContainer(
-          duration: motionDuration(context, AppDuration.base),
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: tapped ? status.success : Colors.transparent,
-            border: Border.all(
-              color: tapped ? status.success : colorScheme.outline,
-              width: 2,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'W×$kWarmupReps',
-                style: small.copyWith(fontWeight: FontWeight.bold, height: 1.1),
-              ),
-              Text('$warmupWeight', style: small.copyWith(height: 1.1)),
-            ],
-          ),
-        ),
+        onTap: tapped ? null : onTap,
+        tone: tapped ? AppPillTone.success : AppPillTone.neutral,
+        color: tapped ? null : colorScheme.outline,
+        muted: !tapped,
+        below: Text('$warmupWeight'),
       ),
     );
   }

@@ -34,14 +34,9 @@ class RunMapSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
+    return AppCard(
       key: const Key('run_map_slot'),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      clipBehavior: Clip.antiAlias,
+      padding: EdgeInsets.zero,
       child: RunMap.live(
         pointsListenable: points,
         positionListenable: position,

@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/models/exercise.dart';
 import 'package:workout_app/models/exercise_state.dart';
 import 'package:workout_app/models/progression.dart';
-import 'package:workout_app/ui/motion.dart';
 import 'package:workout_app/widgets/exercise_settings_sheet.dart';
 import 'package:workout_app/widgets/rep_circle.dart';
 
@@ -103,122 +102,122 @@ class ExerciseTile extends StatelessWidget {
         ? onHeaderMuted
         : colorScheme.onSurface;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                if (finished) ...[
-                  Icon(
-                    _allSucceeded ? Icons.check_circle : Icons.cancel,
-                    color: resultColor,
-                    size: 20,
-                    semanticLabel: _allSucceeded ? 'done' : 'failed',
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Expanded(
-                  // A long name shrinks: a cut one hides which lift it is.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      exercise.name,
-                      maxLines: 1,
-                      style: TextStyle(
-                        color: onHeader,
-                        fontWeight: FontWeight.bold,
-                        fontSize: AppTextSize.body,
-                      ),
-                    ),
-                  ),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (finished) ...[
+                Icon(
+                  _allSucceeded ? Icons.check_circle : Icons.cancel,
+                  color: resultColor,
+                  size: 20,
+                  semanticLabel: _allSucceeded ? 'done' : 'failed',
                 ),
                 const SizedBox(width: 6),
-                _ModeChip(
-                  state: state,
-                  color: onHeaderMuted,
-                  onTap: () => showExerciseSettings(context),
-                ),
-                const SizedBox(width: 8),
-                // The targets are words, not a control: a deloaded lift's two
-                // sets of numbers shrink before they push the row over.
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 180),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (deloadedFrom case final from?
-                            when from.weight != exercise.weight ||
-                                from.reps != exercise.reps)
-                          _DeloadedFrom(
-                            from: from,
-                            exercise: exercise,
-                            color: onHeaderMuted,
-                          ),
-                        Text(
-                          '${exercise.sets}×${exercise.reps}×${exercise.weight}kg',
-                          style: TextStyle(
-                            color: onHeaderMuted,
-                            fontSize: AppTextSize.label,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
-            ),
-            const SizedBox(height: 8),
-            // One line at every width: a Wrap would change the height, so
-            // five sets on a narrow phone shrink to fit instead.
-            if (paused)
-              _PausedRow(until: state.pausedUntil!, color: onHeaderMuted)
-            else
-              SizedBox(
-                height: setRowHeight,
+              Expanded(
+                // A long name shrinks: a cut one hides which lift it is.
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
+                  child: Text(
+                    exercise.name,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: onHeader,
+                      fontWeight: FontWeight.bold,
+                      fontSize: AppTextSize.body,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              _ModeChip(
+                state: state,
+                color: onHeaderMuted,
+                onTap: () => showExerciseSettings(context),
+              ),
+              const SizedBox(width: 8),
+              // The targets are words, not a control: a deloaded lift's two
+              // sets of numbers shrink before they push the row over.
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 180),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Visibility(
-                        visible: state.hasWarmup,
-                        maintainSize: true,
-                        maintainAnimation: true,
-                        maintainState: true,
-                        child: _WarmupCircle(
-                          semanticLabel: '${exercise.name} warmup',
-                          warmupWeight: exercise.warmupWeight,
-                          tapped: warmupTapped,
-                          onTap: onTapWarmup,
+                      if (deloadedFrom case final from?
+                          when from.weight != exercise.weight ||
+                              from.reps != exercise.reps)
+                        _DeloadedFrom(
+                          from: from,
+                          exercise: exercise,
+                          color: onHeaderMuted,
+                        ),
+                      Text(
+                        '${exercise.sets}×${exercise.reps}×'
+                        '${exercise.weight}kg',
+                        style: TextStyle(
+                          color: onHeaderMuted,
+                          fontSize: AppTextSize.label,
                         ),
                       ),
-                      for (var s = 0; s < exercise.sets; s++) ...[
-                        const SizedBox(width: circleGap),
-                        RepCircle(
-                          semanticLabel: '${exercise.name} set ${s + 1}',
-                          targetReps: exercise.reps,
-                          doneReps: doneReps[s],
-                          tapped: tapped[s],
-                          onTap: () => onTapCircle(s),
-                          onLongPress: () => onLongPressCircle(s),
-                        ),
-                      ],
                     ],
                   ),
                 ),
               ),
-            // Color inherited from the shared dividerTheme (line-dark).
-            const Divider(height: 20),
-            _ProgressRow(state: state),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // One line at every width: a Wrap would change the height, so
+          // five sets on a narrow phone shrink to fit instead.
+          if (paused)
+            _PausedRow(until: state.pausedUntil!, color: onHeaderMuted)
+          else
+            SizedBox(
+              height: setRowHeight,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Visibility(
+                      visible: state.hasWarmup,
+                      maintainSize: true,
+                      maintainAnimation: true,
+                      maintainState: true,
+                      child: _WarmupCircle(
+                        semanticLabel: '${exercise.name} warmup',
+                        warmupWeight: exercise.warmupWeight,
+                        tapped: warmupTapped,
+                        onTap: onTapWarmup,
+                      ),
+                    ),
+                    for (var s = 0; s < exercise.sets; s++) ...[
+                      const SizedBox(width: circleGap),
+                      RepCircle(
+                        semanticLabel: '${exercise.name} set ${s + 1}',
+                        targetReps: exercise.reps,
+                        doneReps: doneReps[s],
+                        tapped: tapped[s],
+                        onTap: () => onTapCircle(s),
+                        onLongPress: () => onLongPressCircle(s),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          // Color inherited from the shared dividerTheme (line-dark).
+          const Divider(height: 20),
+          _ProgressRow(state: state),
+        ],
       ),
     );
   }

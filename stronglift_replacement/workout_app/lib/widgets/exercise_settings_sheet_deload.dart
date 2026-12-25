@@ -22,7 +22,7 @@ class _TargetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return SizedBox(
-      height: AppButtonSize.normal,
+      height: AppButtonSize.touch,
       child: Row(
         children: [
           Icon(Icons.fitness_center, size: 18, color: colorScheme.onSurface),
@@ -117,7 +117,7 @@ class _DeloadRow extends StatelessWidget {
     final change = describeTargetChange(state, targetAfterFailure(state));
     final canDeload = change != kNoTargetChange;
     return SizedBox(
-      height: AppButtonSize.normal,
+      height: AppButtonSize.touch,
       child: Row(
         children: [
           // Was "Deload  <target> → <change>" / "Deload  nothing lower to

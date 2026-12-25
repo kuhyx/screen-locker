@@ -45,7 +45,6 @@ class WorkoutCalendar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final status = Theme.of(context).extension<AppStatusColors>()!;
     final year = month.year;
     final m = month.month;
     final daysInMonth = DateTime(year, m + 1, 0).day;
@@ -96,17 +95,10 @@ class WorkoutCalendar extends StatelessWidget {
                     child: Semantics(
                       label: _weekdaySemanticsLabels[i],
                       child: Center(
-                        child: Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            // Weekend: hollow ring; weekday: filled dot.
-                            color: i >= 5 ? null : colorScheme.onSurfaceVariant,
-                            border: Border.all(
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ),
+                        child: AppDot(
+                          // Weekend: hollow ring; weekday: filled dot.
+                          hollow: i >= 5,
+                          color: colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -126,28 +118,17 @@ class WorkoutCalendar extends StatelessWidget {
                   }
                   final key = _dateKey(year, m, day);
                   final worked = workoutDates.contains(key);
-                  return Container(
-                    width: 30,
-                    height: 30,
-                    margin: const EdgeInsets.symmetric(vertical: 2),
-                    decoration: worked
-                        ? BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: status.success,
-                          )
-                        : null,
-                    alignment: Alignment.center,
-                    child: Text(
-                      '$day',
-                      style: TextStyle(
-                        // on-fill on the success circle, muted otherwise.
-                        color: worked
-                            ? colorScheme.onPrimary
-                            : colorScheme.onSurfaceVariant,
-                        fontSize: AppTextSize.caption,
-                        fontWeight: worked
-                            ? FontWeight.bold
-                            : FontWeight.normal,
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: SizedBox.square(
+                      dimension: 30,
+                      child: AppDayCell(
+                        '$day',
+                        onTap: null,
+                        tone: worked
+                            ? AppPillTone.success
+                            : AppPillTone.neutral,
+                        muted: !worked,
                       ),
                     ),
                   );

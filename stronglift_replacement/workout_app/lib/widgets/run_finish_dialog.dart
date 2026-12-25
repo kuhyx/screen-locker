@@ -13,32 +13,22 @@ Future<bool> showRunFinishDialog(BuildContext context) async {
     context: context,
     builder: (context) {
       void answer(bool value) => Navigator.of(context).pop(value);
-      return Dialog(
+      return AlertDialog(
         key: const Key('run_finish_dialog'),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              OutlinedButton(
-                key: const Key('run_finish_cancel'),
-                style: AppButton.big,
-                onPressed: () => answer(false),
-                child: const Icon(Icons.close, semanticLabel: 'cancel'),
-              ),
-              const SizedBox(width: AppSpacing.lg),
-              FilledButton(
-                key: const Key('run_finish_confirm'),
-                style: AppButton.filled(
-                  AppButtonTone.danger,
-                ).merge(AppButton.big),
-                onPressed: () => answer(true),
-                child: const Icon(Icons.check, semanticLabel: 'confirm'),
-              ),
-            ],
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          OutlinedButton(
+            key: const Key('run_finish_cancel'),
+            onPressed: () => answer(false),
+            child: const Icon(Icons.close, semanticLabel: 'cancel'),
           ),
-        ),
+          FilledButton(
+            key: const Key('run_finish_confirm'),
+            style: AppButton.filled(AppButtonTone.danger),
+            onPressed: () => answer(true),
+            child: const Icon(Icons.check, semanticLabel: 'confirm'),
+          ),
+        ],
       );
     },
   );

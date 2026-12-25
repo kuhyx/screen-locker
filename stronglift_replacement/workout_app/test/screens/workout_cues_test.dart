@@ -22,6 +22,7 @@ import '_workout_screen_test_fixtures.dart';
 
 const _select = 'HapticFeedbackType.selectionClick';
 const _medium = 'HapticFeedbackType.mediumImpact';
+const _platform = 'platform vibration';
 
 void main() {
   late FakeAudioRecorder audio;
@@ -43,7 +44,8 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'HapticFeedback.vibrate') {
-            haptics.add(call.arguments as String);
+            // The platform's own long-press vibration names no type.
+            haptics.add(call.arguments as String? ?? _platform);
           }
           return null;
         });
@@ -92,12 +94,16 @@ void main() {
       expect(haptics, [_select]);
     });
 
-    testWidgets('deleting a set (long press) is silent', (tester) async {
+    testWidgets('deleting a set only gives the long-press vibration', (
+      tester,
+    ) async {
       await pumpWorkout(tester, wrapWorkout());
       await tapReal(tester, find.byType(RepCircle).first);
       haptics.clear();
+      final chimes = audio.resumedSources.length;
       await longPressReal(tester, find.byType(RepCircle).first);
-      expect(haptics, isEmpty);
+      expect(haptics, [_platform]);
+      expect(audio.resumedSources.length, chimes);
     });
 
     testWidgets('a tap refused during a rest does not click', (tester) async {

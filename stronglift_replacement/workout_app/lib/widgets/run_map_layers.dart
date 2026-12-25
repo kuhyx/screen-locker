@@ -26,22 +26,14 @@ PolylineLayer routeLayer(List<LatLng> coords, ColorScheme scheme) =>
       ],
     );
 
-Marker _dot(LatLng at, Color fill, IconData icon, Color ink) => Marker(
+Marker _dot(LatLng at, Color fill, IconData icon) => Marker(
   point: at,
-  child: DecoratedBox(
-    decoration: BoxDecoration(
-      color: fill,
-      shape: BoxShape.circle,
-      border: Border.all(color: ink, width: 2),
-    ),
-    child: Icon(icon, size: 16, color: ink),
-  ),
+  child: AppPin(color: fill, child: Icon(icon)),
 );
 
 /// The user's own position before any run point exists: the accent dot.
-MarkerLayer positionLayer(LatLng at, ColorScheme scheme) => MarkerLayer(
-  markers: [_dot(at, scheme.primary, Icons.navigation, scheme.surface)],
-);
+MarkerLayer positionLayer(LatLng at, ColorScheme scheme) =>
+    MarkerLayer(markers: [_dot(at, scheme.primary, Icons.navigation)]);
 
 /// Start marker (green play), and either the live position (accent dot) or
 /// the finish flag (red); no end marker for a one-point track.
@@ -51,20 +43,15 @@ MarkerLayer endpointLayer(
   required ColorScheme scheme,
   required AppStatusColors status,
 }) {
-  final start = _dot(
-    coords.first,
-    status.success,
-    Icons.play_arrow,
-    scheme.surface,
-  );
+  final start = _dot(coords.first, status.success, Icons.play_arrow);
   final last = coords.last;
   return MarkerLayer(
     markers: [
       start,
       if (live)
-        _dot(last, scheme.primary, Icons.navigation, scheme.surface)
+        _dot(last, scheme.primary, Icons.navigation)
       else if (coords.length > 1)
-        _dot(last, scheme.error, Icons.flag, scheme.surface),
+        _dot(last, scheme.error, Icons.flag),
     ],
   );
 }

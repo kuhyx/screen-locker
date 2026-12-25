@@ -16,29 +16,38 @@ part of 'run_screen.dart';
 /// The red problem icon; [size] 24 in the status row, large when it is the
 /// only thing on the screen (location refused).
 class _IssueButton extends StatelessWidget {
-  const _IssueButton({
-    required this.issue,
-    required this.onTap,
-    required this.size,
-  });
+  const _IssueButton({required this.issue, required this.onTap, this.size});
 
   final RunIssue issue;
   final VoidCallback? onTap;
-  final double size;
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
     final face = _issueFace(issue);
     if (face == null) return const SizedBox.shrink();
+    final tone = face.danger ? AppButtonTone.danger : AppButtonTone.warning;
+    final key = Key('run_issue_${issue.name}');
+    if (size != null) {
+      // The whole screen's message (no location): a picture that takes a tap,
+      // not a button of its own size.
+      final status = context.statusColors;
+      return AppTap(
+        key: key,
+        onTap: onTap,
+        child: Icon(
+          face.icon,
+          size: size,
+          color: face.danger ? status.danger : status.warning,
+          semanticLabel: issue.name,
+        ),
+      );
+    }
     return IconButton(
-      key: Key('run_issue_${issue.name}'),
+      key: key,
       onPressed: onTap,
-      // one-look: at 96 the icon is the whole screen's message (no location).
-      iconSize: size,
       tooltip: issue.name,
-      style: AppButton.tinted(
-        face.danger ? AppButtonTone.danger : AppButtonTone.warning,
-      ),
+      style: AppButton.tinted(tone),
       icon: Icon(face.icon, semanticLabel: issue.name),
     );
   }
@@ -144,18 +153,11 @@ class _Controls extends StatelessWidget {
       final key = Key('run_$id');
       final child = Icon(icon, semanticLabel: id);
       if (!main) {
-        return OutlinedButton(
-          key: key,
-          style: AppButton.big,
-          onPressed: onTap,
-          child: child,
-        );
+        return OutlinedButton(key: key, onPressed: onTap, child: child);
       }
       return FilledButton(
         key: key,
-        style: tone == null
-            ? AppButton.big
-            : AppButton.filled(tone).merge(AppButton.big),
+        style: tone == null ? null : AppButton.filled(tone),
         onPressed: onTap,
         child: child,
       );

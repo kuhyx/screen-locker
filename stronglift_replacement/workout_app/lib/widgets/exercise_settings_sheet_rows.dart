@@ -137,11 +137,7 @@ class _StepButton extends StatelessWidget {
     button: true,
     label: label,
     excludeSemantics: true,
-    child: OutlinedButton(
-      style: AppButton.small,
-      onPressed: onTap,
-      child: Icon(icon),
-    ),
+    child: OutlinedButton(onPressed: onTap, child: Icon(icon)),
   );
 }
 
@@ -174,7 +170,7 @@ class _PauseRow extends StatelessWidget {
     );
     final until = pausedUntil;
     return SizedBox(
-      height: AppButtonSize.normal,
+      height: AppButtonSize.touch,
       child: Row(
         children: until == null
             ? [

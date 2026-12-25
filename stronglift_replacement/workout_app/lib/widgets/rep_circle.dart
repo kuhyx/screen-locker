@@ -73,63 +73,22 @@ class RepCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final status = Theme.of(context).extension<AppStatusColors>()!;
-    final state = _state;
-    // on-fill: this circle is a solid filled surface — text on it always
-    // needs dark (ink) text, never the page's near-white text-on-dark.
-    // The neutral circle is a bright fill on the dark page and a card-like
-    // one on the light page, where ink on an ink fill could not be read.
-    final light = colorScheme.brightness == Brightness.light;
-    final neutral = state == RepCircleState.neutral;
-    final fg = neutral && light ? colorScheme.onSurface : colorScheme.onPrimary;
-    final Color bg;
-    final String label;
-
-    switch (state) {
-      case RepCircleState.neutral:
-        // Not yet acted upon — a near-white fill (not pure Colors.white)
-        // still reads as "the bright/blank one" against the dark page.
-        bg = light ? colorScheme.surfaceContainer : colorScheme.onSurface;
-        label = '$targetReps';
-      case RepCircleState.success:
-        bg = status.success;
-        label = '$targetReps';
-      case RepCircleState.partial:
-        bg = status.warning;
-        label = '$doneReps';
-      case RepCircleState.failed:
-        bg = colorScheme.error;
-        label = '0';
-    }
-
-    return GestureDetector(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: Container(
-        width: 52,
-        height: 52,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: bg,
-          border: Border.all(
-            color: state == RepCircleState.neutral ? colorScheme.outline : bg,
-            width: 2,
-          ),
-          // No shadow (rule 26: dark surfaces never shadow) — the fill
-          // color already differentiates this circle from the page.
-        ),
-        alignment: Alignment.center,
-        child: Semantics(
-          label: semanticLabel,
-          child: Text(
-            label,
-            style: TextStyle(
-              color: fg,
-              fontWeight: FontWeight.bold,
-              fontSize: AppTextSize.body,
-            ),
-          ),
-        ),
+    final (tone, label) = switch (_state) {
+      RepCircleState.neutral => (AppPillTone.neutral, '$targetReps'),
+      RepCircleState.success => (AppPillTone.success, '$targetReps'),
+      RepCircleState.partial => (AppPillTone.warning, '$doneReps'),
+      RepCircleState.failed => (AppPillTone.danger, '0'),
+    };
+    return SizedBox.square(
+      dimension: 52,
+      child: AppDayCell(
+        label,
+        label: semanticLabel,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        tone: tone,
+        // A set not yet acted on still shows as a tile.
+        color: _state == RepCircleState.neutral ? colorScheme.outline : null,
       ),
     );
   }

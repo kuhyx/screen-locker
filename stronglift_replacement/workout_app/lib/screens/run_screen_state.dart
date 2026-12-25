@@ -126,7 +126,7 @@ class _RunScreenState extends State<RunScreen> with WidgetsBindingObserver {
       final issue = _IssueButton(
         issue: v.issue,
         onTap: _issueTap(v.issue),
-        size: blocked ? 96 : 24,
+        size: blocked ? 96 : null,
       );
       return PopScope(
         // The run lives in the host, but the screen still refuses to be left

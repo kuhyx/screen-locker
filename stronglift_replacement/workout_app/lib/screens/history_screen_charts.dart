@@ -164,12 +164,9 @@ class _StreakRow extends StatelessWidget {
           const SizedBox(width: 6),
           ...List.generate(
             threshold,
-            (i) => Container(
-              width: 8,
-              height: 8,
-              margin: const EdgeInsets.only(right: 3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
+            (i) => Padding(
+              padding: const EdgeInsets.only(right: 3),
+              child: AppDot(
                 color: i < shown ? color : colorScheme.surfaceContainerHighest,
               ),
             ),

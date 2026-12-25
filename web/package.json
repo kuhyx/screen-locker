@@ -15,8 +15,8 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.3.1&path:kuhy_credit/web",
-    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.6.4&path:/web_ui",
+    "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.4.1&path:kuhy_credit/web",
+    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.7.0&path:/web_ui",
     "astro": "7.5.3"
   },
   "devDependencies": {

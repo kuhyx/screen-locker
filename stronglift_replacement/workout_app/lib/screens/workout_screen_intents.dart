@@ -121,14 +121,12 @@ extension _WorkoutScreenIntents on _WorkoutScreenState {
     // Re-send the current state so none of those taps is lost.
     await _breaks.push(_buildSnapshot());
     if (result.needsPermissionWarning && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Icon(
-            Icons.notifications_off,
-            size: 20,
-            semanticLabel: 'Notifications are off',
-          ),
-          duration: Duration(seconds: 6),
+      showMark(
+        context,
+        const Icon(
+          Icons.notifications_off,
+          size: 20,
+          semanticLabel: 'Notifications are off',
         ),
       );
     }

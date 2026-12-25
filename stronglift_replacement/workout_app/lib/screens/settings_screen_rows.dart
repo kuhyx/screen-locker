@@ -142,11 +142,8 @@ class _StepperButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => OutlinedButton(
-    style: AppButton.small,
-    onPressed: onTap,
-    child: Icon(icon),
-  );
+  Widget build(BuildContext context) =>
+      OutlinedButton(onPressed: onTap, child: Icon(icon));
 }
 
 /// An action's outcome as a glyph: a tick (success colour) or a warning

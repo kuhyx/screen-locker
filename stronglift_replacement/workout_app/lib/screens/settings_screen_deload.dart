@@ -23,14 +23,10 @@ extension _SettingsScreenDeload on _SettingsScreenState {
     if (next == null) {
       // Was the refusal reason as a sentence; it goes to the log instead.
       log('Settings: deload of $name refused: ${result.reason}', level: 900);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Icon(
-            Icons.block,
-            color: Theme.of(context).colorScheme.error,
-            semanticLabel: 'Deload failed',
-          ),
-        ),
+      showMark(
+        context,
+        const Icon(Icons.block, semanticLabel: 'Deload failed'),
+        error: true,
       );
       return null;
     }
@@ -66,14 +62,10 @@ extension _SettingsScreenDeload on _SettingsScreenState {
     final next = result.state;
     if (next == null) {
       log('Settings: lowering $name refused: ${result.reason}', level: 900);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Icon(
-            Icons.block,
-            color: Theme.of(context).colorScheme.error,
-            semanticLabel: 'Target change failed',
-          ),
-        ),
+      showMark(
+        context,
+        const Icon(Icons.block, semanticLabel: 'Target change failed'),
+        error: true,
       );
       return null;
     }

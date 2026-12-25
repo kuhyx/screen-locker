@@ -31,27 +31,18 @@ Widget _tile({required bool disableAnimations}) => MediaQuery(
   ),
 );
 
-Duration _warmupDuration(WidgetTester tester) => tester
-    .widget<AnimatedContainer>(
-      find.descendant(
-        of: find.bySemanticsLabel('Squat warmup'),
-        matching: find.byType(AnimatedContainer),
-      ),
-    )
-    .duration;
-
 void main() {
-  testWidgets('the warmup circle animates on the base motion token', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_tile(disableAnimations: false));
-    expect(_warmupDuration(tester), AppDuration.base);
-  });
-
-  testWidgets('with OS animations removed the warmup circle snaps', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_tile(disableAnimations: true));
-    expect(_warmupDuration(tester), Duration.zero);
-  });
+  for (final disabled in [false, true]) {
+    testWidgets('the warmup cell never animates (OS off: $disabled)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_tile(disableAnimations: disabled));
+      final cell = find.bySemanticsLabel('Squat warmup');
+      expect(cell, findsOneWidget);
+      expect(
+        find.descendant(of: cell, matching: find.byType(AnimatedContainer)),
+        findsNothing,
+      );
+    });
+  }
 }
