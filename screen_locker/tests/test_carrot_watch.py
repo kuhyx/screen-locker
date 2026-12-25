@@ -101,11 +101,11 @@ class TestWatchForCarrot:
         _root, on_carrot = _tick(_EIGHT)
         on_carrot.assert_not_called()
 
-    @pytest.mark.parametrize(("hour", "minute"), [(4, 59), (11, 0), (23, 30)])
-    def test_outside_05_to_11_never_reads_or_releases(
+    @pytest.mark.parametrize(("hour", "minute"), [(4, 59), (17, 30), (23, 30)])
+    def test_outside_05_to_1730_never_reads_or_releases(
         self, hour: int, minute: int
     ) -> None:
-        """Outside 05:00-11:00 local the poll neither reads nor releases."""
+        """Outside 05:00-17:30 local the poll neither reads nor releases."""
         now = _EIGHT.replace(hour=hour, minute=minute)
         _sign("2026-11-07", now + timedelta(hours=1))
         with patch.object(_carrot_watch._morning_session, "morning_skip_today") as read:

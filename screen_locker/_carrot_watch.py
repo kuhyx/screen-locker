@@ -8,9 +8,9 @@ startup ladder reads the file once; this is the same verdict, re-asked every
 ``POLL_MS`` while the window is up.
 
 The decision stays wake-alarm's (signature ok, dated today, now < exempt_until);
-this module only decides *when to ask* -- 05:00-11:00 local, the hours the
-refresher runs -- and never waits, since it sits on the Tk loop. The file is
-read through the ``_morning_session`` module attribute so the test suite's
+this module only decides *when to ask* -- 05:00-17:30 local, until the latest
+end wake-alarm signs (outside Warsaw) -- and never waits, since it sits on the
+Tk loop. The file is read through the ``_morning_session`` module attribute so the test suite's
 redirected path applies.
 """
 
@@ -31,9 +31,9 @@ __all__ = ["POLL_MS", "watch_for_carrot"]
 _logger = logging.getLogger(__name__)
 
 POLL_MS = 15_000
-# Local minutes after midnight; mirrors gatelock.morning_session.MORNING_WINDOW.
+# Local minutes after midnight; ends with wake-alarm's SESSION_FAR_WORKOUT_UNTIL.
 _WINDOW_START_MIN = 5 * 60
-_WINDOW_END_MIN = 11 * 60
+_WINDOW_END_MIN = 17 * 60 + 30
 
 
 def _local_now() -> datetime:

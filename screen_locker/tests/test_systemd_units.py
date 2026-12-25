@@ -122,16 +122,17 @@ class TestEnforcementTimersAreCycleFree:
 
 
 class TestEarlyBirdTimerWindows:
-    """The early-bird timer must re-check just after both carrot boundaries."""
+    """The early-bird timer must re-check just after every carrot boundary."""
 
-    def test_covers_both_carrot_boundaries(self) -> None:
-        """09:30 ends an aborted morning's grace; 11:00 ends a completed one's."""
+    def test_covers_every_carrot_boundary(self) -> None:
+        """09:30 ends an aborted morning, 11:00 a completed one, 17:30 a far one."""
         text = (REPO_ROOT / "early-bird-workout-check.timer").read_text(
             encoding="utf-8"
         )
         calendars = _directive_values(text, "OnCalendar")
         assert "*-*-* 09:30:30" in calendars
         assert "*-*-* 11:00:30" in calendars
+        assert "*-*-* 17:30:30" in calendars
 
 
 class TestPeriodicLockerTimer:

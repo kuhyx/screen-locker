@@ -13,11 +13,13 @@ Description=Re-check workout after early bird grace period expires (08:30 normal
 # The early-bird window is the wake-alarm morning-session carrot since
 # 2026-09-20 (screen_locker/_early_bird.py): it ends at the signed
 # exempt_until -- 11:00 after a completed morning, min(start+90 min, 09:30)
-# after an aborted one, alarm+15 min when no session started. These runs land
-# just after the two boundaries the 5-minute tick could miss by up to five
-# minutes; every run is idempotent ("already logged", "carrot still in force").
+# after an aborted one, alarm+15 min when no session started, 17:30 outside
+# Warsaw. These runs land just after the three boundaries the 5-minute tick
+# could miss by up to five minutes; every run is idempotent ("already logged",
+# "carrot still in force").
 OnCalendar=*-*-* 09:30:30
 OnCalendar=*-*-* 11:00:30
+OnCalendar=*-*-* 17:30:30
 Unit=workout-locker.service
 # Persistent=true: a machine asleep or off at a boundary would otherwise skip
 # the re-check entirely, leaving the early-bird marker banked and the day
