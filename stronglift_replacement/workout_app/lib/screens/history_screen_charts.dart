@@ -59,9 +59,8 @@ class _ExercisePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return DropdownButtonFormField<String>(
+    return AppMenuField<String>(
       initialValue: selected,
-      isExpanded: true,
       items: names
           .map(
             (n) => DropdownMenuItem(

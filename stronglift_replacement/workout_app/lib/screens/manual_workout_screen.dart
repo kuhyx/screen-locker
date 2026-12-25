@@ -209,9 +209,8 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
 
   Widget _sportDropdown() => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
-    child: DropdownButtonFormField<String>(
+    child: AppMenuField<String>(
       initialValue: _sport,
-      isExpanded: true,
       items: [
         // textgate: sport glyphs; the names are spoken only.
         for (final entry in kSportLabels.entries)
