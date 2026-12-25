@@ -30,6 +30,17 @@ def _plus(days: int) -> str:
     return (date.fromisoformat(today_str()) + timedelta(days=days)).isoformat()
 
 
+def _same_week() -> tuple[int, int, int]:
+    """Offsets of the next three days in a row inside one Monday-Sunday week.
+
+    The budget counts per calendar week, so tomorrow and the two days after it
+    share one only from Sunday to Thursday.
+    """
+    today = date.fromisoformat(today_str()).weekday()
+    first = next(ahead for ahead in range(1, 4) if (today + ahead) % 7 <= 4)
+    return first, first + 1, first + 2
+
+
 def _draft(start: str = "18:00") -> ManualWorkoutDraft:
     """A valid 'other sport' draft."""
     return ManualWorkoutDraft(
@@ -78,20 +89,22 @@ class TestBudgetError:
 
     def test_phone_pending_entries_hold_a_slot(self, stubs: SimpleNamespace) -> None:
         """Entries pulled from the phone count against the budget."""
-        for offset in (1, 2):
+        *taken, third = _same_week()
+        for offset in taken:
             payload = build_sync_payload(_draft(f"1{offset}:00"), _plus(offset))
             stubs.pulled.append((f"manual:{_plus(offset)}T1{offset}:00", payload))
-        assert budget_error(stubs.log_file, _plus(3)) is not None
+        assert budget_error(stubs.log_file, _plus(third)) is not None
 
     def test_excluding_an_id_frees_its_slot(self, stubs: SimpleNamespace) -> None:
         """Excluding a record id frees the slot that record held."""
         ids = []
-        for offset in (1, 2):
+        *taken, third = _same_week()
+        for offset in taken:
             rid = f"manual:{_plus(offset)}T1{offset}:00"
             ids.append(rid)
             stubs.pulled.append((rid, build_sync_payload(_draft(), _plus(offset))))
-        assert budget_error(stubs.log_file, _plus(3)) is not None
-        assert budget_error(stubs.log_file, _plus(3), exclude_id=ids[0]) is None
+        assert budget_error(stubs.log_file, _plus(third)) is not None
+        assert budget_error(stubs.log_file, _plus(third), exclude_id=ids[0]) is None
 
 
 class TestScheduleFutureWorkout:
@@ -139,13 +152,14 @@ class TestScheduleFutureWorkout:
 
     def test_an_exhausted_budget_is_refused(self, stubs: SimpleNamespace) -> None:
         """Once two workouts are scheduled a third is refused for budget."""
+        first, second, third = _same_week()
         assert schedule_future_workout(
-            stubs.log_file, _draft("10:00"), _plus(1)
+            stubs.log_file, _draft("10:00"), _plus(first)
         ).scheduled
         assert schedule_future_workout(
-            stubs.log_file, _draft("11:00"), _plus(2)
+            stubs.log_file, _draft("11:00"), _plus(second)
         ).scheduled
-        refused = schedule_future_workout(stubs.log_file, _draft("12:00"), _plus(3))
+        refused = schedule_future_workout(stubs.log_file, _draft("12:00"), _plus(third))
         assert refused.scheduled is False
         assert "budget" in refused.reason.lower()
         assert len(json.loads(stubs.ledger.read_text())) == 2
