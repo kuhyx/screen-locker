@@ -92,23 +92,18 @@ class ExerciseTile extends StatelessWidget {
     final status = Theme.of(context).extension<AppStatusColors>()!;
     final paused = state.isPausedAt(DateTime.now());
     // A paused card never turns green/red: its taps no longer count.
-    final headerColor = _allSucceeded ? status.success : colorScheme.error;
-    // A filled success/danger card needs on-fill text throughout (tokens.md:
-    // one on-fill value for all four fills, never a per-fill judgment call).
-    final filled = _allCompleted && !paused;
-    final onHeaderMuted = filled
-        ? colorScheme.onPrimary
-        : colorScheme.onSurfaceVariant;
+    // The result of the finished sets: an icon and the name in its colour.
+    final finished = _allCompleted && !paused;
+    final resultColor = _allSucceeded ? status.success : colorScheme.error;
+    final onHeaderMuted = colorScheme.onSurfaceVariant;
     // Paused: the whole header recedes to the muted ink.
-    final onHeader = filled
-        ? colorScheme.onPrimary
+    final onHeader = finished
+        ? resultColor
         : paused
         ? onHeaderMuted
         : colorScheme.onSurface;
 
     return Card(
-      // one-look: state fill (all sets done or failed); AppCard has no tone.
-      color: filled ? headerColor : null,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(
@@ -116,6 +111,15 @@ class ExerciseTile extends StatelessWidget {
           children: [
             Row(
               children: [
+                if (finished) ...[
+                  Icon(
+                    _allSucceeded ? Icons.check_circle : Icons.cancel,
+                    color: resultColor,
+                    size: 20,
+                    semanticLabel: _allSucceeded ? 'done' : 'failed',
+                  ),
+                  const SizedBox(width: 6),
+                ],
                 Expanded(
                   // A long name shrinks: a cut one hides which lift it is.
                   child: FittedBox(
@@ -139,19 +143,32 @@ class ExerciseTile extends StatelessWidget {
                   onTap: () => showExerciseSettings(context),
                 ),
                 const SizedBox(width: 8),
-                if (deloadedFrom case final from?
-                    when from.weight != exercise.weight ||
-                        from.reps != exercise.reps)
-                  _DeloadedFrom(
-                    from: from,
-                    exercise: exercise,
-                    color: onHeaderMuted,
-                  ),
-                Text(
-                  '${exercise.sets}×${exercise.reps}×${exercise.weight}kg',
-                  style: TextStyle(
-                    color: onHeaderMuted,
-                    fontSize: AppTextSize.label,
+                // The targets are words, not a control: a deloaded lift's two
+                // sets of numbers shrink before they push the row over.
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 180),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (deloadedFrom case final from?
+                            when from.weight != exercise.weight ||
+                                from.reps != exercise.reps)
+                          _DeloadedFrom(
+                            from: from,
+                            exercise: exercise,
+                            color: onHeaderMuted,
+                          ),
+                        Text(
+                          '${exercise.sets}×${exercise.reps}×${exercise.weight}kg',
+                          style: TextStyle(
+                            color: onHeaderMuted,
+                            fontSize: AppTextSize.label,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -199,7 +216,7 @@ class ExerciseTile extends StatelessWidget {
               ),
             // Color inherited from the shared dividerTheme (line-dark).
             const Divider(height: 20),
-            _ProgressRow(state: state, onFill: filled),
+            _ProgressRow(state: state),
           ],
         ),
       ),

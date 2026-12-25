@@ -111,7 +111,6 @@ class _DemoWorkoutTaskState extends State<DemoWorkoutTask> {
           ),
           const SizedBox(height: 16),
           IconButton.filled(
-            iconSize: 40,
             tooltip: 'Check',
             icon: const Icon(Icons.check, semanticLabel: 'Check'),
             onPressed: _check,

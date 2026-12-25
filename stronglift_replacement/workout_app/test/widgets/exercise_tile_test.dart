@@ -42,8 +42,13 @@ ExerciseTile _tile({
   onTargetChange: (_, __, ___) async => null,
 );
 
-Color? _cardColor(WidgetTester tester) =>
-    tester.widget<Card>(find.byType(Card)).color;
+/// The result icon in the header, or null while there is none.
+IconData? _result(WidgetTester tester) {
+  for (final icon in [Icons.check_circle, Icons.cancel]) {
+    if (find.byIcon(icon).evaluate().isNotEmpty) return icon;
+  }
+  return null;
+}
 
 void main() {
   group('ExerciseTile', () {
@@ -171,23 +176,21 @@ void main() {
       expect(tester.getSize(find.byType(ExerciseTile)), tileWith);
     });
 
-    testWidgets('card fill: green on success, red on a failed set', (
+    testWidgets('result mark: a tick on success, a cross on a failed set', (
       tester,
     ) async {
       await tester.pumpWidget(_wrap(_tile()));
-      final idle = _cardColor(tester);
+      expect(_result(tester), isNull);
 
       await tester.pumpWidget(
         _wrap(_tile(tapped: [true, true, true], doneReps: [5, 5, 5])),
       );
-      final green = _cardColor(tester);
-      expect(green, isNot(idle));
+      expect(_result(tester), Icons.check_circle);
 
       await tester.pumpWidget(
         _wrap(_tile(tapped: [true, true, true], doneReps: [5, 5, 3])),
       );
-      expect(_cardColor(tester), isNot(green));
-      expect(_cardColor(tester), isNot(idle));
+      expect(_result(tester), Icons.cancel);
     });
 
     testWidgets('progress line shows streaks and the next step each way', (
@@ -234,12 +237,12 @@ void main() {
       expect(edits.single.mode, ProgressionMode.reps);
     });
 
-    testWidgets('paused: no circles, same height, never filled', (
+    testWidgets('paused: no circles, same height, never marked', (
       tester,
     ) async {
       await tester.pumpWidget(_wrap(_tile()));
       final size = tester.getSize(find.byType(ExerciseTile));
-      final idle = _cardColor(tester);
+      expect(_result(tester), isNull);
 
       final until = pauseEnd(DateTime.now(), 14);
       await tester.pumpWidget(
@@ -255,7 +258,7 @@ void main() {
       expect(find.text(formatShortDate(until)), findsOneWidget);
       expect(iconLabeled('Paused — counts as failed'), findsOneWidget);
       expect(tester.getSize(find.byType(ExerciseTile)), size);
-      expect(_cardColor(tester), idle);
+      expect(_result(tester), isNull);
     });
 
     testWidgets('an expired pause shows the sets again', (tester) async {

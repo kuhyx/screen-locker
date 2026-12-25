@@ -106,14 +106,11 @@ void main() {
 
     final idle = tileRects();
     expect(idle, hasLength(workoutB.length));
-    // FittedBox(scaleDown) makes "fits" true by construction; the property
-    // that can actually regress is HOW MUCH it had to shrink. Measured at
-    // 0.96 on the phone with four tiles; a fifth exercise or a taller tile
-    // would push this through the floor and be caught here, not on the phone.
-    final scale = idle.values.first.width / (viewport.width - 24);
-    expect(scale, greaterThanOrEqualTo(0.9));
-    expect(scale, lessThanOrEqualTo(1.0));
-    expect(find.byType(Scrollable), findsNothing);
+    // Full width, nothing shrunk, and on the phone nothing to scroll; a fifth
+    // exercise or a taller tile would be caught here, not on the phone.
+    expect(idle.values.first.width, viewport.width - 24);
+    final column = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(column.position.maxScrollExtent, 0);
     expect(tester.getSize(find.byType(BreakBanner)).height, BreakBanner.height);
     expect(restRunning(tester), isFalse);
     // No label on the strip any more: the countdown alone says it.
@@ -185,13 +182,9 @@ void main() {
     await _shot(tester, 'all_done');
   });
 
-  testWidgets('landscape would need the scale floor; portrait is locked', (
+  testWidgets('a wide window takes two columns, never shrunk tiles', (
     tester,
   ) async {
-    // Documents why the manifest pins portrait: at the phone's landscape
-    // size the column shrinks to roughly half, which is unreadable. The
-    // guarantee still holds (nothing scrolls), the lock keeps it from
-    // mattering.
     tester.view.physicalSize = Size(
       _phonePhysical.height,
       _phonePhysical.width,
@@ -199,13 +192,15 @@ void main() {
     tester.view.devicePixelRatio = _phoneDpr;
     addTearDown(tester.view.reset);
     await pumpWorkout(tester, wrapWorkout(type: 'B', exercises: workoutB));
-    expect(find.byType(Scrollable), findsNothing);
-    // getRect, not getSize: only the global rect carries the FittedBox scale.
-    final width = tester.getRect(find.byType(ExerciseTile).first).width;
-    expect(
-      width / (tester.view.physicalSize.width / _phoneDpr - 24),
-      lessThan(0.6),
-    );
+    final viewport = tester.view.physicalSize.width / _phoneDpr;
+    final rects = [
+      for (var i = 0; i < workoutB.length; i++)
+        tester.getRect(find.byType(ExerciseTile).at(i)),
+    ];
+    expect({for (final r in rects) r.left}, hasLength(2));
+    for (final rect in rects) {
+      expect(rect.width, (viewport - 32) / 2);
+    }
   });
 
   testWidgets('sandbox rests are short and say so', (tester) async {

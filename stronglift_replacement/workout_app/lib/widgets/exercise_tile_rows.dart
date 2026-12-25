@@ -18,7 +18,7 @@ class _ModeChip extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  static const double width = 72;
+  static const double width = 88;
 
   // textgate: was 'kg' / 'reps'. The same mode glyphs as the settings
   // sheet's segmented control; double progression keeps its rep range.
@@ -41,7 +41,6 @@ class _ModeChip extends StatelessWidget {
         width: width,
         child: ActionChip(
           onPressed: onTap,
-          labelPadding: EdgeInsets.zero,
           label: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -130,20 +129,15 @@ class _WarmupCircle extends StatelessWidget {
 /// The targets come from the same rule `applyProgression` runs, so the
 /// line cannot promise a step the finish would not take.
 class _ProgressRow extends StatelessWidget {
-  const _ProgressRow({required this.state, required this.onFill});
+  const _ProgressRow({required this.state});
 
   final ExerciseState state;
-
-  /// Whether the card is a filled success/danger colour.
-  final bool onFill;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final status = Theme.of(context).extension<AppStatusColors>()!;
-    final textColor = onFill
-        ? colorScheme.onPrimary
-        : colorScheme.onSurfaceVariant;
+    final textColor = colorScheme.onSurfaceVariant;
     final up = describeTargetChange(state, targetAfterSuccess(state));
     final down = describeTargetChange(state, targetAfterFailure(state));
     return Row(
@@ -151,7 +145,7 @@ class _ProgressRow extends StatelessWidget {
         Expanded(
           child: _half(
             Icons.trending_up,
-            onFill ? textColor : status.success,
+            status.success,
             '${state.successStreak}/${state.successThreshold} → $up',
             textColor,
           ),
@@ -160,7 +154,7 @@ class _ProgressRow extends StatelessWidget {
         Expanded(
           child: _half(
             Icons.trending_down,
-            onFill ? textColor : colorScheme.error,
+            colorScheme.error,
             '${state.failStreak}/${state.failThreshold} → $down',
             textColor,
           ),

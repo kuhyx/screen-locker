@@ -33,6 +33,7 @@ class _IssueButton extends StatelessWidget {
     return IconButton(
       key: Key('run_issue_${issue.name}'),
       onPressed: onTap,
+      // one-look: at 96 the icon is the whole screen's message (no location).
       iconSize: size,
       tooltip: issue.name,
       style: AppButton.tinted(

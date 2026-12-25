@@ -3,12 +3,10 @@
 // See workout_screen_session.dart for why this is a `part`.
 part of 'workout_screen.dart';
 
-/// Non-scrolling exercise column for [WorkoutScreen] under a reserved rest
-/// strip.
+/// Exercise column for [WorkoutScreen] under a reserved rest strip.
 ///
-/// Every tile stays visible and in place under all circumstances: the strip
-/// is always laid out (so a rest starting moves nothing), and the column is
-/// scaled down as a whole when it would not fit, instead of scrolling.
+/// The strip is always laid out, so a rest starting moves nothing. Tiles are
+/// never scaled down: what does not fit scrolls.
 ///
 /// A widget rather than a method so the state class stays under the
 /// file-length cap. It holds no state of its own — every value and callback is
@@ -120,31 +118,42 @@ class _WorkoutBody extends StatelessWidget {
           onFinish: onFinish,
         ),
         Expanded(
+          // Never scaled down: a wide window takes two columns, and what
+          // still does not fit scrolls.
           child: LayoutBuilder(
-            builder: (context, constraints) => FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.topCenter,
-              child: SizedBox(
-                width: constraints.maxWidth,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < exercises.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 8),
-                        _tile(i),
+            builder: (context, constraints) => SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: constraints.maxWidth < twoColumnWidth
+                  ? _column(0, exercises.length)
+                  : Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: _column(0, _half)),
+                        const SizedBox(width: 8),
+                        Expanded(child: _column(_half, exercises.length)),
                       ],
-                    ],
-                  ),
-                ),
-              ),
+                    ),
             ),
           ),
         ),
       ],
     );
   }
+
+  /// From this width on the tiles stand in two columns.
+  static const double twoColumnWidth = 720;
+
+  int get _half => (exercises.length + 1) ~/ 2;
+
+  Widget _column(int from, int to) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = from; i < to; i++) ...[
+        if (i > from) const SizedBox(height: 8),
+        _tile(i),
+      ],
+    ],
+  );
 
   Widget _tile(int i) {
     final ex = exercises[i];
