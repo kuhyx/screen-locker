@@ -131,7 +131,10 @@ class TestVerifyRunnerupViaDb:
         mock_sys_exit: MagicMock,
         tmp_path: Path,
     ) -> None:
-        """DB with valid run → validated, returns verified."""
+        """DB with a valid run that just ended → validated, returns verified.
+
+        It started 40 min ago: a run that starts now ends tomorrow after 23:20.
+        """
         db_tmp = tempfile.mkdtemp(prefix="runnerup_test_")
         db_path = os.path.join(db_tmp, "runnerup.db")
         with sqlite3.connect(db_path) as conn:
@@ -141,7 +144,7 @@ class TestVerifyRunnerupViaDb:
             )
             conn.execute(
                 "INSERT INTO activity VALUES (?, ?, ?, ?, ?)",
-                (time.time(), 6000.0, 2400.0, 0, 0),
+                (time.time() - 2400.0, 6000.0, 2400.0, 0, 0),
             )
         try:
             locker = create_locker(mock_tk, tmp_path)
