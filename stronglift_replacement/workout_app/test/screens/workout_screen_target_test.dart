@@ -18,6 +18,7 @@ import '../fake_break_service.dart';
 import '../fake_secure_storage.dart';
 import '_workout_screen_test_fixtures.dart';
 import '../icon_finders.dart';
+import '../real_work.dart';
 
 // Real plan names, seeded as Lunge 7.5 kg x 12 and Row 22.5 kg x 6.
 const _lunge = Exercise(name: 'Dumbbell Lunge', sets: 3, reps: 12, weight: 7.5);
@@ -42,7 +43,10 @@ void main() {
     client = FakeForegroundBreakClient();
   });
 
-  Future<void> pumpBoth(WidgetTester tester) {
+  Future<void> pumpBoth(
+    WidgetTester tester, {
+    Map<String, dynamic>? savedState,
+  }) {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -50,7 +54,7 @@ void main() {
       tester,
       wrapWorkout(
         exercises: _both,
-        savedState: blankSaved(_both),
+        savedState: savedState ?? blankSaved(_both),
         breakClient: client,
       ),
     );
@@ -118,5 +122,58 @@ void main() {
     expect(events!.first.fromReps, 11);
     expect(events.first.toReps, 10);
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  group('a refused tap changes nothing and says so', () {
+    /// Runs the SQL [breakStore] behind an open sheet's back, then taps.
+    Future<void> tapWith(WidgetTester tester, String breakStore) async {
+      final dir = Directory.systemTemp.createTempSync('target_test_');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final path = '${dir.path}/workout.db';
+      StorageService.resetForTesting(dbPath: path);
+      await tester.runAsync(StorageService.init);
+      await pumpBoth(tester);
+      await openSheet(tester);
+      await tester.runAsync(() async {
+        final other = await databaseFactoryFfi.openDatabase(path);
+        await other.execute(breakStore);
+        await other.close();
+      });
+      await step(tester, 'Target reps down');
+
+      expect(iconLabeled('Deload refused'), findsOneWidget);
+      expect(find.text('3×12×7.5kg'), findsOneWidget);
+    }
+
+    testWidgets('when storage throws', (tester) async {
+      await tapWith(tester, 'DROP TABLE exercise_state');
+    });
+
+    testWidgets('when the exercise has no saved state', (tester) async {
+      await tapWith(tester, 'DELETE FROM exercise_state');
+    });
+
+    testWidgets('once the workout is finished', (tester) async {
+      await pumpBoth(tester, savedState: completeSaved());
+      await tester.runAsync(() async {
+        await tester.tap(buttonLabeled<FilledButton>('Finish'));
+        await realWork();
+        await tester.pump();
+        await tester.tap(buttonLabeled<FilledButton>('Finish').last);
+        await realWork();
+        await tester.pump();
+      });
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(iconLabeled('Back to Home'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await openSheet(tester);
+      await step(tester, 'Target reps down');
+
+      expect(iconLabeled('Deload refused'), findsOneWidget);
+      final stored = await tester.runAsync(
+        () => StorageService.instance.getExerciseState(_lunge.name),
+      );
+      expect((stored!.weight, stored.reps), (7.5, 12));
+    });
   });
 }

@@ -1,3 +1,6 @@
+// coverage:ignore-file
+// One compile-time constant: there is no line that runs, so lcov never names
+// this file.
 /// The public browser build (`scripts/build_site_app.sh`).
 library;
 

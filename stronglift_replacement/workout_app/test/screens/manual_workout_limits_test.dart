@@ -9,6 +9,20 @@ import '_manual_screen_fixtures.dart';
 const _three = ManualBudgetLimits(weekCap: 3, monthCap: 12);
 const _one = ManualBudgetLimits(weekCap: 1, monthCap: 5);
 
+/// A store whose disk is broken in both directions.
+class _BrokenStore implements ManualBudgetLimitsStore {
+  int saves = 0;
+
+  @override
+  Future<ManualBudgetLimits?> load() async => throw StateError('no disk');
+
+  @override
+  Future<void> save(ManualBudgetLimits limits) async {
+    saves++;
+    throw StateError('no disk');
+  }
+}
+
 void main() {
   testWidgets('uses the compiled defaults with no cache and no PC', (
     tester,
@@ -54,6 +68,22 @@ void main() {
     );
     expect(find.text('0/1 ⋅ W    0/5 ⋅ 30d'), findsOneWidget);
     expect(store.saved, _one);
+  });
+
+  testWidgets('a broken cache neither blocks the form nor the PC caps', (
+    tester,
+  ) async {
+    final store = _BrokenStore();
+    await pumpManual(
+      tester,
+      ManualWorkoutScreen(
+        syncService: FakeManualSync(limits: _one),
+        clock: fixedManualNow,
+        limitsStore: store,
+      ),
+    );
+    expect(find.text('0/1 ⋅ W    0/5 ⋅ 30d'), findsOneWidget);
+    expect(store.saves, 1);
   });
 
   testWidgets('a fetched higher cap re-opens an exhausted week', (

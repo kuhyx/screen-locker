@@ -1,6 +1,8 @@
 // Manual deload from the Settings screen's exercise sheet: the stored and
 // shown weights move, a refusal is spoken, a pending stepper write cannot
 // undo it, and the progression push fires when the sheet closes.
+import 'dart:io';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -187,5 +189,30 @@ void main() {
     expect(events, hasLength(1));
     expect(events.single.source, 'settings');
     expect((events.single.fromReps, events.single.toReps), (12, 9));
+  });
+
+  testWidgets('a refused stepper tap is flagged and pushes nothing', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('settings_target_');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final path = '${dir.path}/workout.db';
+    StorageService.resetForTesting(dbPath: path);
+    await tester.runAsync(StorageService.init);
+    await pumpSettings(tester);
+    await openExercise(tester, _lunge);
+    await tester.runAsync(() async {
+      final other = await databaseFactoryFfi.openDatabase(path);
+      await other.delete('exercise_state');
+      await other.close();
+    });
+
+    await tester.tap(find.bySemanticsLabel('Target reps down'));
+    await tester.runAsync(realWork);
+    await tester.pump();
+
+    expect(iconLabeled('Target change failed'), findsOneWidget);
+    await closeSheet(tester);
+    expect(pushes, 0);
   });
 }

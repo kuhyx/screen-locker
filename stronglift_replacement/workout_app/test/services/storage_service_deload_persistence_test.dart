@@ -139,6 +139,15 @@ void main() {
     );
     expect(r.applied, isFalse);
     expect(r.reason, contains('disappeared from exercise_state'));
+    final lowered = await _svc.manualDeloadTo(
+      'Deload Lift',
+      weight: 1,
+      reps: 1,
+      source: DeloadSource.workout,
+      session: TargetEditSession(fromWeight: 100, fromReps: 5),
+    );
+    expect(lowered.applied, isFalse);
+    expect(lowered.reason, contains('disappeared from exercise_state'));
     expect(await raw.query('progression_events'), isEmpty);
     await raw.close();
   });

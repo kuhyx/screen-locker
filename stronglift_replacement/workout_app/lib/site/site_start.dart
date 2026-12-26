@@ -9,9 +9,11 @@ import 'package:workout_app/services/storage_service.dart';
 import 'package:workout_app/site/sample_history.dart';
 
 /// Opens the database, seeds it when empty, then runs [app].
-Future<void> startSite(Widget app) async {
+///
+/// [factory] is for tests: the browser's own one throws outside a browser.
+Future<void> startSite(Widget app, {DatabaseFactory? factory}) async {
   // No web worker: the app's sandbox.js does not reach into workers.
-  databaseFactory = databaseFactoryFfiWebNoWebWorker;
+  databaseFactory = factory ?? databaseFactoryFfiWebNoWebWorker;
   await StorageService.init();
   await seedSampleHistory(StorageService.instance, DateTime.now());
   runApp(app);

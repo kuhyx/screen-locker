@@ -130,4 +130,20 @@ void main() {
       up.dispose();
     });
   }
+
+  test('a removal that never reaches the PC leaves the run uploaded', () async {
+    final run = await saveRun('2026-11-09T12:00:00Z');
+    final up = RunUploader(
+      credentials: FixedStore(testLogin),
+      client: MockClient((r) async {
+        seen.add(r);
+        if (r.method == 'DELETE') throw http.ClientException('PC went away');
+        return http.Response('', 201);
+      }),
+    );
+    expect((await up.uploadPending()).health, UploadHealth.idle);
+    expect(seen.map((r) => r.method), ['PUT', 'DELETE']);
+    expect(await stateOf(run.track.id), RunUploadState.uploaded);
+    up.dispose();
+  });
 }

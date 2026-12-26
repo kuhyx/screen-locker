@@ -167,4 +167,8 @@ void main() {
     await db.replaceRunPoints(_track());
     expect(await db.getRun(_track().id), null);
   });
+
+  test('the app-wide filler finds nothing to do without runs', () async {
+    expect(await RunGapFiller.instance.fillSaved(), 0);
+  });
 }
