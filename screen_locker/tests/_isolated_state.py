@@ -113,7 +113,7 @@ ISOLATED_STATE: tuple[tuple[str, tuple[str, ...]], ...] = (
     # create files under, the user's real RunnerUp folder.
     (
         "runnerup_retire.json",
-        ("_runnerup_retire.STATE_FILE",),
+        ("_runnerup_retire.STATE_FILE", "_runnerup_verification.RETIRE_STATE_FILE"),
     ),
     (
         "RunnerUp",

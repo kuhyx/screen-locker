@@ -20,6 +20,8 @@ from screen_locker._day import today_str
 from screen_locker._progress_row import record_progress
 from screen_locker._runnerup_backfill import RunnerUpBackfillMixin
 from screen_locker._runnerup_db import RunnerUpDbMixin
+from screen_locker._runnerup_retire import STATE_FILE as RETIRE_STATE_FILE
+from screen_locker._runnerup_retire_state import load_state
 from screen_locker._runnerup_tcx import RunnerUpTcxMixin
 from screen_locker._time_check import check_clock_skew
 from screen_locker._walk_tcx import (
@@ -76,14 +78,17 @@ class RunnerUpVerificationMixin(
         """Return paths of RunnerUp TCX exports for the given date, or empty list.
 
         Local WebDAV copies come first (no phone needed), then the phone's
-        export directories over adb when a device is attached.
+        export directories over adb when a device is attached and RunnerUp is
+        still on it. Once ``runnerup-retire`` recorded it as gone, nothing
+        writes there (the workout app uploads to the WebDAV folder), and
+        listing it on each 5-minute pass only woke the phone's mobile radio.
 
         Args:
             date_str: ISO date string in ``YYYY-MM-DD`` format matched against
                 TCX filenames (``RunnerUp_YYYY-MM-DD-HH-MM-SS_xxx.tcx``).
         """
         found = self._find_local_runnerup_exports_for_date(date_str)
-        if not self._has_adb_device():
+        if load_state(RETIRE_STATE_FILE).done_at or not self._has_adb_device():
             return found
         for dirpath in RUNNERUP_EXPORT_DIRS:
             ok, out = self._run_adb(["shell", "ls", dirpath])

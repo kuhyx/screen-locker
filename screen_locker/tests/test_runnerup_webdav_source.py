@@ -91,6 +91,25 @@ class TestLocalExportDiscovery:
             "/sdcard/Documents/RunnerUp/RunnerUp_2026-09-16-18-58-28_Running.tcx",
         ]
 
+    def test_phone_is_not_asked_once_runnerup_is_retired(
+        self, mock_tk: MagicMock, mock_sys_exit: MagicMock, tmp_path: Path
+    ) -> None:
+        """RunnerUp is gone from the phone: only this PC's copies are read."""
+        locker = create_locker(mock_tk, tmp_path)
+        inbox, processed = _webdav_tree(tmp_path)
+        run = inbox / "RunnerUp_2026-09-16-18-58-28_Running.tcx"
+        run.write_text(_TCX)
+        state = tmp_path / "retire.json"
+        state.write_text('{"done_at": "2026-11-19T18:00:00+00:00"}')
+        object.__setattr__(locker, "_run_adb", MagicMock())
+        verification = "screen_locker._runnerup_verification"
+        with (
+            patch(f"{verification}.RUNNERUP_WEBDAV_DIRS", (inbox, processed)),
+            patch(f"{verification}.RETIRE_STATE_FILE", state),
+        ):
+            assert locker._find_runnerup_exports_for_date("2026-09-16") == [str(run)]
+        locker._run_adb.assert_not_called()
+
     def test_no_source_when_dir_missing_and_no_phone(
         self, mock_tk: MagicMock, mock_sys_exit: MagicMock, tmp_path: Path
     ) -> None:

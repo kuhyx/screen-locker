@@ -75,6 +75,7 @@ It finds that file in the `WebDAV` drop folder on this PC.
 `RunnerUp` sends its files to `~/data/cloud/RunnerUp/`.
 The tool also checks `processed/` once `endurain-import` has moved the file there.
 If `adb` can see a phone, the tool also checks `/sdcard/Documents/RunnerUp/`.
+It stops that check once `RunnerUp` is off the phone.
 The `workout-sync.timer` scans both spots each 15 minutes.
 So a run that ends past 20:00 still moves the hour back.
 The phone needs no plug for that.
