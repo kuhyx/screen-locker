@@ -14,6 +14,7 @@ rather than at the old ``_compliance_state`` path.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 import json
 import logging
 from typing import TYPE_CHECKING
@@ -23,7 +24,12 @@ from gatelock.log_integrity import compute_entry_hmac, verify_entry_hmac
 
 from screen_locker._day import today_str
 from screen_locker._sick import stands_down_workout
-from screen_locker._weekly_check import RELAXED_DAY_SKIP_TYPE, load_credited_log
+from screen_locker._weekly_check import (
+    RELAXED_DAY_SKIP_TYPE,
+    has_weekly_minimum,
+    is_relaxed_day,
+    load_credited_log,
+)
 
 if TYPE_CHECKING:
     from datetime import date
@@ -97,6 +103,21 @@ def is_relaxed_day_skipped_today(log_file: Path, *, today: str | None = None) ->
         entry.get("workout_data", {}).get("type") == RELAXED_DAY_SKIP_TYPE
         for entry in entries
     )
+
+
+def is_phone_due(log_file: Path, now: datetime | None = None) -> bool:
+    """Whether this pass should ask the phone for an early-bird workout.
+
+    Always, if a lock or the relaxed-day prompt could follow. Else only on the
+    first 5-minute pass of each quarter hour, when the other jobs on this PC ask
+    the phone too: each question away from Wi-Fi wakes its mobile radio.
+    """
+    settled = (
+        is_relaxed_day_skipped_today(log_file)
+        if is_relaxed_day()
+        else has_weekly_minimum(log_file)
+    )
+    return not settled or (now or datetime.now(tz=UTC)).minute % 15 < 5
 
 
 def is_early_bird_pending(pending_file: Path, *, today: str | None = None) -> bool:

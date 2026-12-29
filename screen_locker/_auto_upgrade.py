@@ -22,6 +22,7 @@ from __future__ import annotations
 import logging
 import sys
 
+from screen_locker._compliance_predicates import is_phone_due
 from screen_locker._day import today_str
 from screen_locker._decision_log import LockDecision, record_decision
 from screen_locker._decision_reasons import reasons_extra
@@ -112,6 +113,7 @@ class AutoUpgradeMixin(_ReasonsMixin):
             pending
             and not window_open
             and not self._phone_workout_logged_today()
+            and is_phone_due(self.log_file)
             and self._try_auto_upgrade_early_bird()
         ):
             _skip(
