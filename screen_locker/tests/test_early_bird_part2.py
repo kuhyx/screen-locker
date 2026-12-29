@@ -53,6 +53,33 @@ class TestTryAutoUpgradeEarlyBird:
         assert data[today][0]["workout_data"]["type"] == "phone_verified"
         assert data[today][0]["workout_data"]["after_early_bird"] == "true"
 
+    @pytest.mark.parametrize(
+        ("logged", "asks"),
+        [("runnerup_verified", 0), ("manual_workout", 1), (None, 1)],
+    )
+    def test_phone_is_not_asked_once_it_confirmed_a_workout(
+        self,
+        mock_tk: MagicMock,
+        mock_sys_exit: MagicMock,
+        tmp_path: Path,
+        logged: str | None,
+        asks: int,
+    ) -> None:
+        """The marker lasts all day; the phone is asked only until it confirms."""
+        locker = create_locker(mock_tk, tmp_path)
+        locker.log_file = tmp_path / "log.json"
+        today = datetime.now(tz=UTC).astimezone().strftime("%Y-%m-%d")
+        entries = [{"workout_data": {"type": logged}}] if logged else []
+        locker.log_file.write_text(json.dumps({today: entries}))
+        ask = MagicMock(return_value=True)
+        object.__setattr__(locker, "_is_early_bird_pending", lambda: True)
+        object.__setattr__(locker, "_is_early_bird_time", lambda: False)
+        object.__setattr__(locker, "has_logged_today", lambda: bool(entries))
+        object.__setattr__(locker, "_try_auto_upgrade_early_bird", ask)
+        with patch("screen_locker._auto_upgrade._skip"):
+            locker._check_today_state_exits()
+        assert ask.call_count == asks
+
     def test_upgrade_fails_when_not_verified(
         self,
         mock_tk: MagicMock,

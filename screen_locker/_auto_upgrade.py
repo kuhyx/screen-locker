@@ -22,15 +22,22 @@ from __future__ import annotations
 import logging
 import sys
 
+from screen_locker._day import today_str
 from screen_locker._decision_log import LockDecision, record_decision
 from screen_locker._decision_reasons import reasons_extra
 from screen_locker._hold import workout_hold_active
 from screen_locker._morning_session import MorningSkip, has_workout_skip_today
 from screen_locker._night_lockdown import has_evening_lockdown_today
 from screen_locker._sick import stands_down_workout
-from screen_locker._weekly_check import has_weekly_minimum, is_relaxed_day
+from screen_locker._weekly_check import (
+    has_weekly_minimum,
+    is_relaxed_day,
+    load_credited_log,
+)
 
 _logger = logging.getLogger(__name__)
+
+_PHONE_CONFIRMED_TYPES = frozenset({"phone_verified", "runnerup_verified"})
 
 
 def _skip(reason: str, detail: str, **extra: object) -> None:
@@ -101,7 +108,12 @@ class AutoUpgradeMixin(_ReasonsMixin):
         """Handle early-bird and today's log states. Return True to stop startup."""
         pending = self._is_early_bird_pending()
         window_open = self._is_early_bird_time()
-        if pending and not window_open and self._try_auto_upgrade_early_bird():
+        if (
+            pending
+            and not window_open
+            and not self._phone_workout_logged_today()
+            and self._try_auto_upgrade_early_bird()
+        ):
             _skip(
                 "early_bird_auto_upgraded",
                 "Auto-upgraded early_bird entry to phone_verified.",
@@ -180,6 +192,19 @@ class AutoUpgradeMixin(_ReasonsMixin):
             skip,
         )
         self.close()
+
+    def _phone_workout_logged_today(self) -> bool:
+        """Whether today's log already holds a workout the phone confirmed.
+
+        The marker lasts all day, so without this each 5-minute pass asked the
+        phone again for a workout that was credited (often by the 15-minute
+        sync), and each question wakes the phone's mobile radio.
+        ``has_logged_today`` then answers for the day.
+        """
+        return self.has_logged_today() and any(
+            entry.get("workout_data", {}).get("type") in _PHONE_CONFIRMED_TYPES
+            for entry in load_credited_log(self.log_file).get(today_str(), [])
+        )
 
     def _try_auto_upgrade_early_bird(self) -> bool:
         """Try phone then RunnerUp to upgrade an early_bird log entry."""
