@@ -190,7 +190,11 @@ export function renderErrors(
   messages: readonly string[],
 ): void {
   slot.replaceChildren(
-    ...[...new Set(messages)].map((message) => el('div', null, message)),
+    ...[...new Set(messages)].map((message) => {
+      const row = el('div', 'list-row is-danger')
+      row.append(el('span', 'error-sign', '⚠'), el('span', null, message))
+      return row
+    }),
   )
   slot.hidden = messages.length === 0
 }

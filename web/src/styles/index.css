@@ -62,12 +62,13 @@ td {
   vertical-align: top;
 }
 
-/* Messages stack; the banner itself comes from components.css. */
+/* One row per message; the card and its rows come from ui.css. */
 .error {
-  align-items: flex-start;
-  flex-direction: column;
-  justify-content: center;
   margin-bottom: var(--space-4);
+}
+
+.error-sign {
+  color: var(--tone);
 }
 
 [data-slot] {
