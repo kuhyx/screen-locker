@@ -68,7 +68,10 @@ void main() {
   }) async {
     for (var i = 0; i < maxTries && !done(); i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
-      await tester.pump();
+      // With a duration: a bare pump() does not move the test's clock, and a
+      // dialog that had opened all the way (the gallery takes its picture)
+      // would never finish closing, hiding the screen behind it from semantics.
+      await tester.pump(const Duration(milliseconds: 10));
     }
   }
 
@@ -169,19 +172,11 @@ void main() {
       await tester.pump();
 
       await tester.tap(iconLabeled('Connect GitHub'));
-      await _pumpUntil(
-        tester,
-        () => find
-            .textContaining('could not save the token')
-            .evaluate()
-            .isNotEmpty,
+      final message = find.bySemanticsLabel(
+        RegExp(RegExp.escape('could not save the token')),
       );
-      expect(
-        find.bySemanticsLabel(
-          RegExp(RegExp.escape('could not save the token')),
-        ),
-        findsOneWidget,
-      );
+      await _pumpUntil(tester, () => message.evaluate().isNotEmpty);
+      expect(message, findsOneWidget);
     });
   });
 }
