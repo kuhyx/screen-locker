@@ -60,6 +60,7 @@ class _ExercisePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return AppMenuField<String>(
+      tooltip: 'Exercise',
       initialValue: selected,
       items: names
           .map(

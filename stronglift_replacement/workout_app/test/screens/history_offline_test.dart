@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -37,7 +38,7 @@ void main() {
 
     await pumpHistory(tester, wrapHistory(httpClient: _hangingRemote()));
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
     expect(find.text('A  ·  2024-06-01'), findsWidgets);
   });
 

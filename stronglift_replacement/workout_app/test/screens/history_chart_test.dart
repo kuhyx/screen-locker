@@ -128,10 +128,12 @@ void main() {
     // and the menu open/close animation runs on real timers under runAsync, so
     // drive the whole interaction on the real loop.
     await tester.runAsync(() async {
-      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.tap(find.byType(AppMenuField<String>));
       await realWork();
       await tester.pump();
-      await tester.tap(find.text(name).last);
+      await tester.tap(find.widgetWithText(MenuItemButton, name));
+      // The item acts one frame after its tap; the read starts then.
+      await tester.pump();
       await realWork();
       await tester.pump();
     });

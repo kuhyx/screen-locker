@@ -29,13 +29,7 @@ class PcPokeLine extends StatelessWidget {
           return Row(
             key: const Key('pc-poke-pending'),
             children: [
-              SizedBox.square(
-                dimension: AppTextSize.caption,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
+              const AppProgress.small(),
               const SizedBox(width: AppSpacing.sm),
               // textgate: was "PC: applying…".
               Icon(

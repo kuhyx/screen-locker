@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,7 +83,7 @@ void main() {
       ManualWorkoutScreen(syncService: FakeManualSync(), clock: fixedManualNow),
     );
     expect(find.byKey(const Key('mw_matches_won')), findsOneWidget);
-    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.tap(find.byType(AppMenuField<String>));
     await tester.pumpAndSettle();
     await tester.tap(iconLabeled('Other').last);
     await tester.pumpAndSettle();
@@ -108,7 +109,7 @@ void main() {
       tester,
       ManualWorkoutScreen(syncService: sync, clock: fixedManualNow),
     );
-    await tester.tap(find.byType(DropdownButton<String>));
+    await tester.tap(find.byType(AppMenuField<String>));
     await tester.pumpAndSettle();
     await tester.tap(iconLabeled('Other').last);
     await tester.pumpAndSettle();

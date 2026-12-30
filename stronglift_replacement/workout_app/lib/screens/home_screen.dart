@@ -210,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: siteLockDemoButton,
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : Padding(
               padding: const EdgeInsets.all(24),
               child: Column(

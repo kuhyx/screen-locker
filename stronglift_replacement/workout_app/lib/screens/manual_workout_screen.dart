@@ -147,7 +147,7 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
         title: const Icon(Icons.edit_note, semanticLabel: 'Log Manual Workout'),
       ),
       body: !_budgetLoaded
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -199,6 +199,7 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
   Widget _sportDropdown() => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: AppMenuField<String>(
+      tooltip: 'Sport',
       initialValue: _sport,
       items: [
         // textgate: sport glyphs; the names are spoken only.

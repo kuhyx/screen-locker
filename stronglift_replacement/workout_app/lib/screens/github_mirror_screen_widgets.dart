@@ -20,10 +20,7 @@ class _SyncStatusBadge extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: switch (kind) {
-          _SyncStatusKind.pending => const SizedBox.square(
-            dimension: 14,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          _SyncStatusKind.pending => const AppProgress.small(),
           _SyncStatusKind.success => AppPill.icon(
             Icons.check_circle,
             label: spoken,
@@ -160,13 +157,8 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
           ),
           const SizedBox(height: 16),
           if (_error == null)
-            const SizedBox(
-              width: 16,
-              height: 16,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                semanticsLabel: 'Waiting for authorization…',
-              ),
+            const AppProgress.small(
+              semanticsLabel: 'Waiting for authorization…',
             )
           else ...[
             Icon(

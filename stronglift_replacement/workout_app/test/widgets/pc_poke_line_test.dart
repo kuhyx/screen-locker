@@ -39,7 +39,7 @@ void main() {
     expect(find.byKey(const Key('pc-poke-pending')), findsOneWidget);
     expect(find.bySemanticsLabel('PC: applying…'), findsOneWidget);
     expect(find.byIcon(Icons.computer), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
   });
 
   testWidgets('a sandbox round trip is a success line with its time', (

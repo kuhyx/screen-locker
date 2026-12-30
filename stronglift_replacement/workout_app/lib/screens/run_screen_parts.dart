@@ -98,13 +98,7 @@ class _StatusRow extends StatelessWidget {
           RunUploadBadge(uploader: uploader),
           const Spacer(),
           if (controller.saving)
-            const SizedBox.square(
-              dimension: 24,
-              child: CircularProgressIndicator(
-                key: Key('run_saving'),
-                strokeWidth: 2,
-              ),
-            ),
+            const AppProgress.small(key: Key('run_saving')),
           if (saved != null)
             Icon(
               saved.stored ? Icons.check_circle : Icons.error,

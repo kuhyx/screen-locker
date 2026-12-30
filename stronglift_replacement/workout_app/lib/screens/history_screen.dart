@@ -119,7 +119,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         title: const Icon(Icons.timeline, size: 20, semanticLabel: 'Progress'),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           // Synced and planned entries count too: a phone with no local
           // sessions must still list (and let the user delete) its plans.
           : _rows.isEmpty &&

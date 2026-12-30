@@ -2,6 +2,7 @@
 // The numbers themselves are untouched: only the road to them is animated.
 import 'dart:convert';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -41,10 +42,12 @@ void main() {
     await seedSession(tester, json, date: '2024-06-01');
     await pumpHistory(tester, wrapHistory());
     await tester.runAsync(() async {
-      await tester.tap(find.byType(DropdownButton<String>));
+      await tester.tap(find.byType(AppMenuField<String>));
       await realWork();
       await tester.pump();
-      await tester.tap(find.text(name).last);
+      await tester.tap(find.widgetWithText(MenuItemButton, name));
+      // The item acts one frame after its tap; the read starts then.
+      await tester.pump();
       await realWork();
       await tester.pump();
     });

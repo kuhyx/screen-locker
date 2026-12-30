@@ -201,7 +201,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onReset: () => unawaited(_resetToDefaults()),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

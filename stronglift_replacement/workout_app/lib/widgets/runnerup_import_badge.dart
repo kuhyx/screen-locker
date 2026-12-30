@@ -1,3 +1,4 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/runnerup_importer.dart';
 
@@ -18,10 +19,7 @@ class RunnerUpImportBadge extends StatelessWidget {
       builder: (context, state, _) => switch (state) {
         RunnerUpImportStatus.running => const Padding(
           padding: EdgeInsets.all(14),
-          child: SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+          child: AppProgress.small(),
         ),
         RunnerUpImportStatus.failed => Padding(
           padding: const EdgeInsets.all(14),

@@ -228,7 +228,7 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
         title: const Icon(Icons.code, semanticLabel: 'Advanced sync (GitHub)'),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppProgress())
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
