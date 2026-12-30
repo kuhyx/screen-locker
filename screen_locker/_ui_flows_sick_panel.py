@@ -144,9 +144,7 @@ class SickPanelFlowMixin:
         self._raise_sick_floor()
         kept = ", ".join(sorted(entry.keep)) or "nothing"
         if stands_down_workout():
-            self._unlock_sick_day(
-                f"Marked today sick from the lock screen's keep panel (kept: {kept})."
-            )
+            self._unlock_sick_day(f"Keep-panel: {kept}")
             return
         _logger.warning("Sick day keeps the workout lock (kept: %s); staying up", kept)
         self._show_kept_note()
