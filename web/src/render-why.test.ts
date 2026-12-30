@@ -15,10 +15,10 @@ describe('renderWhy', () => {
   it('renders the decision that hid the 2026-08-29 bug', () => {
     const view = show()
     expect(
-      view.getByText('Skipped — weekly minimum already met'),
+      view.getByText('Weekly', { selector: 'td' }),
     ).toBeInTheDocument()
     expect(view.getByText('5/5')).toBeInTheDocument()
-    expect(view.getByText('also: early_bird_window_active')).toBeInTheDocument()
+    expect(view.getByText('+ Early')).toBeInTheDocument()
   })
 
   it('has the four column headers', () => {
@@ -32,7 +32,7 @@ describe('renderWhy', () => {
   })
 
   it('says how much of the trail is shown', () => {
-    expect(show().getByText(/Showing 1 of 3000/)).toBeInTheDocument()
+    expect(show().getByText('1/3000')).toBeInTheDocument()
   })
 
   it('marks a decision that actually locked', () => {
@@ -61,7 +61,7 @@ describe('renderWhy', () => {
     })
     expect(view.getByText('—')).toBeInTheDocument()
     expect(
-      view.getByText('No decision (status or sync-only run)'),
+      view.getByText('Sync'),
     ).toBeInTheDocument()
   })
 
@@ -77,7 +77,7 @@ describe('renderWhy', () => {
         },
       ],
     })
-    expect(view.queryByText(/^also:/)).not.toBeInTheDocument()
+    expect(view.queryByText(/^\+/)).not.toBeInTheDocument()
     // weekly_required missing falls back to 0 rather than rendering undefined.
     expect(view.getByText('2/0')).toBeInTheDocument()
   })
@@ -102,7 +102,7 @@ describe('renderWhy', () => {
       ],
     })
     expect(view.getByText('Aug 30, 02:02')).toBeInTheDocument()
-    expect(view.getByText(/×1693, last Aug 30, 05:05/)).toBeInTheDocument()
+    expect(view.getByText(/×1693 · Aug 30, 05:05/)).toBeInTheDocument()
   })
 
   it('prefers the server-rendered local time over the browser clock', () => {
@@ -132,7 +132,7 @@ describe('renderWhy', () => {
         },
       ],
     })
-    expect(view.getByText(/×3, last/)).toBeInTheDocument()
+    expect(view.getByText(/×3 ·/)).toBeInTheDocument()
   })
 
   it('falls back to the first stamp when a collapsed row has no last one', () => {
@@ -147,7 +147,7 @@ describe('renderWhy', () => {
         },
       ],
     })
-    expect(view.getByText(/×2, last/)).toBeInTheDocument()
+    expect(view.getByText(/×2 ·/)).toBeInTheDocument()
   })
 
   it('adds no repeat note to a row that happened once', () => {

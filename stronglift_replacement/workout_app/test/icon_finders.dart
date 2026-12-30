@@ -3,6 +3,7 @@
 library;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The [Icon] whose spoken label is exactly [label].
@@ -26,4 +27,10 @@ Finder iconLabelContaining(String part) => find.byWidgetPredicate(
 Finder semanticsLabeled(String label) => find.byWidgetPredicate(
   (w) => w is Semantics && w.properties.label == label,
   description: 'Semantics labelled "$label"',
+);
+
+/// The control whose one-word bubble says [word].
+Finder tipped(String word) => find.byWidgetPredicate(
+  (w) => w is AppTip && w.word == word,
+  description: 'AppTip "$word"',
 );

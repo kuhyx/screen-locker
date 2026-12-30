@@ -66,7 +66,7 @@ class _KgStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         _StepButton(
-          label: 'Target kg down',
+          spoken: 'Target kg down',
           icon: Icons.remove,
           onTap: weight > 0
               ? () => onChanged(math.max(0, weight - kWeightIncrement))
@@ -85,7 +85,7 @@ class _KgStepper extends StatelessWidget {
           ),
         ),
         _StepButton(
-          label: 'Target kg up',
+          spoken: 'Target kg up',
           icon: Icons.add,
           onTap: weight < cap
               ? () => onChanged(math.min(cap, weight + kWeightIncrement))

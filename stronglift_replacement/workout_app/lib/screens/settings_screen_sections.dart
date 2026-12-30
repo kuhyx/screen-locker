@@ -33,7 +33,7 @@ class _SyncSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _SectionHeader(Icons.sync, 'SYNC'),
+        const _SectionHeader(Icons.sync, spoken: 'SYNC'),
         const SizedBox(height: 4),
         // textgate: was "Restored N exercise(s) from Firebase."; now a
         // download glyph and the count, in the success colour.
@@ -119,7 +119,7 @@ class _OfflineBackupSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // textgate: the explanation paragraph under the heading is gone.
-        const _SectionHeader(Icons.sd_storage, 'OFFLINE BACKUP'),
+        const _SectionHeader(Icons.sd_storage, spoken: 'OFFLINE BACKUP'),
         const SizedBox(height: 12),
         if (storageGranted)
           // Was "Storage permission granted": storage glyph + green tick.
@@ -178,11 +178,17 @@ class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: const Icon(Icons.settings, size: 20, semanticLabel: 'Settings'),
       actions: [
         const RunnerUpImportBadge(),
-        IconButton(
-          onPressed: loading ? null : onReset,
-          tooltip: 'Reset defaults',
-          style: AppButton.tinted(AppButtonTone.danger),
-          icon: const Icon(Icons.restart_alt, semanticLabel: 'Reset defaults'),
+        AppTip(
+          word: 'Reset',
+          demo: AppDemo.undo,
+          child: IconButton(
+            onPressed: loading ? null : onReset,
+            style: AppButton.tinted(AppButtonTone.danger),
+            icon: const Icon(
+              Icons.restart_alt,
+              semanticLabel: 'Reset defaults',
+            ),
+          ),
         ),
       ],
     );

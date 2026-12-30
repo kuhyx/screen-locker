@@ -12,7 +12,7 @@ const DAY = 24 * HOUR
  */
 export function formatAge(seconds: number | null): string {
   if (seconds === null) return 'unknown'
-  if (seconds < 0) return 'in the future'
+  if (seconds < 0) return 'future'
   if (seconds < MINUTE) return `${String(Math.floor(seconds))}s`
   if (seconds < HOUR) return `${String(Math.floor(seconds / MINUTE))}m`
   if (seconds < DAY) return `${String(Math.floor(seconds / HOUR))}h`
@@ -32,29 +32,48 @@ export function formatStamp(iso: string): string {
 }
 
 /**
- * Turn a decision reason slug into a sentence.
+ * One word for a decision reason slug.
  *
  * Falls back to the slug with underscores stripped, so a reason added to the
  * Python side later still reads sensibly here instead of rendering blank.
  */
 export function describeReason(reason: string): string {
   const known: Record<string, string> = {
-    enforced: 'Locked — no skip condition applied',
-    weekly_minimum_met: 'Skipped — weekly minimum already met',
-    scheduled_skip_day: 'Skipped — this date was scheduled off',
-    relaxed_day: 'Relaxed day (Tue–Thu) — lock optional',
-    relaxed_day_already_skipped: 'Skipped — relaxed day already dismissed',
-    workout_logged_today: 'Skipped — a workout was logged today',
-    early_bird_window_active: 'Skipped — inside the early-bird window',
-    early_bird_banked: 'Skipped — early-bird marker banked',
-    early_bird_auto_upgraded: 'Skipped — early-bird workout confirmed',
-    sick_day: 'Skipped — sick day',
-    sick_day_marked: 'Unlocked — marked sick at the lock screen',
-    wake_alarm_skip: 'Skipped — earned by the wake alarm',
-    heat_skip: 'Skipped — too hot',
-    mode_makes_no_decision: 'No decision (status or sync-only run)',
+    enforced: 'Locked',
+    weekly_minimum_met: 'Weekly',
+    scheduled_skip_day: 'Scheduled',
+    relaxed_day: 'Relaxed',
+    relaxed_day_already_skipped: 'Dismissed',
+    workout_logged_today: 'Trained',
+    early_bird_window_active: 'Early',
+    early_bird_banked: 'Banked',
+    early_bird_auto_upgraded: 'Confirmed',
+    sick_day: 'Sick',
+    sick_day_marked: 'Sick',
+    wake_alarm_skip: 'Alarm',
+    heat_skip: 'Heat',
+    mode_makes_no_decision: 'Sync',
   }
   return known[reason] ?? reason.replace(/_/g, ' ')
+}
+
+/** One word for the step of the lock chain that settled the decision. */
+export function describeStage(stage: string): string {
+  const known: Record<string, string> = {
+    scheduled_skip: 'Scheduled',
+    early_bird_pending_expired: 'Expired',
+    early_bird_window_open: 'Early',
+    sick_day: 'Sick',
+    already_logged: 'Trained',
+    wake_alarm_skip: 'Alarm',
+    test_hold_active: 'Testing',
+    relaxed_day_already_skipped: 'Dismissed',
+    relaxed_day: 'Relaxed',
+    weekly_minimum_met: 'Weekly',
+    evening_lockdown_today: 'Evening',
+    would_lock: 'Due',
+  }
+  return known[stage] ?? stage.replace(/_/g, ' ')
 }
 
 /** Budget hours the enforcer will apply, given whether today has a workout. */

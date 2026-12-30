@@ -75,41 +75,42 @@ class SyncStatusCard extends StatelessWidget {
     // textgate: the old title / body / button words are spoken only now;
     // the painted card is state glyph + age + action glyph, accent-coloured.
     final (
-      icon,
-      accent,
-      spoken,
-      actionIcon,
-      actionSpoken,
-      action,
+      :icon,
+      :accent,
+      :spoken,
+      :actionIcon,
+      :actionSemantics,
+      :action,
     ) = switch (status.state) {
       SyncState.failed => (
-        Icons.sync_problem,
-        colorScheme.error,
-        'Sync failed. ${status.reason ?? 'The last attempt failed.'}',
-        Icons.refresh,
-        'Retry',
-        onRetry,
+        icon: Icons.sync_problem,
+        accent: colorScheme.error,
+        spoken: 'Sync failed. ${status.reason ?? 'The last attempt failed.'}',
+        actionIcon: Icons.refresh,
+        actionSemantics: 'Retry',
+        action: onRetry,
       ),
       SyncState.outOfDate => (
-        Icons.cloud_queue,
-        statusColors.warning,
-        status.age == null
+        icon: Icons.cloud_queue,
+        accent: statusColors.warning,
+        spoken: status.age == null
             ? 'Sync out of date. Never synced successfully.'
             : 'Sync out of date. Last synced ${describeAge(status.age!)} ago.',
-        Icons.refresh,
-        'Retry',
-        onRetry,
+        actionIcon: Icons.refresh,
+        actionSemantics: 'Retry',
+        action: onRetry,
       ),
       // notConnected (and, unreachably, synced) land here.
       _ => (
-        Icons.cloud_off,
-        colorScheme.error,
-        'Not connected to sync. '
+        icon: Icons.cloud_off,
+        accent: colorScheme.error,
+        spoken:
+            'Not connected to sync. '
             'This workout will NOT count until sync is set up.',
         // Not the gear: the home app bar already uses it for Settings.
-        Icons.add_link,
-        'Set up sync',
-        onSetUp,
+        actionIcon: Icons.add_link,
+        actionSemantics: 'Set up sync',
+        action: onSetUp,
       ),
     };
     final age = status.age;
@@ -128,10 +129,13 @@ class SyncStatusCard extends StatelessWidget {
             ),
           ],
           const Spacer(),
-          IconButton(
-            onPressed: action,
-            tooltip: actionSpoken,
-            icon: Icon(actionIcon, semanticLabel: actionSpoken),
+          AppTip(
+            word: status.state == SyncState.notConnected ? 'Connect' : 'Retry',
+            demo: AppDemo.sync,
+            child: IconButton(
+              onPressed: action,
+              icon: Icon(actionIcon, semanticLabel: actionSemantics),
+            ),
           ),
         ],
       ),

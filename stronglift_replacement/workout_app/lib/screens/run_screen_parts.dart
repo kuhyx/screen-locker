@@ -3,14 +3,27 @@
 part of 'run_screen.dart';
 
 /// Problems with the recording, as an icon (null when there is none).
-({IconData icon, bool danger})? _issueFace(RunIssue issue) => switch (issue) {
+({IconData icon, bool danger, String word})? _issueFace(
+  RunIssue issue,
+) => switch (issue) {
   RunIssue.none => null,
-  RunIssue.denied ||
-  RunIssue.deniedForever ||
-  RunIssue.serviceOff => (icon: Icons.location_disabled, danger: true),
-  RunIssue.mockedLocation => (icon: Icons.wrong_location, danger: true),
-  RunIssue.streamError => (icon: Icons.gps_off, danger: false),
-  RunIssue.tooShort => (icon: Icons.error_outline, danger: true),
+  RunIssue.denied => (
+    icon: Icons.location_disabled,
+    danger: true,
+    word: 'Allow',
+  ),
+  RunIssue.deniedForever || RunIssue.serviceOff => (
+    icon: Icons.location_disabled,
+    danger: true,
+    word: 'Settings',
+  ),
+  RunIssue.mockedLocation => (
+    icon: Icons.wrong_location,
+    danger: true,
+    word: 'Mocked',
+  ),
+  RunIssue.streamError => (icon: Icons.gps_off, danger: false, word: 'Signal'),
+  RunIssue.tooShort => (icon: Icons.error_outline, danger: true, word: 'Short'),
 };
 
 /// The red problem icon; [size] 24 in the status row, large when it is the
@@ -43,12 +56,14 @@ class _IssueButton extends StatelessWidget {
         ),
       );
     }
-    return IconButton(
-      key: key,
-      onPressed: onTap,
-      tooltip: issue.name,
-      style: AppButton.tinted(tone),
-      icon: Icon(face.icon, semanticLabel: issue.name),
+    return AppTip(
+      word: face.word,
+      child: IconButton(
+        key: key,
+        onPressed: onTap,
+        style: AppButton.tinted(tone),
+        icon: Icon(face.icon, semanticLabel: issue.name),
+      ),
     );
   }
 }

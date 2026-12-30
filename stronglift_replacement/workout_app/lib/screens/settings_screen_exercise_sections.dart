@@ -30,7 +30,7 @@ class _WeightsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // textgate: the helper sentence under the heading is gone.
-        const _SectionHeader(Icons.fitness_center, 'WEIGHTS'),
+        const _SectionHeader(Icons.fitness_center, spoken: 'WEIGHTS'),
         const SizedBox(height: 12),
         ...orderedNames.map((name) {
           final w = weights[name];
@@ -69,7 +69,7 @@ class _RepsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // textgate: the helper sentence under the heading is gone.
-        const _SectionHeader(Icons.repeat, 'TARGET REPS'),
+        const _SectionHeader(Icons.repeat, spoken: 'TARGET REPS'),
         const SizedBox(height: 12),
         ...orderedNames.map((name) {
           final r = reps[name];

@@ -6,6 +6,33 @@
 // slider) stay on the state class.
 part of 'manual_workout_screen.dart';
 
+/// The glyph that marks each field, also shown beside its error.
+const Map<String, IconData> _fieldIcons = {
+  'start_time': Icons.play_circle_outline,
+  'end_time': Icons.stop_circle_outlined,
+  'location_name': Icons.place,
+  'transport_method': Icons.directions_bus,
+  'cost': Icons.payments,
+  'reservation_phone': Icons.phone,
+  'techniques_practiced': Icons.psychology,
+  'warm_up_minutes': Icons.wb_sunny,
+  'pain_or_injury': Icons.healing,
+  'went_well': Icons.thumb_up,
+  'to_improve': Icons.trending_up,
+  'overall_feeling': Icons.mood,
+  'matches_won': Icons.emoji_events,
+  'matches_lost': Icons.emoji_events_outlined,
+  'sets_won': Icons.add_circle_outline,
+  'sets_lost': Icons.remove_circle_outline,
+  'racket': Icons.sports_tennis,
+  'balls': Icons.sports_baseball,
+  'activity_type_other': Icons.sports,
+  'activity_details': Icons.notes,
+  'equipment': Icons.backpack,
+  'sport': Icons.sports,
+  'date': Icons.calendar_today,
+};
+
 /// The form's non-interactive building blocks.
 extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
   /// The budget as seen from the selected date: the calendar week holding it
@@ -73,6 +100,40 @@ extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
     ),
   );
 
+  /// Why the last submit was refused: the glyph of the field it is about,
+  /// one word and the live detail. The whole reason is spoken.
+  Widget _errorRow(ManualProblem problem) {
+    final color = Theme.of(context).colorScheme.error;
+    final field = _fieldIcons[problem.field];
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        key: const Key('mw_error'),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.error_outline,
+            color: color,
+            semanticLabel: problem.spoken,
+          ),
+          if (field != null) ...[
+            const SizedBox(width: AppSpacing.sm),
+            Icon(field, color: color),
+          ],
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: ExcludeSemantics(
+              child: Text(
+                '${problem.word}  ${problem.detail}'.trim(),
+                style: TextStyle(color: color, fontSize: AppTextSize.body),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// A divider between field groups (textgate: was a word heading such as
   /// "Basics" or "Reflection").
   Widget _section() => Padding(
@@ -80,12 +141,11 @@ extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
     child: Divider(color: Theme.of(context).colorScheme.primary),
   );
 
-  /// A field marked by [icon]; [semanticsLabel] (the old floating label) is
-  /// spoken only. [hint] is a numeral-only placeholder.
+  /// A field marked by [icon]; [spoken] (the old floating label) is
+  /// only said. [hint] is a numeral-only placeholder.
   Widget _text(
-    String key,
-    IconData icon,
-    String semanticsLabel, {
+    String key, {
+    required String spoken,
     int lines = 1,
     String? hint,
   }) => Padding(
@@ -96,60 +156,50 @@ extension _ManualWorkoutFormParts on _ManualWorkoutScreenState {
       maxLines: lines,
       decoration: InputDecoration(
         hintText: hint,
-        prefixIcon: Icon(icon, semanticLabel: semanticsLabel),
+        prefixIcon: Icon(_fieldIcons[key], semanticLabel: spoken),
       ),
     ),
   );
 
   List<Widget> _basicFields() => [
-    _text(
-      'start_time',
-      Icons.play_circle_outline,
-      'Start time (HH:MM)',
-      hint: '--:--',
-    ),
-    _text(
-      'end_time',
-      Icons.stop_circle_outlined,
-      'End time (HH:MM)',
-      hint: '--:--',
-    ),
+    _text('start_time', spoken: 'Start time (HH:MM)', hint: '--:--'),
+    _text('end_time', spoken: 'End time (HH:MM)', hint: '--:--'),
   ];
 
   List<Widget> _logisticsFields() => [
-    _text('location_name', Icons.place, 'Location name'),
-    _text('transport_method', Icons.directions_bus, 'How did you get there?'),
-    _text('cost', Icons.payments, 'Cost (e.g. 40 PLN)'),
-    _text('reservation_phone', Icons.phone, 'Reservation phone (optional)'),
+    _text('location_name', spoken: 'Location name'),
+    _text('transport_method', spoken: 'How did you get there?'),
+    _text('cost', spoken: 'Cost (e.g. 40 PLN)'),
+    _text('reservation_phone', spoken: 'Reservation phone (optional)'),
   ];
 
   List<Widget> _detailFields() => [
-    _text('techniques_practiced', Icons.psychology, 'Techniques (optional)'),
-    _text('warm_up_minutes', Icons.wb_sunny, 'Warm-up (optional)'),
-    _text('pain_or_injury', Icons.healing, 'Pain or injury (optional)'),
+    _text('techniques_practiced', spoken: 'Techniques (optional)'),
+    _text('warm_up_minutes', spoken: 'Warm-up (optional)'),
+    _text('pain_or_injury', spoken: 'Pain or injury (optional)'),
   ];
 
   List<Widget> _reflectionFields() => [
-    _text('went_well', Icons.thumb_up, 'What went well', lines: 3),
-    _text('to_improve', Icons.trending_up, 'What to improve', lines: 3),
-    _text('overall_feeling', Icons.mood, 'Overall feeling', lines: 3),
+    _text('went_well', spoken: 'What went well', lines: 3),
+    _text('to_improve', spoken: 'What to improve', lines: 3),
+    _text('overall_feeling', spoken: 'Overall feeling', lines: 3),
   ];
 
   List<Widget> _sportFields() {
     if (_sport == kSportTableTennis) {
       return [
-        _text('matches_won', Icons.emoji_events, 'Matches won'),
-        _text('matches_lost', Icons.emoji_events_outlined, 'Matches lost'),
-        _text('sets_won', Icons.add_circle_outline, 'Sets won'),
-        _text('sets_lost', Icons.remove_circle_outline, 'Sets lost'),
-        _text('racket', Icons.sports_tennis, 'Racket used'),
-        _text('balls', Icons.sports_baseball, 'Balls used'),
+        _text('matches_won', spoken: 'Matches won'),
+        _text('matches_lost', spoken: 'Matches lost'),
+        _text('sets_won', spoken: 'Sets won'),
+        _text('sets_lost', spoken: 'Sets lost'),
+        _text('racket', spoken: 'Racket used'),
+        _text('balls', spoken: 'Balls used'),
       ];
     }
     return [
-      _text('activity_type_other', Icons.sports, 'What sport/activity'),
-      _text('activity_details', Icons.notes, 'What was done', lines: 3),
-      _text('equipment', Icons.backpack, 'Equipment (optional)'),
+      _text('activity_type_other', spoken: 'What sport/activity'),
+      _text('activity_details', spoken: 'What was done', lines: 3),
+      _text('equipment', spoken: 'Equipment (optional)'),
     ];
   }
 

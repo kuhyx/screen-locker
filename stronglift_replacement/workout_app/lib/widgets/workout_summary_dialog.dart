@@ -35,10 +35,6 @@ class WorkoutSummaryDialog extends StatelessWidget {
     return d.inHours > 0 ? '${d.inHours}:$m:$s' : '$m:$s';
   }
 
-  String get _saveSemanticsLabel => syncResult.success
-      ? 'Saved to ${syncResult.path}' // semantics only
-      : 'Sync failed: ${syncResult.error}'; // semantics only
-
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -89,7 +85,9 @@ class WorkoutSummaryDialog extends StatelessWidget {
             color: syncResult.success
                 ? colorScheme.onSurfaceVariant
                 : colorScheme.error,
-            semanticLabel: _saveSemanticsLabel,
+            semanticLabel: syncResult.success
+                ? 'Saved to ${syncResult.path}'
+                : 'Sync failed: ${syncResult.error}',
           ),
           if (pcPoke != null) ...[
             const SizedBox(height: AppSpacing.sm),

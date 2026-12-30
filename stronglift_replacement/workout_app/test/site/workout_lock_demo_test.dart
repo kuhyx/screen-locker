@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/site/demo_rules.dart';
 import 'package:workout_app/site/workout_lock_demo.dart';
 
+import '../icon_finders.dart';
+
 void main() {
   test('time or, for a run, distance passes', () {
     bool counts(int minutes, double km, {bool run = false}) =>
@@ -20,7 +22,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(floatingActionButton: LockDemoButton())),
     );
-    await tester.tap(find.byTooltip('Lock demo'));
+    await tester.tap(tipped('Lock'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Check'));
     await tester.pumpAndSettle();
@@ -40,7 +42,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(floatingActionButton: LockDemoButton())),
     );
-    await tester.tap(find.byTooltip('Lock demo'));
+    await tester.tap(tipped('Lock'));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.directions_run));
     await tester.pumpAndSettle();

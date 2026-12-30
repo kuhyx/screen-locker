@@ -69,6 +69,5 @@ class ManualBudget {
   final int month;
 
   /// Whether either window has reached its limit.
-  bool get exhausted =>
-      week >= limits.weekCap || month >= limits.monthCap;
+  bool get exhausted => week >= limits.weekCap || month >= limits.monthCap;
 }

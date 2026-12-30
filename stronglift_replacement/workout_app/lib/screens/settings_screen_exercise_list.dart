@@ -29,7 +29,7 @@ class _ExercisesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // textgate: the helper sentence under the heading is gone.
-        const _SectionHeader(Icons.tune, 'PER EXERCISE'),
+        const _SectionHeader(Icons.tune, spoken: 'PER EXERCISE'),
         const SizedBox(height: 12),
         ...orderedNames.map((name) {
           final s = states[name];

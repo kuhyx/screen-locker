@@ -64,10 +64,12 @@ class WorkoutCalendar extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                IconButton(
-                  tooltip: 'Previous month',
-                  icon: const Icon(Icons.chevron_left),
-                  onPressed: onPrevMonth,
+                AppTip(
+                  word: 'Previous',
+                  child: IconButton(
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: onPrevMonth,
+                  ),
                 ),
                 Text(
                   '${m.toString().padLeft(2, '0')}.$year',
@@ -77,10 +79,12 @@ class WorkoutCalendar extends StatelessWidget {
                     fontSize: AppTextSize.label,
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Next month',
-                  icon: const Icon(Icons.chevron_right),
-                  onPressed: onNextMonth,
+                AppTip(
+                  word: 'Next',
+                  child: IconButton(
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: onNextMonth,
+                  ),
                 ),
               ],
             ),

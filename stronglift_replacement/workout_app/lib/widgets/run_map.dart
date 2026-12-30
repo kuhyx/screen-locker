@@ -205,16 +205,18 @@ class _RunMapState extends State<RunMap> {
           Positioned(
             left: AppSpacing.sm,
             bottom: AppSpacing.sm,
-            child: IconButton(
-              style: AppButton.filled(AppButtonTone.onImage),
-              tooltip: 'Follow position',
-              onPressed: () {
-                setState(() => _follow = true);
-                _followLast();
-              },
-              icon: const Icon(
-                Icons.my_location,
-                semanticLabel: 'Follow position',
+            child: AppTip(
+              word: 'Follow',
+              child: IconButton(
+                style: AppButton.filled(AppButtonTone.onImage),
+                onPressed: () {
+                  setState(() => _follow = true);
+                  _followLast();
+                },
+                icon: const Icon(
+                  Icons.my_location,
+                  semanticLabel: 'Follow position',
+                ),
               ),
             ),
           ),

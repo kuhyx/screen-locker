@@ -45,18 +45,25 @@ class RunPacePicker extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (on)
-          IconButton.filled(
-            key: const Key('run_pace_toggle'),
-            onPressed: onToggle,
-            tooltip: 'Pace target',
-            icon: const Icon(Icons.flag, semanticLabel: 'pace target'),
+          AppTip(
+            word: 'Pace',
+            child: IconButton.filled(
+              key: const Key('run_pace_toggle'),
+              onPressed: onToggle,
+              icon: const Icon(Icons.flag, semanticLabel: 'pace target'),
+            ),
           )
         else
-          IconButton(
-            key: const Key('run_pace_toggle'),
-            onPressed: onToggle,
-            tooltip: 'Pace target',
-            icon: const Icon(Icons.flag_outlined, semanticLabel: 'pace target'),
+          AppTip(
+            word: 'Pace',
+            child: IconButton(
+              key: const Key('run_pace_toggle'),
+              onPressed: onToggle,
+              icon: const Icon(
+                Icons.flag_outlined,
+                semanticLabel: 'pace target',
+              ),
+            ),
           ),
         if (on) ...[
           _StepButton(

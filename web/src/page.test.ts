@@ -12,8 +12,8 @@ async function html(): Promise<string> {
 describe('index.astro', () => {
   it('renders the page shell with a title and a heading', async () => {
     const page = await html()
-    expect(page).toContain('<title>Screen Locker — status</title>')
-    expect(page).toContain('<h1>Screen locker</h1>')
+    expect(page).toContain('<title>Screen Locker</title>')
+    expect(page).toContain('<h1>Screen Locker</h1>')
     expect(page).toContain('lang="en"')
   })
 
@@ -29,7 +29,7 @@ describe('index.astro', () => {
 
   it('renders the loading line and a hidden alert region', async () => {
     const page = await html()
-    expect(page).toContain('Reading status…')
+    expect(page).toContain('Loading…')
     expect(page).toMatch(/<div[^>]*role="alert"[^>]*data-errors[^>]*hidden/)
   })
 

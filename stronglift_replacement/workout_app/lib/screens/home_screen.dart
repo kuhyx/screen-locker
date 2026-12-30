@@ -173,15 +173,18 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: const Icon(Icons.directions_run, semanticLabel: 'run'),
               onPressed: _openRun,
             ),
-            IconButton(
-              tooltip: 'Log manual workout',
-              icon: const Icon(
-                Icons.edit_note,
-                semanticLabel: 'Log manual workout',
-              ),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const ManualWorkoutScreen(),
+            AppTip(
+              word: 'Log',
+              demo: AppDemo.add,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.edit_note,
+                  semanticLabel: 'Log manual workout',
+                ),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ManualWorkoutScreen(),
+                  ),
                 ),
               ),
             ),

@@ -3,7 +3,7 @@ import type { DecisionsPayload, HealthPayload, StatusPayload } from './types'
 async function getJson<T>(path: string): Promise<T> {
   const resp = await fetch(path)
   if (!resp.ok) {
-    throw new Error(`API returned ${String(resp.status)} ${resp.statusText}`)
+    throw new Error(`HTTP ${String(resp.status)} ${resp.statusText}`)
   }
   return (await resp.json()) as T
 }

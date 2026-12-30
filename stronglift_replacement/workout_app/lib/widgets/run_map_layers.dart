@@ -62,10 +62,15 @@ RichAttributionWidget attributionButton(ColorScheme scheme) =>
       showFlutterMapAttribution: false,
       attributions: const [TextSourceAttribution('OpenStreetMap contributors')],
       popupBackgroundColor: scheme.surfaceContainerHigh,
-      openButton: (context, open) => IconButton(
-        style: AppButton.filled(AppButtonTone.onImage),
-        tooltip: 'Map attribution',
-        onPressed: open,
-        icon: const Icon(Icons.info_outline, semanticLabel: 'Map attribution'),
+      openButton: (context, open) => AppTip(
+        word: 'Credits',
+        child: IconButton(
+          style: AppButton.filled(AppButtonTone.onImage),
+          onPressed: open,
+          icon: const Icon(
+            Icons.info_outline,
+            semanticLabel: 'Map attribution',
+          ),
+        ),
       ),
     );

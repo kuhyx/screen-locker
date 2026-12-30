@@ -122,8 +122,7 @@ class ExerciseStateFiles {
     }
     final done = '${file.path}.done-${DateTime.now().millisecondsSinceEpoch}';
     await file.rename(done);
-    final reason =
-        'restore file imported ${report.rows} row(s); kept as $done';
+    final reason = 'restore file imported ${report.rows} row(s); kept as $done';
     log('ExerciseStateFiles: $reason', level: 900);
     return RestoreOutcome(rows: report.rows, reason: reason);
   }

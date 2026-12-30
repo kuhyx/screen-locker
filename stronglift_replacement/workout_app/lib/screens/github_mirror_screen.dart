@@ -50,10 +50,21 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
   String? _syncStatus;
   _SyncStatusKind _syncStatusKind = _SyncStatusKind.pending;
 
-  void _setSyncStatus(String message, _SyncStatusKind kind) {
+  // An error also paints one [word] and the live [detail] under the pill.
+  String? _syncWord;
+  String? _syncDetail;
+
+  void _setSyncStatus(
+    _SyncStatusKind kind, {
+    required String spoken,
+    String? word,
+    String? detail,
+  }) {
     setState(() {
-      _syncStatus = message;
+      _syncStatus = spoken;
       _syncStatusKind = kind;
+      _syncWord = word;
+      _syncDetail = detail;
     });
   }
 
@@ -80,7 +91,7 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
     // against the API. A revoked/expired token otherwise shows a reassuring
     // green badge while every sync 401s and the history silently stays empty.
     if (syncSettings.isConfigured) {
-      _setSyncStatus('Verifying…', _SyncStatusKind.pending);
+      _setSyncStatus(spoken: 'Verifying…', _SyncStatusKind.pending);
       await _verifyConnection(syncSettings.token);
     }
   }
@@ -91,8 +102,11 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
     ).save();
     if (!mounted) return;
     _setSyncStatus(
-      saved ? 'Sync token saved.' : 'Could not save token on this device.',
+      spoken: saved
+          ? 'Sync token saved.'
+          : 'Could not save token on this device.',
       saved ? _SyncStatusKind.success : _SyncStatusKind.error,
+      word: saved ? null : 'Unsaved',
     );
   }
 
@@ -115,13 +129,17 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
       );
       if (token != null && token.isNotEmpty) {
         setState(() => _tokenController.text = token);
-        _setSyncStatus('Connected — verifying…', _SyncStatusKind.pending);
+        _setSyncStatus(
+          spoken: 'Connected — verifying…',
+          _SyncStatusKind.pending,
+        );
         final saved = await SyncSettings(token: token).save();
         if (!saved) {
           if (!mounted) return;
           _setSyncStatus(
-            'Connected, but could not save the token on this device.',
+            spoken: 'Connected, but could not save the token on this device.',
             _SyncStatusKind.error,
+            word: 'Unsaved',
           );
           return;
         }
@@ -129,7 +147,12 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
       }
     } on Exception catch (e) {
       if (!mounted) return;
-      _setSyncStatus('Could not start device flow: $e', _SyncStatusKind.error);
+      _setSyncStatus(
+        spoken: 'Could not start device flow: $e',
+        _SyncStatusKind.error,
+        word: 'Failed',
+        detail: '$e',
+      );
     } finally {
       auth.close();
     }
@@ -159,7 +182,7 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
     if (error == null) {
       if (!mounted) return;
       _setSyncStatus(
-        'Connected and verified via GitHub.',
+        spoken: 'Connected and verified via GitHub.',
         _SyncStatusKind.success,
       );
       return;
@@ -173,8 +196,9 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
       if (!mounted) return;
       _tokenController.text = recovered;
       _setSyncStatus(
-        'Connected and verified via GitHub (recovered the saved token from '
-        'backup — the stored one had been rejected).',
+        spoken:
+            'Connected and verified via GitHub (recovered the saved token from '
+            'backup — the stored one had been rejected).',
         _SyncStatusKind.success,
       );
       return;
@@ -183,13 +207,16 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
     if (!mounted) return;
     // Say plainly that sync is broken. "Connected, but…" reads as success
     // and is how a dead token hid behind a green badge.
+    final rejected = error.toString().contains('401');
     _setSyncStatus(
-      error.toString().contains('401')
+      spoken: rejected
           ? 'NOT connected: GitHub rejected this token (401) and no working '
                 'backup was found. Tap Connect GitHub to re-authorize — '
                 'until then nothing syncs.'
           : 'NOT syncing: could not reach GitHub ($error)',
       _SyncStatusKind.error,
+      word: rejected ? 'Rejected' : 'Unreachable',
+      detail: rejected ? '401' : '$error',
     );
   }
 
@@ -207,7 +234,9 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
               children: [
                 // textgate: the explanation sentence above is gone.
                 if (_syncStatus != null) ...[
-                  _SyncStatusBadge(text: _syncStatus!, kind: _syncStatusKind),
+                  _SyncStatusBadge(spoken: _syncStatus!, kind: _syncStatusKind),
+                  if (_syncWord != null)
+                    _SyncProblem(word: _syncWord!, detail: _syncDetail),
                   const SizedBox(height: 12),
                 ],
                 Align(

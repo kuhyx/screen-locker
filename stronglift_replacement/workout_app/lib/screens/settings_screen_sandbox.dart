@@ -26,9 +26,9 @@ class _SandboxSectionState extends State<_SandboxSection> {
     super.dispose();
   }
 
-  void _report(String status, {bool ok = true}) {
-    SandboxLog.event('sandbox settings', {'status': status});
-    setState(() => _status = (ok: ok, spoken: status));
+  void _report({required String spoken, bool ok = true}) {
+    SandboxLog.event('sandbox settings', {'status': spoken});
+    setState(() => _status = (ok: ok, spoken: spoken));
   }
 
   Future<void> _wipe() async {
@@ -36,7 +36,7 @@ class _SandboxSectionState extends State<_SandboxSection> {
     Sandbox.restSecs = Sandbox.defaultRestSecs;
     Sandbox.runReplayFactor = Sandbox.defaultReplayFactor;
     _rest.text = '${Sandbox.restSecs}';
-    _report('Wiped — the sandbox is back to a fresh install.');
+    _report(spoken: 'Wiped — the sandbox is back to a fresh install.');
   }
 
   Future<void> _markTodayNotDone() async {
@@ -44,7 +44,7 @@ class _SandboxSectionState extends State<_SandboxSection> {
       DateTime.now(),
     );
     _report(
-      removed == 0
+      spoken: removed == 0
           ? 'Nothing logged today; the workout is already offered.'
           : 'Removed $removed workout(s) logged today.',
     );
@@ -52,27 +52,29 @@ class _SandboxSectionState extends State<_SandboxSection> {
 
   Future<void> _seedGaps() async {
     await StorageService.instance.seedGapScenarios();
-    _report('Seeded backdated sessions; open the workout to see the cuts.');
+    _report(
+      spoken: 'Seeded backdated sessions; open the workout to see the cuts.',
+    );
   }
 
   Future<void> _saveRest() async {
     final secs = int.tryParse(_rest.text.trim());
     if (secs == null || secs < 1) {
       _report(
-        'Rest length must be a whole number of seconds, 1 or more.',
+        spoken: 'Rest length must be a whole number of seconds, 1 or more.',
         ok: false,
       );
       return;
     }
     await StorageService.instance.setSandboxRestSecs(secs);
     Sandbox.restSecs = secs;
-    _report('Every rest now lasts $secs s.');
+    _report(spoken: 'Every rest now lasts $secs s.');
   }
 
   Future<void> _saveReplay(int factor) async {
     await StorageService.instance.setSandboxReplayFactor(factor);
     setState(() => Sandbox.runReplayFactor = factor);
-    _report('GPS runs replay at $factor×.');
+    _report(spoken: 'GPS runs replay at $factor×.');
   }
 
   @override
@@ -82,7 +84,7 @@ class _SandboxSectionState extends State<_SandboxSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // textgate: the explanation paragraph under the heading is gone.
-        const _SectionHeader(Icons.science, 'SANDBOX'),
+        const _SectionHeader(Icons.science, spoken: 'SANDBOX'),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,

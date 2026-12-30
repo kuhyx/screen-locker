@@ -3,6 +3,7 @@ library;
 
 import 'dart:developer' show log;
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/services/data_transfer.dart';
 import 'package:workout_app/services/storage_service.dart';
@@ -77,15 +78,21 @@ class _DataTransferButtonsState extends State<DataTransferButtons> {
     final colorScheme = Theme.of(context).colorScheme;
     return Row(
       children: [
-        IconButton(
-          tooltip: 'Export data',
-          onPressed: _busy ? null : () => _run('export', _export),
-          icon: const Icon(Icons.save_alt, semanticLabel: 'Export data'),
+        AppTip(
+          word: 'Export',
+          demo: AppDemo.upload,
+          child: IconButton(
+            onPressed: _busy ? null : () => _run('export', _export),
+            icon: const Icon(Icons.save_alt, semanticLabel: 'Export data'),
+          ),
         ),
-        IconButton(
-          tooltip: 'Import data',
-          onPressed: _busy ? null : () => _run('import', _import),
-          icon: const Icon(Icons.file_open, semanticLabel: 'Import data'),
+        AppTip(
+          word: 'Import',
+          demo: AppDemo.download,
+          child: IconButton(
+            onPressed: _busy ? null : () => _run('import', _import),
+            icon: const Icon(Icons.file_open, semanticLabel: 'Import data'),
+          ),
         ),
         if (_outcome == _Outcome.done)
           Icon(

@@ -22,38 +22,82 @@ double? durationMinutes(ManualWorkoutDraft draft) {
   return (end - start).toDouble();
 }
 
+/// Why a draft cannot be submitted.
+///
+/// [message] is the whole reason, for the screen reader and the log. The
+/// form paints [word], [detail] and the icon of [field].
+typedef ManualProblem = ({
+  String spoken,
+  String word,
+  String detail,
+  String? field,
+});
+
+ManualProblem _missing(String field, {required String spoken}) =>
+    (spoken: spoken, word: 'Missing', detail: '', field: field);
+
 /// Returns an error message if [draft] is invalid, else null.
 ///
 /// Ports `validate_manual_workout`: required fields, HH:MM with end after
 /// start, minimum duration, RPE range, per-sport rules, and reflection length.
-String? validateManualWorkout(ManualWorkoutDraft draft) {
-  if (!kSportChoices.contains(draft.sport)) return 'Please choose a sport';
+String? validateManualWorkout(ManualWorkoutDraft draft) =>
+    manualWorkoutProblem(draft)?.spoken;
 
-  final required = <String, String>{
-    'Start time': draft.startTime,
-    'End time': draft.endTime,
-    'Location name': draft.locationName,
-    'Transport method': draft.transportMethod,
-    'Cost': draft.cost,
+/// The first thing that is wrong with [draft], or null when nothing is.
+ManualProblem? manualWorkoutProblem(ManualWorkoutDraft draft) {
+  if (!kSportChoices.contains(draft.sport)) {
+    return _missing(spoken: 'Please choose a sport', 'sport');
+  }
+
+  final required = <String, ({String spoken, String value})>{
+    'start_time': (spoken: 'Start time', value: draft.startTime),
+    'end_time': (spoken: 'End time', value: draft.endTime),
+    'location_name': (spoken: 'Location name', value: draft.locationName),
+    'transport_method': (
+      spoken: 'Transport method',
+      value: draft.transportMethod,
+    ),
+    'cost': (spoken: 'Cost', value: draft.cost),
   };
   for (final entry in required.entries) {
-    if (entry.value.trim().isEmpty) return '${entry.key} is required';
+    final (spoken: name, :value) = entry.value;
+    if (value.trim().isEmpty) {
+      return _missing(spoken: '$name is required', entry.key);
+    }
   }
 
   final duration = durationMinutes(draft);
   if (duration == null) {
-    return 'Start/end time must be valid HH:MM, with end after start';
+    return (
+      spoken: 'Start/end time must be valid HH:MM, with end after start',
+      word: 'Time',
+      detail: '${draft.startTime}–${draft.endTime}',
+      field: 'end_time',
+    );
   }
   // Accept bar carries the hidden leeway; the message advertises the round
   // number only.
   if (duration < kWorkoutDurationAcceptMinutes) {
-    return 'Session must be at least $kMinWorkoutDurationMinutes '
-        'minutes (currently ${duration.toStringAsFixed(0)})';
+    final current = duration.toStringAsFixed(0);
+    return (
+      spoken:
+          'Session must be at least $kMinWorkoutDurationMinutes '
+          'minutes (currently $current)',
+      word: 'Short',
+      detail: '$current/$kMinWorkoutDurationMinutes min',
+      field: 'end_time',
+    );
   }
 
   if (draft.rpe < kManualWorkoutRpeMin || draft.rpe > kManualWorkoutRpeMax) {
-    return 'RPE must be between $kManualWorkoutRpeMin '
-        'and $kManualWorkoutRpeMax';
+    return (
+      spoken:
+          'RPE must be between $kManualWorkoutRpeMin '
+          'and $kManualWorkoutRpeMax',
+      word: 'RPE',
+      detail: '$kManualWorkoutRpeMin–$kManualWorkoutRpeMax',
+      field: null,
+    );
   }
 
   final sportError = draft.sport == kSportTableTennis
@@ -61,48 +105,77 @@ String? validateManualWorkout(ManualWorkoutDraft draft) {
       : _validateOtherSport(draft);
   if (sportError != null) return sportError;
 
-  final reflections = <String, String>{
-    'What went well': draft.wentWell,
-    'What to improve': draft.toImprove,
-    'Overall feeling': draft.overallFeeling,
+  final reflections = <String, ({String spoken, String value})>{
+    'went_well': (spoken: 'What went well', value: draft.wentWell),
+    'to_improve': (spoken: 'What to improve', value: draft.toImprove),
+    'overall_feeling': (spoken: 'Overall feeling', value: draft.overallFeeling),
   };
   for (final entry in reflections.entries) {
-    final length = entry.value.trim().length;
+    final (spoken: name, :value) = entry.value;
+    final length = value.trim().length;
     if (length < kManualWorkoutReflectionMinChars) {
-      return '${entry.key} must be at least $kManualWorkoutReflectionMinChars '
-          'characters (currently $length)';
+      return (
+        spoken:
+            '$name must be at least $kManualWorkoutReflectionMinChars '
+            'characters (currently $length)',
+        word: 'Short',
+        detail: '$length/$kManualWorkoutReflectionMinChars',
+        field: entry.key,
+      );
     }
   }
-
   return null;
 }
 
-String? _validateTableTennis(ManualWorkoutDraft draft) {
-  final scores = <String, int>{
-    'Matches won': draft.matchesWon,
-    'Matches lost': draft.matchesLost,
-    'Sets won': draft.setsWon,
-    'Sets lost': draft.setsLost,
+ManualProblem? _validateTableTennis(ManualWorkoutDraft draft) {
+  final scores = <String, ({String spoken, int value})>{
+    'matches_won': (spoken: 'Matches won', value: draft.matchesWon),
+    'matches_lost': (spoken: 'Matches lost', value: draft.matchesLost),
+    'sets_won': (spoken: 'Sets won', value: draft.setsWon),
+    'sets_lost': (spoken: 'Sets lost', value: draft.setsLost),
   };
   for (final entry in scores.entries) {
-    if (entry.value < 0) return '${entry.key} cannot be negative';
+    final (spoken: name, :value) = entry.value;
+    if (value < 0) {
+      return (
+        spoken: '$name cannot be negative',
+        word: 'Negative',
+        detail: '$value',
+        field: entry.key,
+      );
+    }
   }
   if (draft.matchesWon + draft.matchesLost == 0) {
-    return 'Enter at least one match played (won + lost)';
+    return (
+      spoken: 'Enter at least one match played (won + lost)',
+      word: 'Matches',
+      detail: '0',
+      field: 'matches_won',
+    );
   }
-  if (draft.racket.trim().isEmpty) return 'Racket is required';
-  if (draft.balls.trim().isEmpty) return 'Balls are required';
+  if (draft.racket.trim().isEmpty) {
+    return _missing(spoken: 'Racket is required', 'racket');
+  }
+  if (draft.balls.trim().isEmpty) {
+    return _missing(spoken: 'Balls are required', 'balls');
+  }
   return null;
 }
 
-String? _validateOtherSport(ManualWorkoutDraft draft) {
+ManualProblem? _validateOtherSport(ManualWorkoutDraft draft) {
   if (draft.activityTypeOther.trim().isEmpty) {
-    return 'Activity type is required';
+    return _missing(spoken: 'Activity type is required', 'activity_type_other');
   }
   final length = draft.activityDetails.trim().length;
   if (length < kManualWorkoutDescriptionMinChars) {
-    return 'What was done must be at least '
-        '$kManualWorkoutDescriptionMinChars characters (currently $length)';
+    return (
+      spoken:
+          'What was done must be at least '
+          '$kManualWorkoutDescriptionMinChars characters (currently $length)',
+      word: 'Short',
+      detail: '$length/$kManualWorkoutDescriptionMinChars',
+      field: 'activity_details',
+    );
   }
   return null;
 }

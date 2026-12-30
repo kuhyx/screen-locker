@@ -2,7 +2,7 @@
 export const SHELL = `
 <main>
   <div class="banner is-danger error" role="alert" data-errors hidden></div>
-  <p class="muted" data-loading>Reading status…</p>
+  <p class="muted" data-loading>Loading…</p>
   <section class="card" aria-labelledby="now-heading" data-card="now" hidden>
     <h2 id="now-heading">Now</h2>
     <div data-slot></div>

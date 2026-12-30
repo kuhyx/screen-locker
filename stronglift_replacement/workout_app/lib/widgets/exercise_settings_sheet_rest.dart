@@ -13,16 +13,19 @@ class _RestRows extends StatelessWidget {
   final ExerciseState state;
   final ValueChanged<ExerciseState> onChanged;
 
-  _Stepper _stepper(String name, int value, ValueChanged<int> onChanged) =>
-      _Stepper(
-        name: name,
-        value: value,
-        min: kMinRestSecs,
-        max: kMaxRestSecs,
-        step: kRestStepSecs,
-        format: formatRest,
-        onChanged: onChanged,
-      );
+  _Stepper _stepper(
+    int value,
+    ValueChanged<int> onChanged, {
+    required String spoken,
+  }) => _Stepper(
+    name: spoken,
+    value: value,
+    min: kMinRestSecs,
+    max: kMaxRestSecs,
+    step: kRestStepSecs,
+    format: formatRest,
+    onChanged: onChanged,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +41,7 @@ class _RestRows extends StatelessWidget {
             Text('✓', style: style),
             const SizedBox(width: 8),
             _stepper(
-              'Success rest',
+              spoken: 'Success rest',
               state.restSuccessSecs,
               (v) => onChanged(state.copyWith(restSuccessSecs: v)),
             ),
@@ -46,7 +49,7 @@ class _RestRows extends StatelessWidget {
             Text('✗', style: style),
             const SizedBox(width: 8),
             _stepper(
-              'Fail rest',
+              spoken: 'Fail rest',
               state.restFailSecs,
               (v) => onChanged(state.copyWith(restFailSecs: v)),
             ),
@@ -63,7 +66,7 @@ class _RestRows extends StatelessWidget {
               Text('☀', style: style),
               const SizedBox(width: 8),
               _stepper(
-                'Warmup rest',
+                spoken: 'Warmup rest',
                 state.restWarmupSecs,
                 (v) => onChanged(state.copyWith(restWarmupSecs: v)),
               ),

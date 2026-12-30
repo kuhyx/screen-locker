@@ -61,7 +61,7 @@ void main() {
     expect(find.text('A  ·  2024-06-01'), findsWidgets);
   });
 
-  testWidgets('exercise picker shows "Total (all workouts)" initially', (
+  testWidgets('exercise picker shows "Total" initially', (
     tester,
   ) async {
     final json = jsonEncode({
@@ -79,7 +79,7 @@ void main() {
     });
     await seedSession(tester, json);
     await pumpHistory(tester, wrapHistory());
-    expect(iconLabeled('Total (all workouts)'), findsOneWidget);
+    expect(iconLabeled('Total'), findsOneWidget);
   });
 
   testWidgets('calendar prev/next month navigation works', (tester) async {

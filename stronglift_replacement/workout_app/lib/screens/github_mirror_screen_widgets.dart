@@ -5,9 +5,9 @@
 part of 'github_mirror_screen.dart';
 
 class _SyncStatusBadge extends StatelessWidget {
-  const _SyncStatusBadge({required this.text, required this.kind});
+  const _SyncStatusBadge({required this.spoken, required this.kind});
 
-  final String text;
+  final String spoken;
   final _SyncStatusKind kind;
 
   @override
@@ -15,7 +15,7 @@ class _SyncStatusBadge extends StatelessWidget {
     // textgate: the status sentence is spoken only; the pill shows the
     // state glyph in the state colour.
     return Semantics(
-      label: text,
+      label: spoken,
       excludeSemantics: true,
       child: Align(
         alignment: Alignment.centerLeft,
@@ -26,15 +26,41 @@ class _SyncStatusBadge extends StatelessWidget {
           ),
           _SyncStatusKind.success => AppPill.icon(
             Icons.check_circle,
-            label: text,
+            label: spoken,
             tone: AppPillTone.success,
           ),
           _SyncStatusKind.error => AppPill.icon(
             Icons.error,
-            label: text,
+            label: spoken,
             tone: AppPillTone.danger,
           ),
         },
+      ),
+    );
+  }
+}
+
+/// One word for what went wrong, then the live detail.
+class _SyncProblem extends StatelessWidget {
+  const _SyncProblem({required this.word, this.detail});
+
+  final String word;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            word,
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
+          ),
+          if (detail != null) SelectableText(detail!),
+        ],
       ),
     );
   }
@@ -142,13 +168,17 @@ class _DeviceCodeDialogState extends State<_DeviceCodeDialog> {
                 semanticsLabel: 'Waiting for authorization…',
               ),
             )
-          else
-            // textgate: the failure is spoken only.
+          else ...[
             Icon(
               Icons.error_outline,
               color: colorScheme.error,
               semanticLabel: _error,
             ),
+            // The icon speaks the failure; this is the painted half.
+            ExcludeSemantics(
+              child: _SyncProblem(word: 'Failed', detail: _error),
+            ),
+          ],
         ],
       ),
       actions: [

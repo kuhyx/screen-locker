@@ -94,7 +94,7 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
 
   String _sport = kSportTableTennis;
   double _rpe = 5;
-  String? _error;
+  ManualProblem? _error;
   bool _submitting = false;
   List<Map<String, dynamic>> _payloads = const [];
   Set<String> _tombstoned = const {};
@@ -182,18 +182,7 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
                   ..._detailFields(),
                   _section(),
                   ..._reflectionFields(),
-                  if (_error != null)
-                    // textgate: the refusal reason is spoken only; painted
-                    // as an error glyph.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Icon(
-                        Icons.error_outline,
-                        key: const Key('mw_error'),
-                        color: colorScheme.error,
-                        semanticLabel: _error,
-                      ),
-                    ),
+                  if (_error != null) _errorRow(_error!),
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: FilledButton(

@@ -36,7 +36,7 @@ part 'history_screen_planned.dart';
 part 'history_screen_runs.dart';
 part 'history_screen_tiles.dart';
 
-const _kTotal = 'Total (all workouts)';
+const _kTotal = 'Total';
 
 /// Screen showing workout history with per-exercise drill-down and charts.
 class HistoryScreen extends StatefulWidget {
@@ -160,19 +160,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
     ],
     const _SectionLabel(
       Icons.stacked_line_chart,
-      'TOTAL VOLUME (2-session rolling avg, kg)',
+      spoken: 'TOTAL VOLUME (2-session rolling avg, kg)',
     ),
     const SizedBox(height: 6),
     _WeightChart(points: _rollingAvg2(_totalVolumePoints(_rows))),
     const SizedBox(height: 16),
     _calendar(_allWorkoutDates(_rows, _syncedRows, _runs)),
     const SizedBox(height: 16),
-    const _SectionLabel(Icons.list, 'ALL SESSIONS'),
+    const _SectionLabel(Icons.list, spoken: 'ALL SESSIONS'),
     const SizedBox(height: 8),
     ..._rows.map((row) => _AllSessionTile(row: row, rollover: _rollover)),
     if (_syncedRows.isNotEmpty) ...[
       const SizedBox(height: 16),
-      const _SectionLabel(Icons.computer, 'SYNCED FROM PC'),
+      const _SectionLabel(Icons.computer, spoken: 'SYNCED FROM PC'),
       const SizedBox(height: 8),
       ..._syncedRows.map(
         (row) => _SyncedWorkoutTile(payload: row, rollover: _rollover),
@@ -185,14 +185,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
       _ProgressStatsCard(state: _selectedState!),
       const SizedBox(height: 12),
     ],
-    const _SectionLabel(Icons.show_chart, 'WEIGHT OVER TIME'),
+    const _SectionLabel(Icons.show_chart, spoken: 'WEIGHT OVER TIME'),
     const SizedBox(height: 6),
     _WeightChart(points: _exerciseWeightPoints(_rows, name)),
     const SizedBox(height: 16),
     _calendar(_exerciseDates(_rows, name)),
     const SizedBox(height: 16),
     // The picker above already names the exercise: a list glyph here.
-    _SectionLabel(Icons.list, name),
+    _SectionLabel(Icons.list, spoken: name),
     const SizedBox(height: 8),
     ..._sessionsForExercise(
       _rows,

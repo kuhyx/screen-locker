@@ -10,7 +10,7 @@ part of 'history_screen.dart';
 /// A section heading as a glyph (textgate: was an all-caps word heading;
 /// the words survive as [spoken], the glyph's semantic label).
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.icon, this.spoken);
+  const _SectionLabel(this.icon, {required this.spoken});
 
   final IconData icon;
   final String spoken;

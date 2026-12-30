@@ -17,7 +17,7 @@ extension _HistoryPlanned on _HistoryScreenState {
   /// when there are none.
   List<Widget> _plannedSection() => [
     if (_plannedRows.isNotEmpty) ...[
-      const _SectionLabel(Icons.event, 'PLANNED (not done yet)'),
+      const _SectionLabel(Icons.event, spoken: 'PLANNED (not done yet)'),
       const SizedBox(height: 8),
       ..._plannedRows.map(
         (row) => _PlannedWorkoutTile(
@@ -159,14 +159,17 @@ class _PlannedWorkoutTile extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Delete planned workout',
-            style: AppButton.tinted(AppButtonTone.danger),
-            icon: const Icon(
-              Icons.delete_outline,
-              semanticLabel: 'Delete planned workout',
+          AppTip(
+            word: 'Delete',
+            demo: AppDemo.remove,
+            child: IconButton(
+              style: AppButton.tinted(AppButtonTone.danger),
+              icon: const Icon(
+                Icons.delete_outline,
+                semanticLabel: 'Delete planned workout',
+              ),
+              onPressed: onDelete,
             ),
-            onPressed: onDelete,
           ),
         ],
       ),

@@ -1,4 +1,10 @@
-import { budgetHours, describeReason, formatAge, formatStamp } from './format'
+import {
+  budgetHours,
+  describeReason,
+  describeStage,
+  formatAge,
+  formatStamp,
+} from './format'
 import type {
   Decision,
   DecisionsPayload,
@@ -32,7 +38,7 @@ function styledRow(
   return row(label, el('span', classes, text))
 }
 
-/** The decision as it stands right now, in words rather than slugs. */
+/** The decision as it stands right now: one word per fact. */
 export function renderNow(slot: HTMLElement, status: StatusPayload): void {
   const {
     snapshot,
@@ -46,57 +52,36 @@ export function renderNow(slot: HTMLElement, status: StatusPayload): void {
     el(
       'p',
       `headline state-${state}`,
-      lock.fired ? 'Lock would fire' : 'No lock',
+      lock.fired ? '🔒 Locking' : '🔓 Open',
     ),
-    el('p', 'muted', lock.reason),
+    el('p', 'muted', describeStage(lock.stage)),
   ]
   if (lock.fired && queued !== null) {
     const holders = queued.blocked_by.join(', ')
     const minutes = String(Math.round(queued.elapsed_seconds / 60))
     nodes.push(
-      el(
-        'p',
-        'state-lock',
-        `A locker run has already decided to lock and is waiting for ${holders} to release the screen (${minutes} min so far). The screen is held by ${holders}, not unlocked.`,
-      ),
+      el('p', 'state-lock', `⏳ Queued: ${holders} · ${minutes} min`),
     )
   }
   if (lock.fired && queued === null && running === false) {
-    nodes.push(
-      el(
-        'p',
-        'state-lock',
-        'No locker run is in progress right now, so nothing is enforcing this. The next timer tick will start one.',
-      ),
-    )
+    nodes.push(el('p', 'state-lock', '⚠ Unenforced'))
   }
-  const counted = `${String(week.counted_count)}/${String(week.minimum)}`
-  const togo = week.remaining > 0 ? ` — ${String(week.remaining)} to go` : ''
   nodes.push(
-    row('This week', `${counted} workouts${togo}`),
-    row('Today', gaming.reason),
+    row('🏋 Week', `${String(week.counted_count)}/${String(week.minimum)}`),
     row(
-      'Gaming budget today',
+      '🎮 Gaming',
       el(
         'span',
         gaming.workout_today ? 'pill is-success' : 'pill is-danger',
         `${String(budgetHours(gaming.workout_today))}h`,
       ),
-      ' ',
-      el(
-        'span',
-        'muted',
-        gaming.workout_today
-          ? 'earned by a workout logged today'
-          : 'cut from 8h — no workout logged today',
-      ),
     ),
-    styledRow('Decision stage', 'muted', lock.stage),
   )
   if (lock.sources_degraded) {
-    nodes.push(
-      styledRow('Data sources', 'state-warn', 'degraded — some inputs unreadable'),
-    )
+    // The reason names each dark source; show that list, not the sentence.
+    const named = /Could not read: (.*?) —/.exec(lock.reason)?.[1]
+    nodes.push(el('p', 'state-warn', '⚠ Unread'))
+    if (named !== undefined) nodes.push(el('p', 'state-warn', named))
   }
   slot.replaceChildren(...nodes)
 }
@@ -112,41 +97,31 @@ export function renderNow(slot: HTMLElement, status: StatusPayload): void {
 export function renderHealth(slot: HTMLElement, health: HealthPayload): void {
   const nodes: Node[] = []
   if (!health.timers_checked) {
-    nodes.push(
-      el(
-        'p',
-        'state-warn',
-        'systemctl unavailable — arming was NOT checked. This is not a pass.',
-      ),
-    )
+    nodes.push(el('p', 'state-warn', '⚠ Unchecked'))
   }
   nodes.push(
-    styledRow(
-      'Enforcement',
+    el(
+      'p',
       health.armed ? 'state-ok' : 'state-lock',
-      health.armed ? 'armed' : 'NOT armed',
+      health.armed ? '🛡 Armed' : '⚠ Disarmed',
     ),
   )
   if (health.disarmed) {
-    nodes.push(
-      styledRow('Disarm marker', 'state-lock', `present at ${health.disarm_marker}`),
-    )
+    nodes.push(styledRow('⛔ Marker', 'state-lock', health.disarm_marker))
   }
   for (const timer of health.timers) {
+    let state = '✓'
+    if (!timer.armed) state = timer.enabled ? 'Unscheduled' : 'Disabled'
     nodes.push(
-      styledRow(
-        timer.name,
-        timer.armed ? 'state-ok' : 'state-lock',
-        timer.armed ? 'enabled and scheduled' : timer.describe,
-      ),
+      styledRow(timer.name, timer.armed ? 'state-ok' : 'state-lock', state),
     )
   }
   nodes.push(
-    styledRow('Workout log written', 'muted', `${formatAge(health.log_age_seconds)} ago`),
+    styledRow('📝 Log', 'muted', formatAge(health.log_age_seconds)),
     styledRow(
-      'Last decision recorded',
+      '⚖ Decision',
       'muted',
-      `${formatAge(health.last_decision_age_seconds)} ago`,
+      formatAge(health.last_decision_age_seconds),
     ),
   )
   slot.replaceChildren(...nodes)
@@ -158,13 +133,13 @@ function decisionRow(decision: Decision): HTMLTableRowElement {
     const last =
       decision.local_last_time ??
       formatStamp(decision.last_timestamp ?? decision.timestamp)
-    when.append(el('div', 'muted', `×${String(decision.repeat_count)}, last ${last}`))
+    when.append(el('div', 'muted', `×${String(decision.repeat_count)} · ${last}`))
   }
-  let outcome = decision.locked ? 'locked' : 'no lock'
+  let outcome = decision.locked ? 'locked' : 'open'
   if (decision.locked === null) outcome = '—'
   const why = el('td', null, describeReason(decision.reason))
   if (decision.also !== undefined && decision.also !== '') {
-    why.append(el('div', 'muted', `also: ${decision.also}`))
+    why.append(el('div', 'muted', `+ ${describeReason(decision.also)}`))
   }
   const week =
     decision.weekly_count === undefined
@@ -194,7 +169,7 @@ export function renderWhy(slot: HTMLElement, decisions: DecisionsPayload): void 
     th.scope = 'col'
     header.append(th)
   }
-  const shown = `Showing ${String(decisions.returned)} of ${String(decisions.total)} recorded decisions, newest first.`
+  const shown = `${String(decisions.returned)}/${String(decisions.total)}`
   slot.replaceChildren(
     el('p', 'muted', shown),
     el(

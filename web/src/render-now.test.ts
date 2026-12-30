@@ -23,13 +23,11 @@ function withLock(over: Partial<StatusPayload['snapshot']['lock_explanation']>) 
 }
 
 describe('renderNow', () => {
-  it('shows the cut budget and says why when no workout was logged', () => {
+  it('shows the cut budget when no workout was logged', () => {
     const view = show(makeStatus())
-    expect(view.getByText('No lock')).toBeInTheDocument()
-    expect(view.getByText('6h')).toBeInTheDocument()
-    expect(
-      view.getByText('cut from 8h — no workout logged today'),
-    ).toBeInTheDocument()
+    expect(view.getByText('🔓 Open')).toBeInTheDocument()
+    expect(view.getByText('Scheduled')).toBeInTheDocument()
+    expect(view.getByText('6h')).toHaveClass('is-danger')
   })
 
   it('shows the earned budget once a workout is logged', () => {
@@ -42,10 +40,7 @@ describe('renderNow', () => {
         },
       }),
     )
-    expect(view.getByText('8h')).toBeInTheDocument()
-    expect(
-      view.getByText('earned by a workout logged today'),
-    ).toBeInTheDocument()
+    expect(view.getByText('8h')).toHaveClass('is-success')
   })
 
   it('says the lock would fire when it would', () => {
@@ -57,39 +52,38 @@ describe('renderNow', () => {
       }),
       compliance_state: 'lock',
     })
-    expect(view.getByText('Lock would fire')).toHaveClass('state-lock')
+    expect(view.getByText('🔒 Locking')).toHaveClass('state-lock')
+    expect(view.getByText('Due')).toBeInTheDocument()
   })
 
-  it('counts down the remaining workouts', () => {
-    const view = show(makeStatus())
-    expect(view.getByText(/3\/5 workouts — 2 to go/)).toBeInTheDocument()
+  it('shows the week against its minimum', () => {
+    expect(show(makeStatus()).getByText('3/5')).toBeInTheDocument()
   })
 
-  it('drops the countdown once the week is met', () => {
-    const base = makeStatus()
-    const view = show({
-      ...base,
-      snapshot: {
-        ...base.snapshot,
-        week: { ...base.snapshot.week, counted_count: 5, remaining: 0 },
-      },
-    })
-    expect(view.getByText(/5\/5 workouts$/)).toBeInTheDocument()
+  it('flags degraded sources and names them', () => {
+    const view = show(
+      withLock({
+        sources_degraded: true,
+        reason: 'Due. Could not read: firebase (timeout) — a workout there.',
+      }),
+    )
+    expect(view.getByText('⚠ Unread')).toBeInTheDocument()
+    expect(view.getByText('firebase (timeout)')).toBeInTheDocument()
   })
 
-  it('flags degraded sources rather than rendering a confident answer', () => {
+  it('still flags degraded sources when the reason names none', () => {
     const view = show(withLock({ sources_degraded: true }))
-    expect(view.getByText(/degraded/)).toBeInTheDocument()
+    expect(view.getByText('⚠ Unread')).toBeInTheDocument()
   })
 
   it('renders markup-looking text as text, never as HTML', () => {
-    const view = show(withLock({ reason: '<img src=x onerror=alert(1)>' }))
+    const view = show(withLock({ stage: '<img src=x onerror=alert(1)>' }))
     expect(view.getByText('<img src=x onerror=alert(1)>')).toBeInTheDocument()
     expect(document.querySelector('img')).toBeNull()
   })
 
   /**
-   * "Lock would fire" is a statement about the decision, not about whether
+   * "Locking" is a statement about the decision, not about whether
    * anything is enforcing it. On 2026-08-30 the page said exactly that while
    * the machine had just rebooted and no locker process existed.
    */
@@ -109,33 +103,31 @@ describe('renderNow', () => {
         locker_running: true,
       }),
     )
-    expect(view.getByText(/waiting for/)).toBeInTheDocument()
-    expect(view.getByText(/179 min so far/)).toBeInTheDocument()
-    expect(view.getByText(/not unlocked/)).toBeInTheDocument()
+    expect(view.getByText('⏳ Queued: wake_alarm · 179 min')).toBeInTheDocument()
   })
 
   it('says when nothing is enforcing a lock it says would fire', () => {
     const view = show(firing({ locker_running: false }))
     expect(
-      view.getByText(/No locker run is in progress right now/),
+      view.getByText(/Unenforced/),
     ).toBeInTheDocument()
   })
 
   it('stays quiet when a run is up and unblocked', () => {
     const view = show(firing({ locker_running: true }))
-    expect(view.queryByText(/No locker run is in progress/)).toBeNull()
-    expect(view.queryByText(/waiting for/)).toBeNull()
+    expect(view.queryByText(/Unenforced/)).toBeNull()
+    expect(view.queryByText(/Queued/)).toBeNull()
   })
 
   it('says nothing about enforcement when no lock is due', () => {
     const view = show(makeStatus({ locker_running: false }))
-    expect(view.queryByText(/No locker run is in progress/)).toBeNull()
+    expect(view.queryByText(/Unenforced/)).toBeNull()
   })
 
   it('replaces the previous render instead of appending', () => {
     const slot = makeSlot()
     renderNow(slot, makeStatus())
     renderNow(slot, makeStatus())
-    expect(within(slot).getAllByText('No lock')).toHaveLength(1)
+    expect(within(slot).getAllByText('🔓 Open')).toHaveLength(1)
   })
 })

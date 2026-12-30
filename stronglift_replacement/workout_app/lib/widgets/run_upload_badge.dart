@@ -38,17 +38,20 @@ class RunUploadBadge extends StatelessWidget {
           UploadHealth.notConfigured => scheme.error,
           UploadHealth.sandbox => scheme.onSurfaceVariant,
         };
-        return IconButton(
-          key: const Key('run_upload_badge'),
-          onPressed: () => unawaited(uploader.uploadPending()),
-          tooltip: 'Upload runs',
-          icon: Badge(
-            isLabelVisible: s.pending > 0,
-            label: Text('${s.pending}', key: const Key('run_upload_pending')),
-            child: Icon(
-              uploadBadgeIcon(s.health),
-              color: color,
-              semanticLabel: s.health.name,
+        return AppTip(
+          word: 'Upload',
+          demo: AppDemo.upload,
+          child: IconButton(
+            key: const Key('run_upload_badge'),
+            onPressed: () => unawaited(uploader.uploadPending()),
+            icon: Badge(
+              isLabelVisible: s.pending > 0,
+              label: Text('${s.pending}', key: const Key('run_upload_pending')),
+              child: Icon(
+                uploadBadgeIcon(s.health),
+                color: color,
+                semanticLabel: s.health.name,
+              ),
             ),
           ),
         );

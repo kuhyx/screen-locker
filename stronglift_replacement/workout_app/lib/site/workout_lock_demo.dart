@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:workout_app/site/demo_rules.dart';
 import 'package:workout_app/site/lock_demo_shell.dart';
@@ -18,15 +19,18 @@ class LockDemoButton extends StatelessWidget {
   const LockDemoButton({super.key});
 
   @override
-  Widget build(BuildContext context) => FloatingActionButton(
-    tooltip: 'Lock demo',
-    onPressed: () => unawaited(
-      showLockDemo(
-        context,
-        builder: (_, unlock) => DemoWorkoutTask(onUnlock: unlock),
+  Widget build(BuildContext context) => AppTip(
+    word: 'Lock',
+    demo: AppDemo.lock,
+    child: FloatingActionButton(
+      onPressed: () => unawaited(
+        showLockDemo(
+          context,
+          builder: (_, unlock) => DemoWorkoutTask(onUnlock: unlock),
+        ),
       ),
+      child: const Icon(Icons.lock, semanticLabel: 'Lock demo'),
     ),
-    child: const Icon(Icons.lock, semanticLabel: 'Lock demo'),
   );
 }
 

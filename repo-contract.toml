@@ -10,3 +10,27 @@ kind = "tool"
 build = "stronglift_replacement/workout_app/scripts/build_site_app.sh"
 dist = "stronglift_replacement/workout_app/build/site"
 limits = "No GPS run tracking, manual sport log, sync or PC lock. The rest timer needs the tab left open. The history on a first visit is invented."
+
+[one_word]
+names = ["Screen Locker", "OpenStreetMap contributors"]
+content = [
+    "screen_locker/_gate_share.py",
+    "screen_locker/_manual_workout_types.py",
+    "screen_locker/_sick.py",
+    "screen_locker/_source_health.py",
+    "screen_locker/_startup_checks.py",
+    "stronglift_replacement/workout_app/lib/screens/workout_screen_breaks.dart",
+    "stronglift_replacement/workout_app/lib/screens/workout_screen_intents.dart",
+    "stronglift_replacement/workout_app/lib/screens/workout_screen_taps.dart",
+    "stronglift_replacement/workout_app/lib/screens/workout_screen_target.dart",
+    "stronglift_replacement/workout_app/lib/services/progression_sync_service_pull.dart",
+    "stronglift_replacement/workout_app/lib/services/run_recorder_fixes.dart",
+    "stronglift_replacement/workout_app/lib/services/run_recorder_persist.dart",
+    "stronglift_replacement/workout_app/lib/services/storage_service_deload.dart",
+    "stronglift_replacement/workout_app/lib/services/storage_service_gap_backfill.dart",
+    "stronglift_replacement/workout_app/lib/services/storage_service_runs.dart",
+    "stronglift_replacement/workout_app/lib/services/storage_service_sandbox.dart",
+    "stronglift_replacement/workout_app/lib/services/storage_service_schema.dart",
+    "stronglift_replacement/workout_app/lib/services/workout_sync_service_local.dart",
+]
+reason = "these files paint no word: they hold log, ledger, SQL, commit and seed data texts that no screen shows"

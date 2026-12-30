@@ -44,11 +44,11 @@ describe('startPage', () => {
       expect(screen.getByRole('heading', { name: 'Health' })).toBeVisible()
       expect(screen.getByRole('heading', { name: 'Why' })).toBeVisible()
     })
-    expect(screen.getByText('No lock')).toBeVisible()
-    expect(screen.getByText('armed')).toBeVisible()
-    expect(screen.getByText('Skipped — weekly minimum already met')).toBeVisible()
+    expect(screen.getByText('🔓 Open')).toBeVisible()
+    expect(screen.getByText('🛡 Armed')).toBeVisible()
+    expect(screen.getByText('Weekly', { selector: 'td' })).toBeVisible()
     expect(screen.queryByRole('alert')).toBeNull()
-    expect(screen.getByText('Reading status…')).not.toBeVisible()
+    expect(screen.getByText('Loading…')).not.toBeVisible()
     stop()
   })
 
@@ -62,7 +62,7 @@ describe('startPage', () => {
   it('shows a loading line before the first status arrives', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)))
     const stop = startPage()
-    expect(screen.getByText('Reading status…')).toBeVisible()
+    expect(screen.getByText('Loading…')).toBeVisible()
     expect(screen.queryByRole('heading', { name: 'Now' })).toBeNull()
     stop()
   })
@@ -76,7 +76,7 @@ describe('startPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toBeVisible()
     })
-    expect(screen.getByRole('alert')).toHaveTextContent('API returned 503')
+    expect(screen.getByRole('alert')).toHaveTextContent('HTTP 503')
     stop()
   })
 

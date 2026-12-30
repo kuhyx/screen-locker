@@ -60,7 +60,7 @@ extension _ManualWorkoutActions on _ManualWorkoutScreenState {
       initialDate: _date.isBefore(today) ? today : _date,
       firstDate: today,
       lastDate: today.add(const Duration(days: kManualWorkoutMaxDaysAhead)),
-      helpText: 'Workout date',
+      helpText: 'Date',
     );
     if (picked == null || !mounted) return;
     SandboxLog.event('manual date picked', {'date': dayKey(picked)});
@@ -74,16 +74,28 @@ extension _ManualWorkoutActions on _ManualWorkoutScreenState {
   ///
   /// Re-checked at submit because the clock moves: a form opened at 23:58
   /// with "today" selected is dated yesterday by the time it is sent.
-  String? _dateError() {
+  ManualProblem? _dateError() {
     final today = _today();
     if (_date.isBefore(today)) {
-      return 'The workout date ${dayKey(_date)} is in the past — pick '
-          'today or a day ahead.';
+      return (
+        spoken:
+            'The workout date ${dayKey(_date)} is in the past — pick '
+            'today or a day ahead.',
+        word: 'Past',
+        detail: dayKey(_date),
+        field: 'date',
+      );
     }
     final last = today.add(const Duration(days: kManualWorkoutMaxDaysAhead));
     if (_date.isAfter(last)) {
-      return 'A workout can be planned at most $kManualWorkoutMaxDaysAhead '
-          'days ahead.';
+      return (
+        spoken:
+            'A workout can be planned at most $kManualWorkoutMaxDaysAhead '
+            'days ahead.',
+        word: 'Far',
+        detail: '≤ +$kManualWorkoutMaxDaysAhead',
+        field: 'date',
+      );
     }
     return null;
   }
@@ -93,18 +105,24 @@ extension _ManualWorkoutActions on _ManualWorkoutScreenState {
     final date = dayKey(_date);
     final recordId = manualSyncRecordId(date, draft.startTime);
     final error =
-        validateManualWorkout(draft) ??
+        manualWorkoutProblem(draft) ??
         _dateError() ??
         // A deleted record's id stays deleted forever (tombstones are
         // sticky), so re-logging the same date and start time would vanish
         // on every device. Refuse it here, where the user can still act.
         (_tombstoned.contains(recordId)
-            ? 'A workout at ${draft.startTime.trim()} on $date was deleted '
-                  'earlier and cannot be logged again — use a different '
-                  'start time.'
+            ? (
+                spoken:
+                    'A workout at ${draft.startTime.trim()} on $date was '
+                    'deleted earlier and cannot be logged again — use a '
+                    'different start time.',
+                word: 'Deleted',
+                detail: '$date ${draft.startTime.trim()}',
+                field: 'start_time',
+              )
             : null);
     if (error != null) {
-      SandboxLog.event('manual submit refused', {'reason': error});
+      SandboxLog.event('manual submit refused', {'reason': error.spoken});
       _applyState(() => _error = error);
       return;
     }
@@ -126,7 +144,12 @@ extension _ManualWorkoutActions on _ManualWorkoutScreenState {
       // logged. Stay on the filled form and say why, so it can be retried.
       _applyState(() {
         _submitting = false;
-        _error = 'Not saved — ${result.reason}';
+        _error = (
+          spoken: 'Not saved — ${result.reason}',
+          word: 'Unsaved',
+          detail: result.reason,
+          field: null,
+        );
       });
       return;
     }

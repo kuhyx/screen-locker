@@ -7,7 +7,7 @@ part of 'settings_screen.dart';
 /// A section heading as a glyph (textgate: was an all-caps word; the word
 /// survives as [spoken], the glyph's semantic label).
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.icon, this.spoken);
+  const _SectionHeader(this.icon, {required this.spoken});
 
   final IconData icon;
   final String spoken;

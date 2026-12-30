@@ -111,8 +111,8 @@ class _Stepper extends StatelessWidget {
     );
   }
 
-  Widget _btn(String label, IconData icon, int? next) => _StepButton(
-    label: label,
+  Widget _btn(String spoken, IconData icon, int? next) => _StepButton(
+    spoken: spoken,
     icon: icon,
     onTap: next == null ? null : () => onChanged(next),
   );
@@ -121,13 +121,13 @@ class _Stepper extends StatelessWidget {
 /// One `-` / `+` button; disabled when [onTap] is null.
 class _StepButton extends StatelessWidget {
   const _StepButton({
-    required this.label,
+    required this.spoken,
     required this.icon,
     required this.onTap,
   });
 
   /// Semantic name, as `android_ui` and screen readers see it.
-  final String label;
+  final String spoken;
   final IconData icon;
   final VoidCallback? onTap;
 
@@ -135,7 +135,7 @@ class _StepButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     container: true,
     button: true,
-    label: label,
+    label: spoken,
     excludeSemantics: true,
     child: OutlinedButton(onPressed: onTap, child: Icon(icon)),
   );

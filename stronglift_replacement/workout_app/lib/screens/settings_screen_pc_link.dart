@@ -62,12 +62,6 @@ class _PcLinkSectionState extends State<_PcLinkSection> {
     );
   }
 
-  static String _pairedSemanticsLabel(bool? paired) => switch (paired) {
-    null => 'PC paired: checking…',
-    true => 'PC paired ✓',
-    false => 'PC paired ✗ — run scripts/pair_phone.sh on the PC',
-  };
-
   @override
   Widget build(BuildContext context) {
     final status = Theme.of(context).extension<AppStatusColors>()!;
@@ -76,7 +70,7 @@ class _PcLinkSectionState extends State<_PcLinkSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // textgate: the explanation sentence under the heading is gone.
-        const _SectionHeader(Icons.computer, 'PC LINK'),
+        const _SectionHeader(Icons.computer, spoken: 'PC LINK'),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [
@@ -117,7 +111,11 @@ class _PcLinkSectionState extends State<_PcLinkSection> {
             key: const Key('pc-paired'),
             size: 20,
             color: paired ?? false ? status.success : status.warning,
-            semanticLabel: _pairedSemanticsLabel(paired),
+            semanticLabel: switch (paired) {
+              null => 'PC paired: checking…',
+              true => 'PC paired ✓',
+              false => 'PC paired ✗ — run scripts/pair_phone.sh on the PC',
+            },
           ),
         ),
         if (_status case final s?) ...[

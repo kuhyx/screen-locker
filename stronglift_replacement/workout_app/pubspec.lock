@@ -223,11 +223,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.7.6"
-      resolved-ref: "0bb4f3dacc7086d82742e3152b2b9e36231b516c"
+      ref: "design_system-v0.9.1"
+      resolved-ref: afe9c00fcd531e985f934c64374fb46e460d2e85
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.7.6"
+    version: "0.9.1"
   dev_build:
     dependency: transitive
     description:
@@ -240,10 +240,10 @@ packages:
     dependency: "direct main"
     description:
       name: dio
-      sha256: "852ec3b48cc431ac04fff978413c541502b67ffc3e26921e74e3d994694192c1"
+      sha256: "3db13cc43fac8a1c83bab6e6a66772115f9c764395e83bf034df5f84913deecd"
       url: "https://pub.dev"
     source: hosted
-    version: "5.11.1"
+    version: "5.12.0"
   dio_cache_interceptor:
     dependency: "direct main"
     description:
@@ -669,11 +669,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.3"
-      resolved-ref: "46ac1d04b1e998db9ad943555963ef6161b740b1"
+      ref: "kuhy-credit-v0.4.7"
+      resolved-ref: "8469863d4188c8807eb04bbda53c3d2e61ef3630"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.3"
+    version: "0.4.7"
   latlong2:
     dependency: "direct main"
     description:
@@ -934,11 +934,11 @@ packages:
     dependency: "direct main"
     description:
       path: platform_location
-      ref: "platform_location-v0.1.2"
-      resolved-ref: cfa4d4f8c8786f26da617dcef53bf340c6a8fa06
+      ref: "platform_location-v0.3.0"
+      resolved-ref: "71c15a5bb352efa0789a1c6c49df2bf8d779ea2f"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.1.2"
+    version: "0.3.0"
   plugin_platform_interface:
     dependency: transitive
     description:
@@ -1373,10 +1373,10 @@ packages:
     dependency: transitive
     description:
       name: web
-      sha256: "868d88a33d8a87b18ffc05f9f030ba328ffefba92d6c127917a2ba740f9cfe4a"
+      sha256: e119e82ac4795c7925103b7cf3768191f33941b99e7ccffbd6c645201d9f606b
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.1"
+    version: "1.1.2"
   win32:
     dependency: transitive
     description:

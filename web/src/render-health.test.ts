@@ -14,22 +14,22 @@ function show(over: Partial<HealthPayload> = {}) {
 describe('renderHealth', () => {
   it('reports an armed locker', () => {
     const view = show()
-    expect(view.getByText('armed')).toHaveClass('state-ok')
-    expect(view.getByText('enabled and scheduled')).toBeInTheDocument()
+    expect(view.getByText('🛡 Armed')).toHaveClass('state-ok')
+    expect(view.getByText('✓')).toBeInTheDocument()
   })
 
   it('says an unchecked arming state is NOT a pass', () => {
     const view = show({ timers_checked: false, timers: [], armed: false })
-    expect(view.getByText(/This is not a pass/)).toBeInTheDocument()
+    expect(view.getByText(/Unchecked/)).toBeInTheDocument()
   })
 
   it('shows the disarm marker when enforcement is switched off', () => {
     const view = show({ disarmed: true, armed: false })
-    expect(view.getByText(/present at/)).toBeInTheDocument()
-    expect(view.getByText('NOT armed')).toHaveClass('state-lock')
+    expect(view.getByText(/DISARMED$/)).toBeInTheDocument()
+    expect(view.getByText('⚠ Disarmed')).toHaveClass('state-lock')
   })
 
-  it('shows a disarmed timer with its own reason', () => {
+  it('shows a disabled timer as such', () => {
     const view = show({
       armed: false,
       timers: [
@@ -42,20 +42,33 @@ describe('renderHealth', () => {
         },
       ],
     })
-    expect(
-      view.getByText('DISARMED workout-locker.timer: not enabled'),
-    ).toBeInTheDocument()
+    expect(view.getByText('Disabled')).toBeInTheDocument()
+  })
+
+  it('tells an enabled but unscheduled timer apart', () => {
+    const view = show({
+      timers: [
+        {
+          name: 'workout-locker.timer',
+          enabled: true,
+          scheduled: false,
+          armed: false,
+          describe: 'DISARMED workout-locker.timer: not scheduled',
+        },
+      ],
+    })
+    expect(view.getByText('Unscheduled')).toBeInTheDocument()
   })
 
   it('renders unknown ages rather than hiding them', () => {
     const view = show({ log_age_seconds: null, last_decision_age_seconds: null })
-    expect(view.getAllByText('unknown ago')).toHaveLength(2)
+    expect(view.getAllByText('unknown')).toHaveLength(2)
   })
 
   it('formats known ages', () => {
     const view = show()
-    expect(view.getByText('1h ago')).toBeInTheDocument()
-    expect(view.getByText('2m ago')).toBeInTheDocument()
+    expect(view.getByText('1h')).toBeInTheDocument()
+    expect(view.getByText('2m')).toBeInTheDocument()
   })
 })
 
@@ -63,10 +76,10 @@ describe('renderErrors', () => {
   it('shows each distinct message once and unhides the slot', () => {
     const slot = makeSlot()
     slot.hidden = true
-    renderErrors(slot, ['boom', 'boom', 'API returned 503 Unavailable'])
+    renderErrors(slot, ['boom', 'boom', 'HTTP 503 Unavailable'])
     expect(slot.hidden).toBe(false)
     expect(within(slot).getAllByText('boom')).toHaveLength(1)
-    expect(slot).toHaveTextContent('API returned 503 Unavailable')
+    expect(slot).toHaveTextContent('HTTP 503 Unavailable')
   })
 
   it('hides and empties the slot once everything recovers', () => {

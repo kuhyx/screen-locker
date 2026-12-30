@@ -104,8 +104,10 @@ extension StorageServiceBackup on StorageService {
   /// would let a pull silently revert a reset the user just performed.
   Future<bool> looksFreshlyInstalled() async {
     final hasHistory =
-        (await _db.rawQuery('SELECT COUNT(*) AS c FROM workout_history'))
-            .first['c'] as int? ??
+        (await _db.rawQuery(
+              'SELECT COUNT(*) AS c FROM workout_history',
+            )).first['c']
+            as int? ??
         0;
     if (hasHistory > 0) return false;
     return await _getSetting('last_workout_type') == null;
@@ -157,10 +159,8 @@ extension StorageServiceBackup on StorageService {
   }
 
   /// Records that a sync just succeeded.
-  Future<void> markSyncedNow([DateTime? at]) => _setSetting(
-    _lastSyncedAtKey,
-    (at ?? DateTime.now()).toIso8601String(),
-  );
+  Future<void> markSyncedNow([DateTime? at]) =>
+      _setSetting(_lastSyncedAtKey, (at ?? DateTime.now()).toIso8601String());
 
   static const _lastSyncedAtKey = 'last_synced_at';
 
@@ -183,24 +183,26 @@ extension StorageServiceBackup on StorageService {
     }
 
     await _db.transaction((txn) async {
-      for (final row in (backup['exercise_state'] as List? ?? [])
-          .cast<Map<String, dynamic>>()) {
+      for (final row
+          in (backup['exercise_state'] as List? ?? [])
+              .cast<Map<String, dynamic>>()) {
         await txn.insert(
           'exercise_state',
           row,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
-      for (final row in (backup['workout_history'] as List? ?? [])
-          .cast<Map<String, dynamic>>()) {
+      for (final row
+          in (backup['workout_history'] as List? ?? [])
+              .cast<Map<String, dynamic>>()) {
         await txn.insert(
           'workout_history',
           row,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
       }
-      for (final row in (backup['settings'] as List? ?? [])
-          .cast<Map<String, dynamic>>()) {
+      for (final row
+          in (backup['settings'] as List? ?? []).cast<Map<String, dynamic>>()) {
         await txn.insert(
           'settings',
           row,
@@ -209,8 +211,9 @@ extension StorageServiceBackup on StorageService {
       }
       // Absent from backups written before schema v7; `?? []` keeps those
       // restorable, they just bring no deload log with them.
-      for (final row in (backup['progression_events'] as List? ?? [])
-          .cast<Map<String, dynamic>>()) {
+      for (final row
+          in (backup['progression_events'] as List? ?? [])
+              .cast<Map<String, dynamic>>()) {
         await txn.insert(
           'progression_events',
           row,
