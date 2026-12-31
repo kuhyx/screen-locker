@@ -185,7 +185,7 @@ class _ExerciseSettingsSheetState extends State<ExerciseSettingsSheet> {
               ),
             ),
             const SizedBox(height: 4),
-            SwitchListTile(
+            CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               // Was 'Warmup set'; the sun matches the warmup rest row.
               title: const Align(

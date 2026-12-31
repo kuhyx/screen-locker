@@ -41,7 +41,7 @@ Future<void> _reveal(WidgetTester tester) async {
   await tester.pump();
 }
 
-Finder get _switch => buttonLabeled<SwitchListTile>('Sound');
+Finder get _switch => buttonLabeled<CheckboxListTile>('Sound');
 
 void main() {
   setUpAll(() {
@@ -58,7 +58,7 @@ void main() {
   testWidgets('sound ships on', (tester) async {
     await _pump(tester);
     await _reveal(tester);
-    expect(tester.widget<SwitchListTile>(_switch).value, isTrue);
+    expect(tester.widget<CheckboxListTile>(_switch).value, isTrue);
   });
 
   testWidgets('flipping it off is stored and survives a restart', (
@@ -71,7 +71,7 @@ void main() {
       await realWork();
     });
     await tester.pump();
-    expect(tester.widget<SwitchListTile>(_switch).value, isFalse);
+    expect(tester.widget<CheckboxListTile>(_switch).value, isFalse);
     expect(
       await tester.runAsync(() => StorageService.instance.getSoundEnabled()),
       isFalse,
@@ -81,7 +81,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await _pump(tester);
     await _reveal(tester);
-    expect(tester.widget<SwitchListTile>(_switch).value, isFalse);
+    expect(tester.widget<CheckboxListTile>(_switch).value, isFalse);
   });
 
   testWidgets('and back on again', (tester) async {
@@ -90,7 +90,7 @@ void main() {
     );
     await _pump(tester);
     await _reveal(tester);
-    expect(tester.widget<SwitchListTile>(_switch).value, isFalse);
+    expect(tester.widget<CheckboxListTile>(_switch).value, isFalse);
     await tester.runAsync(() async {
       await tester.tap(_switch);
       await realWork();

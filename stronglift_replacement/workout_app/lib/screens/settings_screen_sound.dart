@@ -20,9 +20,9 @@ class _SoundSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppCard(
       padding: EdgeInsets.zero,
-      child: SwitchListTile(
+      child: CheckboxListTile(
         value: enabled,
-        onChanged: onChanged,
+        onChanged: (on) => onChanged(on!),
         title: const Icon(Icons.volume_up, size: 20, semanticLabel: 'Sound'),
       ),
     );

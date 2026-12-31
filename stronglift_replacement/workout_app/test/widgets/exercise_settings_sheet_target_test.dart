@@ -113,7 +113,7 @@ void main() {
   testWidgets('another setting keeps the lowered target', (tester) async {
     await pump(tester);
     await tap(tester, 'Target reps down');
-    await tester.tap(find.byType(Switch));
+    await tester.tap(find.byType(Checkbox));
     await tester.pump();
     expect(edits.single.reps, 23);
     expect(edits.single.weight, 15);

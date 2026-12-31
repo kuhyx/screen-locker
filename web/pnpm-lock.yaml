@@ -186,11 +186,11 @@ importers:
   .:
     dependencies:
       '@kuhyx/kuhy-credit':
-        specifier: github:kuhyx/utils#kuhy-credit-v0.4.13&path:kuhy_credit/web
-        version: https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7#path:kuhy_credit/web
+        specifier: github:kuhyx/utils#kuhy-credit-v0.4.14&path:kuhy_credit/web
+        version: https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89#path:kuhy_credit/web
       '@kuhyx/web-ui':
-        specifier: github:kuhyx/utils#web_ui-v0.13.0&path:/web_ui
-        version: https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7#path:/web_ui(astro@7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(yaml@2.9.1))
+        specifier: github:kuhyx/utils#web_ui-v0.14.0&path:/web_ui
+        version: https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89#path:/web_ui(astro@7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(yaml@2.9.1))
       astro:
         specifier: 7.5.5
         version: 7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(yaml@2.9.1)
@@ -847,14 +847,14 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7#path:kuhy_credit/web':
-    resolution: {gitHosted: true, integrity: sha512-+zY/XKa650CppCzGELClXBImqKuXsU+TgFJQXKOp1RFYYp7OVErw7NazdI5tUO/6RL2Sf4rUWK5Jk9P4AU8Xzg==, path: kuhy_credit/web, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7}
+  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89#path:kuhy_credit/web':
+    resolution: {gitHosted: true, integrity: sha512-pGrJ4fYXqjr55ZthRFVkvi60FIs63eAWqix0yOGypBDtNYc9F0OvwkQo2Vad3LEF3O8PtDy8F6+ZnJG4bkvVCg==, path: kuhy_credit/web, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89}
     version: 0.4.8
     engines: {node: '>=24', pnpm: '>=10'}
 
-  '@kuhyx/web-ui@https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7#path:/web_ui':
-    resolution: {gitHosted: true, integrity: sha512-+zY/XKa650CppCzGELClXBImqKuXsU+TgFJQXKOp1RFYYp7OVErw7NazdI5tUO/6RL2Sf4rUWK5Jk9P4AU8Xzg==, path: /web_ui, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7}
-    version: 0.13.0
+  '@kuhyx/web-ui@https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89#path:/web_ui':
+    resolution: {gitHosted: true, integrity: sha512-pGrJ4fYXqjr55ZthRFVkvi60FIs63eAWqix0yOGypBDtNYc9F0OvwkQo2Vad3LEF3O8PtDy8F6+ZnJG4bkvVCg==, path: /web_ui, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89}
+    version: 0.14.0
     engines: {node: '>=24', pnpm: '>=10'}
     peerDependencies:
       astro: 7.5.5
@@ -3371,9 +3371,9 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7#path:kuhy_credit/web': {}
+  '@kuhyx/kuhy-credit@https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89#path:kuhy_credit/web': {}
 
-  '@kuhyx/web-ui@https://codeload.github.com/kuhyx/utils/tar.gz/13c54e556305cd3ab0331017c1e6d0553d6309f7#path:/web_ui(astro@7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(yaml@2.9.1))':
+  '@kuhyx/web-ui@https://codeload.github.com/kuhyx/utils/tar.gz/913319a9b10f1abae989eb554199ecca70178e89#path:/web_ui(astro@7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(yaml@2.9.1))':
     dependencies:
       astro: 7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(yaml@2.9.1)
 
