@@ -32,9 +32,7 @@ void main() {
         failThreshold: 2,
       );
       final before = await _svc.getExerciseState(name);
-      await _svc.applyProgression(
-        succeededExercises: {name: true},
-      );
+      await _svc.applyProgression(succeededExercises: {name: true});
       final after = await _svc.getExerciseState(name);
       expect(after!.successStreak, (before!.successStreak + 1));
     });
@@ -47,9 +45,7 @@ void main() {
         failThreshold: 2,
       );
       final before = await _svc.getExerciseState(name);
-      await _svc.applyProgression(
-        succeededExercises: {name: true},
-      );
+      await _svc.applyProgression(succeededExercises: {name: true});
       final after = await _svc.getExerciseState(name);
       // Weight should increase (if below maxWeight) or reps increase
       if (before!.weight < before.maxWeight) {
@@ -67,9 +63,7 @@ void main() {
         failThreshold: 3,
       );
       final before = await _svc.getExerciseState(name);
-      await _svc.applyProgression(
-        succeededExercises: {name: false},
-      );
+      await _svc.applyProgression(succeededExercises: {name: false});
       final after = await _svc.getExerciseState(name);
       expect(after!.failStreak, (before!.failStreak + 1));
     });
@@ -82,17 +76,13 @@ void main() {
         failThreshold: 1,
       );
       final before = await _svc.getExerciseState(name);
-      await _svc.applyProgression(
-        succeededExercises: {name: false},
-      );
+      await _svc.applyProgression(succeededExercises: {name: false});
       final after = await _svc.getExerciseState(name);
       expect(after!.weight, lessThanOrEqualTo(before!.weight));
     });
 
     test('skips unknown exercise gracefully', () async {
-      await _svc.applyProgression(
-        succeededExercises: {'Ghost Exercise': true},
-      );
+      await _svc.applyProgression(succeededExercises: {'Ghost Exercise': true});
       // No exception thrown — that's the test.
     });
   });

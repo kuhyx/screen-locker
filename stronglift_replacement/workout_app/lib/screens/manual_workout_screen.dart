@@ -141,15 +141,13 @@ class _ManualWorkoutScreenState extends State<ManualWorkoutScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final budget = _budget;
     final exhausted = budget.exhausted;
-    return Scaffold(
-      appBar: AppBar(
-        // textgate: was "Log Manual Workout".
-        title: const Icon(Icons.edit_note, semanticLabel: 'Log Manual Workout'),
-      ),
+    return AppPage(
+      // textgate: was "Log Manual Workout".
+      name: 'Log Manual Workout',
       body: !_budgetLoaded
           ? const Center(child: AppProgress())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).add(AppPage.room),
               children: [
                 // Above the exhausted branch on purpose: a full window around
                 // today must not stop the user picking a free day later on.

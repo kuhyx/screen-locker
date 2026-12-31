@@ -86,8 +86,16 @@ void main() {
       const c = SyncStatus(state: SyncState.synced, reason: 'x');
       expect(a, isNot(b));
       expect(a, isNot(c));
-      expect(a, isNot(const SyncStatus(state: SyncState.failed, reason: 'x',
-          age: Duration(seconds: 1))));
+      expect(
+        a,
+        isNot(
+          const SyncStatus(
+            state: SyncState.failed,
+            reason: 'x',
+            age: Duration(seconds: 1),
+          ),
+        ),
+      );
     });
 
     test('toString names the state and reason', () {

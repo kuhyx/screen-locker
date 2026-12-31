@@ -222,15 +222,13 @@ class _GitHubMirrorScreenState extends State<GitHubMirrorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        // textgate: was "Advanced sync (GitHub)".
-        title: const Icon(Icons.code, semanticLabel: 'Advanced sync (GitHub)'),
-      ),
+    return AppPage(
+      // textgate: was "Advanced sync (GitHub)".
+      name: 'Advanced sync (GitHub)',
       body: _loading
           ? const Center(child: AppProgress())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).add(AppPage.room),
               children: [
                 // textgate: the explanation sentence above is gone.
                 if (_syncStatus != null) ...[

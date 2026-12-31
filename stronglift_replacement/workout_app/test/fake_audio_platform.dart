@@ -40,11 +40,8 @@ class _FakeAudioplayersPlatform extends AudioplayersPlatformInterface {
   final _controllers = <String, StreamController<AudioEvent>>{};
   final _lastSource = <String, String>{};
 
-  StreamController<AudioEvent> _controllerFor(String playerId) =>
-      _controllers.putIfAbsent(
-        playerId,
-        () => StreamController<AudioEvent>.broadcast(),
-      );
+  StreamController<AudioEvent> _controllerFor(String playerId) => _controllers
+      .putIfAbsent(playerId, () => StreamController<AudioEvent>.broadcast());
 
   @override
   Future<void> create(String playerId) async {}
@@ -98,10 +95,7 @@ class _FakeAudioplayersPlatform extends AudioplayersPlatformInterface {
   Future<void> setVolume(String playerId, double volume) async {}
 
   @override
-  Future<void> setReleaseMode(
-    String playerId,
-    ReleaseMode releaseMode,
-  ) async {}
+  Future<void> setReleaseMode(String playerId, ReleaseMode releaseMode) async {}
 
   @override
   Future<void> setPlaybackRate(String playerId, double playbackRate) async {}
@@ -115,9 +109,9 @@ class _FakeAudioplayersPlatform extends AudioplayersPlatformInterface {
   }) async {
     _lastSource[playerId] = url;
     recorder.sources.add(url);
-    _controllerFor(
-      playerId,
-    ).add(const AudioEvent(eventType: AudioEventType.prepared, isPrepared: true));
+    _controllerFor(playerId).add(
+      const AudioEvent(eventType: AudioEventType.prepared, isPrepared: true),
+    );
   }
 
   @override
@@ -126,9 +120,9 @@ class _FakeAudioplayersPlatform extends AudioplayersPlatformInterface {
     Uint8List bytes, {
     String? mimeType,
   }) async {
-    _controllerFor(
-      playerId,
-    ).add(const AudioEvent(eventType: AudioEventType.prepared, isPrepared: true));
+    _controllerFor(playerId).add(
+      const AudioEvent(eventType: AudioEventType.prepared, isPrepared: true),
+    );
   }
 
   @override

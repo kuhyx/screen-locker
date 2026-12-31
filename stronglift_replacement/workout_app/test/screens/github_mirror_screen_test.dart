@@ -85,7 +85,7 @@ void main() {
     });
     await tester.pump();
 
-    expect(iconLabeled('Advanced sync (GitHub)'), findsOneWidget);
+    expect(semanticsLabeled('Advanced sync (GitHub)'), findsOneWidget);
     expect(iconLabeled('Connect GitHub'), findsOneWidget);
   });
 

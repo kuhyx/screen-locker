@@ -48,9 +48,10 @@ void main() {
   });
 
   test('an imported run covers the day too', () {
-    final out = withoutLocalRuns([
-      _pc('2026-11-09'),
-    ], [_run(noon, source: RunSource.runnerupImport)]);
+    final out = withoutLocalRuns(
+      [_pc('2026-11-09')],
+      [_run(noon, source: RunSource.runnerupImport)],
+    );
     expect(out, isEmpty);
   });
 

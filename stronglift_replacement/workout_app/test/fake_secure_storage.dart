@@ -12,9 +12,7 @@ void installFakeSecureStorage({
   Map<String, String>? initial,
   bool throwing = false,
 }) {
-  const channel = MethodChannel(
-    'plugins.it_nomads.com/flutter_secure_storage',
-  );
+  const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
   final store = <String, String>{...?initial};
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;

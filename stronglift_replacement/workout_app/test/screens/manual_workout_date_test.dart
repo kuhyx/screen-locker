@@ -122,7 +122,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(sync.pushed, isNotNull);
       expect(iconLabeled('Not saved — push failed: 500'), findsOneWidget);
-      expect(iconLabeled('Log Manual Workout'), findsOneWidget);
+      expect(semanticsLabeled('Log Manual Workout'), findsOneWidget);
       final submit = tester.widget<FilledButton>(
         buttonLabeled<FilledButton>('SUBMIT'),
       );

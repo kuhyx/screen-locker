@@ -9,7 +9,10 @@ DateTime _d(int day) => DateTime(2026, 11, day, 18);
 void main() {
   group('gapCalendarDays', () {
     test('counts calendar days, not 24 h blocks', () {
-      expect(gapCalendarDays(DateTime(2026, 11, 1, 23), DateTime(2026, 11, 8, 1)), 7);
+      expect(
+        gapCalendarDays(DateTime(2026, 11, 1, 23), DateTime(2026, 11, 8, 1)),
+        7,
+      );
       expect(gapCalendarDays(_d(8), _d(8)), 0);
     });
   });

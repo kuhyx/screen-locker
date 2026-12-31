@@ -139,7 +139,10 @@ void main() {
         hlc: Hlc.newTick('phone'),
       );
       expect(record.id, 'manual:2026-07-13T18:00');
-      expect(record.fields['payload']!.$1, buildSyncPayload(wireDraft, _wireDate));
+      expect(
+        record.fields['payload']!.$1,
+        buildSyncPayload(wireDraft, _wireDate),
+      );
     });
 
     // NOTE: comparing a Dart constant to a Dart literal only catches a local
@@ -241,7 +244,10 @@ void main() {
     });
 
     test('requires a long-enough description', () {
-      expect(validateManualWorkout(_other(activityDetails: 'short')), isNotNull);
+      expect(
+        validateManualWorkout(_other(activityDetails: 'short')),
+        isNotNull,
+      );
     });
   });
 }

@@ -221,6 +221,12 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(iconLabeled('SYNCED FROM PC'), findsOneWidget);
+    // The heading may sit at the very bottom edge: bring its first row up too.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('synced-2026-07-13-Run')),
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const ValueKey('synced-2026-07-13-Run')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('synced-2026-07-13-Manual')),

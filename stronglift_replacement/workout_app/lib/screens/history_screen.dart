@@ -114,10 +114,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final allNames = [_kTotal, ..._exerciseNames];
     final isTotal = _selected == _kTotal;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Icon(Icons.timeline, size: 20, semanticLabel: 'Progress'),
-      ),
+    return AppPage(
+      name: 'Progress',
       body: _loading
           ? const Center(child: AppProgress())
           // Synced and planned entries count too: a phone with no local
@@ -128,7 +126,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 _runs.isEmpty
           ? const _EmptyHistory()
           : ListView(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(12).add(AppPage.room),
               children: [
                 _ExercisePicker(
                   names: allNames,

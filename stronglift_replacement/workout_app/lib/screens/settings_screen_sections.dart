@@ -156,41 +156,22 @@ class _OfflineBackupSection extends StatelessWidget {
   }
 }
 
-/// App bar for the settings screen, with the Reset-defaults action.
+/// The settings page actions: the import badge and Reset defaults.
 ///
 /// Reset is disabled while [loading] so it cannot fire against half-read
-/// state — the same `_loading ? null : ...` the original `build()` used.
-class _SettingsAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const _SettingsAppBar({required this.loading, required this.onReset});
-
-  /// Whether settings are still being read; disables Reset while true.
-  final bool loading;
-
-  /// Invoked when the user taps Reset defaults.
-  final VoidCallback onReset;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
-
-  @override
-  Widget build(BuildContext context) {
-    return AppBar(
-      title: const Icon(Icons.settings, size: 20, semanticLabel: 'Settings'),
-      actions: [
-        const RunnerUpImportBadge(),
-        AppTip(
-          word: 'Reset',
-          demo: AppDemo.undo,
-          child: IconButton(
-            onPressed: loading ? null : onReset,
-            style: AppButton.tinted(AppButtonTone.danger),
-            icon: const Icon(
-              Icons.restart_alt,
-              semanticLabel: 'Reset defaults',
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
+/// state.
+List<Widget> _settingsActions({
+  required bool loading,
+  required VoidCallback onReset,
+}) => [
+  const RunnerUpImportBadge(),
+  AppTip(
+    word: 'Reset',
+    demo: AppDemo.undo,
+    child: IconButton(
+      onPressed: loading ? null : onReset,
+      style: AppButton.tinted(AppButtonTone.danger),
+      icon: const Icon(Icons.restart_alt, semanticLabel: 'Reset defaults'),
+    ),
+  ),
+];

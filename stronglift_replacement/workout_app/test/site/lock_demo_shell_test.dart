@@ -23,12 +23,12 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('the close button always leaves', (tester) async {
+  testWidgets('the back button always leaves', (tester) async {
     await _open(tester);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('task'), findsNothing);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('Esc leaves', (tester) async {
     await _open(tester);
@@ -48,10 +48,10 @@ void main() {
     expect(find.text('open'), findsOneWidget);
   });
 
-  testWidgets('a close during the delay pops one page only', (tester) async {
+  testWidgets('a back during the delay pops one page only', (tester) async {
     await _open(tester);
     await tester.tap(find.text('task'));
-    await tester.tap(find.byTooltip('Close'));
+    await tester.binding.handlePopRoute();
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('open'), findsOneWidget);

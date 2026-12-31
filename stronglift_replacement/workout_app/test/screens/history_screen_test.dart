@@ -32,7 +32,7 @@ void main() {
 
   testWidgets('shows Progress app bar', (tester) async {
     await pumpHistory(tester, wrapHistory());
-    expect(iconLabeled('Progress'), findsOneWidget);
+    expect(semanticsLabeled('Progress'), findsOneWidget);
   });
 
   testWidgets('shows "No workouts yet." when history is empty', (tester) async {
@@ -61,9 +61,7 @@ void main() {
     expect(find.text('A  ·  2024-06-01'), findsWidgets);
   });
 
-  testWidgets('exercise picker shows "Total" initially', (
-    tester,
-  ) async {
+  testWidgets('exercise picker shows "Total" initially', (tester) async {
     final json = jsonEncode({
       'exercises': [
         {

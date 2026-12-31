@@ -52,17 +52,19 @@ void main() {
     expect(Sandbox.packageName, 'com.kuhy.slot3');
   });
 
-  test('an older MainActivity without packageName means the daily build',
-      () async {
-    answer((call) {
-      if (call.method == 'packageName') {
-        throw MissingPluginException();
-      }
-      return false;
-    });
-    await Sandbox.init();
-    expect(Sandbox.packageName, kDailyPackage);
-  });
+  test(
+    'an older MainActivity without packageName means the daily build',
+    () async {
+      answer((call) {
+        if (call.method == 'packageName') {
+          throw MissingPluginException();
+        }
+        return false;
+      });
+      await Sandbox.init();
+      expect(Sandbox.packageName, kDailyPackage);
+    },
+  );
 
   test('no channel at all means the daily build', () async {
     answer(null);

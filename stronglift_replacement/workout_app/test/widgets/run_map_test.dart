@@ -62,9 +62,7 @@ void main() {
       final camera = _camera(tester);
       final area = Offset.zero & const Size(400, 600);
       for (final p in track.points) {
-        final at = camera.latLngToScreenOffset(
-          LatLng(p.latitude, p.longitude),
-        );
+        final at = camera.latLngToScreenOffset(LatLng(p.latitude, p.longitude));
         expect(area.contains(at), isTrue, reason: '$at is off screen');
       }
     });

@@ -7,7 +7,6 @@ import 'package:workout_app/services/storage_service.dart';
 
 StorageService get _svc => StorageService.instance;
 
-
 void main() {
   setUpAll(() {
     sqfliteFfiInit();
@@ -78,9 +77,7 @@ void main() {
       );
       await _svc.setExerciseReps(name, reps);
       await _svc.setExerciseWeight(name, 10);
-      await _svc.applyProgression(
-        succeededExercises: {name: success},
-      );
+      await _svc.applyProgression(succeededExercises: {name: success});
       return (await _svc.getExerciseState(name))!;
     }
 

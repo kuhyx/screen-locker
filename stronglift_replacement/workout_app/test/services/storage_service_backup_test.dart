@@ -33,9 +33,7 @@ void main() {
     // Default success threshold is 3 — three straight successes trigger a
     // progression, which at the cap increments reps instead of weight.
     for (var i = 0; i < 3; i++) {
-      await _svc.applyProgression(
-        succeededExercises: {name: true},
-      );
+      await _svc.applyProgression(succeededExercises: {name: true});
     }
 
     final st = (await _svc.getExerciseState(name))!;

@@ -41,7 +41,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.history));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(iconLabeled('Progress'), findsOneWidget);
+    expect(semanticsLabeled('Progress'), findsOneWidget);
   });
 
   testWidgets('settings icon navigates to settings screen', (tester) async {
@@ -87,7 +87,7 @@ void main() {
     await tester.tap(find.byIcon(Icons.edit_note));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(iconLabeled('Log Manual Workout'), findsOneWidget);
+    expect(semanticsLabeled('Log Manual Workout'), findsOneWidget);
   });
 
   testWidgets('starting a workout navigates to the workout screen', (

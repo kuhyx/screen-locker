@@ -14,7 +14,7 @@ void main() {
       tester,
       ManualWorkoutScreen(syncService: FakeManualSync(), clock: fixedManualNow),
     );
-    expect(iconLabeled('Log Manual Workout'), findsOneWidget);
+    expect(semanticsLabeled('Log Manual Workout'), findsOneWidget);
     expect(iconLabeled('SUBMIT'), findsOneWidget);
     expect(find.text('0/2 ⋅ W    0/10 ⋅ 30d'), findsOneWidget);
     expect(find.text('2026-07-13  +0'), findsOneWidget);

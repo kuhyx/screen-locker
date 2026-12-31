@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('shows Settings app bar', (tester) async {
     await _pump(tester, _wrap());
-    expect(iconLabeled('Settings'), findsOneWidget);
+    expect(semanticsLabeled('Settings'), findsOneWidget);
   });
 
   // kuhy, 2026-11-21: the shared credit logo goes in every app; this app has

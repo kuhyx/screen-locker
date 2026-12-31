@@ -103,28 +103,33 @@ void main() {
     expect(applied.map((i) => i.seq), [1, 2]);
   });
 
-  test('commits lastApplied per intent, so a crash mid-drain resumes',
-      () async {
-    for (var i = 0; i < 3; i++) {
-      await queue.enqueue(
-        kind: BreakIntentKind.done,
-        exIdx: 0,
-        setIdx: i,
-        now: now,
+  test(
+    'commits lastApplied per intent, so a crash mid-drain resumes',
+    () async {
+      for (var i = 0; i < 3; i++) {
+        await queue.enqueue(
+          kind: BreakIntentKind.done,
+          exIdx: 0,
+          setIdx: i,
+          now: now,
+        );
+      }
+      // Blow up on the second one, as a process death would.
+      await expectLater(
+        queue.drain((intent) async {
+          if (intent.seq == 2) throw StateError('killed mid-drain');
+        }),
+        throwsStateError,
       );
-    }
-    // Blow up on the second one, as a process death would.
-    await expectLater(
-      queue.drain((intent) async {
-        if (intent.seq == 2) throw StateError('killed mid-drain');
-      }),
-      throwsStateError,
-    );
-    expect(store.ints[BreakIntentQueue.lastAppliedKey], 1);
+      expect(store.ints[BreakIntentQueue.lastAppliedKey], 1);
 
-    final applied = await drainCollecting();
-    expect(applied.map((i) => i.seq), [2, 3], reason: 'resumes, never replays');
-  });
+      final applied = await drainCollecting();
+      expect(applied.map((i) => i.seq), [
+        2,
+        3,
+      ], reason: 'resumes, never replays');
+    },
+  );
 
   test('skips an unreadable entry without losing the ones behind it', () async {
     await queue.enqueue(
@@ -156,31 +161,33 @@ void main() {
     expect(BreakIntent.tryDecode(entries.first)!.seq, 4);
   });
 
-  test('a nudge arriving mid-drain schedules one more pass, not a nested one',
-      () async {
-    await queue.enqueue(
-      kind: BreakIntentKind.done,
-      exIdx: 0,
-      setIdx: 0,
-      now: now,
-    );
-    final applied = <int>[];
-    var reentered = false;
-    await queue.drain((intent) async {
-      applied.add(intent.seq);
-      if (reentered) return;
-      reentered = true;
-      // Arrives while the first drain is still running.
+  test(
+    'a nudge arriving mid-drain schedules one more pass, not a nested one',
+    () async {
       await queue.enqueue(
-        kind: BreakIntentKind.minusRep,
+        kind: BreakIntentKind.done,
         exIdx: 0,
         setIdx: 0,
         now: now,
       );
-      await queue.drain((i) async => applied.add(i.seq));
-    });
-    expect(applied, [1, 2], reason: 'each press applied exactly once');
-  });
+      final applied = <int>[];
+      var reentered = false;
+      await queue.drain((intent) async {
+        applied.add(intent.seq);
+        if (reentered) return;
+        reentered = true;
+        // Arrives while the first drain is still running.
+        await queue.enqueue(
+          kind: BreakIntentKind.minusRep,
+          exIdx: 0,
+          setIdx: 0,
+          now: now,
+        );
+        await queue.drain((i) async => applied.add(i.seq));
+      });
+      expect(applied, [1, 2], reason: 'each press applied exactly once');
+    },
+  );
 
   test('an empty queue drains without touching lastApplied', () async {
     expect(await drainCollecting(), isEmpty);

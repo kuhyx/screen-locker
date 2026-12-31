@@ -160,9 +160,7 @@ void main() {
     test(
       'applyProgression',
       () => expectStamped(
-        () => _svc.applyProgression(
-          succeededExercises: {name: true},
-        ),
+        () => _svc.applyProgression(succeededExercises: {name: true}),
       ),
     );
     test('settings writes', () async {

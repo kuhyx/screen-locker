@@ -106,9 +106,15 @@ void main() {
   test('no channel (desktop): said once, then not asked again', () async {
     installFakeSecureStorage();
     // No handler: the call raises MissingPluginException.
-    expect(await PcPairing.absorbPending(), 'no pairing channel on this platform');
+    expect(
+      await PcPairing.absorbPending(),
+      'no pairing channel on this platform',
+    );
     parked(null);
-    expect(await PcPairing.absorbPending(), 'no pairing channel on this platform');
+    expect(
+      await PcPairing.absorbPending(),
+      'no pairing channel on this platform',
+    );
     expect(calls, isEmpty);
   });
 

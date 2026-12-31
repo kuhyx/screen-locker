@@ -1,11 +1,12 @@
 /// A closable full-page stand-in for a lock screen, for public browser builds.
 ///
-/// It locks nothing: the close button and Esc always leave. No imports from
+/// It locks nothing: back and Esc always leave. No imports from
 /// this app, so other apps can copy the file as it is.
 library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,37 +67,34 @@ class _LockDemoPageState extends State<_LockDemoPage> {
       bindings: {const SingleActivator(LogicalKeyboardKey.escape): _close},
       child: Focus(
         autofocus: true,
-        child: Scaffold(
+        child: AppPage(
+          name: 'Lock demo',
           body: SafeArea(
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const SizedBox(width: 48, height: 48),
-                    Expanded(
-                      child: Icon(
-                        open ? Icons.lock_open : Icons.lock,
-                        size: 32,
-                        semanticLabel: open ? 'Unlocked' : 'Locked',
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: 'Close',
-                      icon: const Icon(Icons.close, semanticLabel: 'Close'),
-                      onPressed: _close,
-                    ),
-                  ],
-                ),
-                Expanded(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 520),
-                      child: widget.builder(context, _unlock),
+            top: false,
+            child: Padding(
+              // The back button of a browser lies in this strip.
+              padding: AppPage.room,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.md),
+                    child: Icon(
+                      open ? Icons.lock_open : Icons.lock,
+                      size: 32,
+                      semanticLabel: open ? 'Unlocked' : 'Locked',
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: widget.builder(context, _unlock),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -25,15 +25,20 @@ void main() {
     test('expires exactly at the deadline, not a tick later', () {
       final clock = BreakClock.startingAt(start, 60);
       final end = start.add(const Duration(seconds: 60));
-      expect(clock.expiredAt(end.subtract(const Duration(microseconds: 1))),
-          isFalse);
+      expect(
+        clock.expiredAt(end.subtract(const Duration(microseconds: 1))),
+        isFalse,
+      );
       expect(clock.expiredAt(end), isTrue);
     });
 
     test('reports how late it is, and zero while still running', () {
       final clock = BreakClock.startingAt(start, 60);
       expect(clock.secondsOverdueAt(start.add(const Duration(seconds: 30))), 0);
-      expect(clock.secondsOverdueAt(start.add(const Duration(seconds: 105))), 45);
+      expect(
+        clock.secondsOverdueAt(start.add(const Duration(seconds: 105))),
+        45,
+      );
     });
 
     test('withDuration re-cuts from the original start, not from now', () {

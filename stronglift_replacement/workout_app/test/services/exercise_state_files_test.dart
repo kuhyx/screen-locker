@@ -79,7 +79,10 @@ void main() {
       final files = ExerciseStateFiles(restoreDir: () async => tmp);
       final r = await files.importRestoreFile();
       expect(r.rows, 1);
-      expect((await StorageService.instance.getExerciseState(lift))!.weight, 12.5);
+      expect(
+        (await StorageService.instance.getExerciseState(lift))!.weight,
+        12.5,
+      );
       expect(File(p.join(tmp.path, kRestoreFileName)).existsSync(), isFalse);
       expect((await files.importRestoreFile()).rows, 0);
     });

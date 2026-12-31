@@ -13,8 +13,8 @@ void main() {
   late PrefsBreakIntentStore store;
 
   setUp(() {
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync
-        .empty();
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     store = PrefsBreakIntentStore();
   });
 

@@ -19,7 +19,8 @@ void main() {
   setUp(() {
     original = debugPrint;
     printed.clear();
-    debugPrint = (String? message, {int? wrapWidth}) => printed.add(message ?? '');
+    debugPrint = (String? message, {int? wrapWidth}) =>
+        printed.add(message ?? '');
     Sandbox.enabled = false;
     Sandbox.restSecs = Sandbox.defaultRestSecs;
   });
@@ -41,16 +42,19 @@ void main() {
     expect(Sandbox.enabled, isFalse);
   });
 
-  test('init falls back to the environment where there is no channel', () async {
-    answer(null);
-    await Sandbox.init({Sandbox.envVar: '1'});
-    expect(Sandbox.enabled, isTrue);
-    expect(printed.single, contains('WORKOUT_SANDBOX=1: sandbox'));
+  test(
+    'init falls back to the environment where there is no channel',
+    () async {
+      answer(null);
+      await Sandbox.init({Sandbox.envVar: '1'});
+      expect(Sandbox.enabled, isTrue);
+      expect(printed.single, contains('WORKOUT_SANDBOX=1: sandbox'));
 
-    await Sandbox.init({});
-    expect(Sandbox.enabled, isFalse);
-    expect(printed.last, contains('unset: daily build'));
-  });
+      await Sandbox.init({});
+      expect(Sandbox.enabled, isFalse);
+      expect(printed.last, contains('unset: daily build'));
+    },
+  );
 
   test('init reads the real environment by default', () async {
     answer(null);
@@ -61,13 +65,19 @@ void main() {
 
   test('rest and label pass through for the daily build', () {
     expect(Sandbox.rest(180), 180);
-    expect(Sandbox.restLabel('Rest (3 min — well done!)'), 'Rest (3 min — well done!)');
+    expect(
+      Sandbox.restLabel('Rest (3 min — well done!)'),
+      'Rest (3 min — well done!)',
+    );
   });
 
   test('rest and label are overridden in the sandbox', () {
     Sandbox.enabled = true;
     Sandbox.restSecs = 9;
     expect(Sandbox.rest(180), 9);
-    expect(Sandbox.restLabel('Rest (3 min — well done!)'), 'Rest (9 s — sandbox)');
+    expect(
+      Sandbox.restLabel('Rest (3 min — well done!)'),
+      'Rest (9 s — sandbox)',
+    );
   });
 }

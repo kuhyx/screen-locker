@@ -54,8 +54,7 @@ void main() {
     expect(BreakServiceStartResult.unsupported.serviceRunning, isFalse);
 
     expect(
-      BreakServiceStartResult.startedWithoutNotification
-          .needsPermissionWarning,
+      BreakServiceStartResult.startedWithoutNotification.needsPermissionWarning,
       isTrue,
     );
     for (final other in [

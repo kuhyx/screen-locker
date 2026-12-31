@@ -160,7 +160,7 @@ void main() {
       await tester.tap(iconLabeled('Sync settings'));
       await tester.pumpAndSettle();
 
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
 
       expect(pulled, isTrue);

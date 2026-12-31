@@ -27,9 +27,10 @@ void main() {
   });
 
   test('a MAIN + INFO filter keeps the package launchable by intent', () {
-    final filters = RegExp(r'<intent-filter>(.*?)</intent-filter>', dotAll: true)
-        .allMatches(manifest)
-        .map((m) => m.group(1)!);
+    final filters = RegExp(
+      r'<intent-filter>(.*?)</intent-filter>',
+      dotAll: true,
+    ).allMatches(manifest).map((m) => m.group(1)!);
     expect(
       filters.where(
         (f) =>

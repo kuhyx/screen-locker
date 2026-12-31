@@ -32,15 +32,18 @@ void main() {
     expect(provider.supportsCancelLoading, isTrue);
   });
 
-  test('every open is a fresh cached provider (TileLayer disposes it)', () async {
-    final dir = installFakePathProvider();
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final first = await openOsmTileProvider();
-    final second = await openOsmTileProvider();
-    expect(first, isA<CachedTileProvider>());
-    expect(second, isA<CachedTileProvider>());
-    expect(identical(second, first), isFalse);
-  });
+  test(
+    'every open is a fresh cached provider (TileLayer disposes it)',
+    () async {
+      final dir = installFakePathProvider();
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final first = await openOsmTileProvider();
+      final second = await openOsmTileProvider();
+      expect(first, isA<CachedTileProvider>());
+      expect(second, isA<CachedTileProvider>());
+      expect(identical(second, first), isFalse);
+    },
+  );
 
   test('without a cache dir: network provider and a warning', () async {
     PathProviderPlatform.instance = _NoCacheDir();

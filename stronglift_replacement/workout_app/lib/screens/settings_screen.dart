@@ -195,15 +195,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: _SettingsAppBar(
+    return AppPage(
+      name: 'Settings',
+      actions: _settingsActions(
         loading: _loading,
         onReset: () => unawaited(_resetToDefaults()),
       ),
       body: _loading
           ? const Center(child: AppProgress())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16).add(AppPage.room),
               children: [
                 _WeightsSection(
                   orderedNames: _orderedNames,

@@ -118,7 +118,10 @@ void main() {
     final stamp = (await storage.getExerciseState('Situp'))!.lastDeloadedAt!;
     await markSynced();
     await sync.pushProgression();
-    expect(_payload(store, 'Situp')['last_deloaded_at'], stamp.toIso8601String());
+    expect(
+      _payload(store, 'Situp')['last_deloaded_at'],
+      stamp.toIso8601String(),
+    );
 
     StorageService.resetForTesting();
     await StorageService.init();

@@ -162,57 +162,56 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        // textgate: no title (was "Workout Tracker"); the app is the app.
-        actions: [
-          if (!siteApp) ...[
-            IconButton(
-              key: const Key('home_run'),
-              tooltip: 'Run',
-              icon: const Icon(Icons.directions_run, semanticLabel: 'run'),
-              onPressed: _openRun,
-            ),
-            AppTip(
-              word: 'Log',
-              demo: AppDemo.add,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.edit_note,
-                  semanticLabel: 'Log manual workout',
-                ),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const ManualWorkoutScreen(),
-                  ),
+    return AppPage(
+      // textgate: no title is painted; the name is only spoken.
+      name: 'Workout Tracker',
+      actions: [
+        if (!siteApp) ...[
+          IconButton(
+            key: const Key('home_run'),
+            tooltip: 'Run',
+            icon: const Icon(Icons.directions_run, semanticLabel: 'run'),
+            onPressed: _openRun,
+          ),
+          AppTip(
+            word: 'Log',
+            demo: AppDemo.add,
+            child: IconButton(
+              icon: const Icon(
+                Icons.edit_note,
+                semanticLabel: 'Log manual workout',
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const ManualWorkoutScreen(),
                 ),
               ),
             ),
-          ],
-          IconButton(
-            tooltip: 'History',
-            icon: const Icon(Icons.history, semanticLabel: 'History'),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const HistoryScreen()),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Settings',
-            icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
-            onPressed: () async {
-              await Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
-              );
-              unawaited(_load());
-            },
           ),
         ],
-      ),
+        IconButton(
+          tooltip: 'History',
+          icon: const Icon(Icons.history, semanticLabel: 'History'),
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const HistoryScreen()),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Settings',
+          icon: const Icon(Icons.settings, semanticLabel: 'Settings'),
+          onPressed: () async {
+            await Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+            );
+            unawaited(_load());
+          },
+        ),
+      ],
       floatingActionButton: siteLockDemoButton,
       body: _loading
           ? const Center(child: AppProgress())
-          : Padding(
-              padding: const EdgeInsets.all(24),
+          : SingleChildScrollView(
+              padding: const EdgeInsets.all(24).add(AppPage.room),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

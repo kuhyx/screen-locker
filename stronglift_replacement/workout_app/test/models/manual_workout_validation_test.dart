@@ -116,7 +116,9 @@ void main() {
     });
 
     test('strips whitespace from fields', () {
-      final entry = buildEntry(_tt(locationName: '  Solec  ', racket: '  pro '));
+      final entry = buildEntry(
+        _tt(locationName: '  Solec  ', racket: '  pro '),
+      );
       expect(entry['location_name'], 'Solec');
       expect(entry['racket'], 'pro');
     });

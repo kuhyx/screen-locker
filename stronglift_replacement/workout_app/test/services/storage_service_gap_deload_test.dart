@@ -162,10 +162,7 @@ void main() {
         writeExport: (json) async {
           // The export must hold the PRE-cut weights.
           final rows = (jsonDecode(json) as Map)['exercise_state'] as List;
-          expect(
-            rows.firstWhere((r) => r['name'] == lift)['weight'],
-            25,
-          );
+          expect(rows.firstWhere((r) => r['name'] == lift)['weight'], 25);
           exports.add(json);
         },
       );
