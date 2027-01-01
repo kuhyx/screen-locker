@@ -27,8 +27,10 @@ fi
 
 full=0
 tests=()
+packages=()
 for f in "${CHANGED[@]}"; do
     case "$f" in
+        packages/*/*) f="${f#packages/}"; packages+=("${f%%/*}") ;;
         */conftest.py | conftest.py | pyproject.toml | requirements*.txt | pytest.ini | setup.cfg) full=1 ;;
         *.py)
             base="$(basename "$f" .py)"
@@ -42,6 +44,11 @@ for f in "${CHANGED[@]}"; do
             ;;
     esac
 done
+
+# The Dart packages under packages/: each changed one runs its whole suite.
+while IFS= read -r package; do
+    [[ -z "$package" ]] || (cd "packages/$package" && dart test --reporter=compact)
+done < <(printf '%s\n' "${packages[@]}" | sort -u)
 
 if [[ $full -eq 0 && ${#CHANGED[@]} -eq 0 ]]; then echo "no changes vs HEAD: nothing to test"; exit 0; fi
 if [[ $full -eq 0 && ${#tests[@]} -gt 0 ]]; then pytest_run -q --tb=short "${tests[@]}"; exit $?; fi

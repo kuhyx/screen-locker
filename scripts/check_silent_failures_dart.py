@@ -13,6 +13,7 @@ what happened somewhere a human will actually see. In Dart that means
 * ``rethrow`` / ``throw`` (the failure is someone else's problem), or
 * ``log(...)`` from ``dart:developer`` -- the release-safe channel, and the one
   the sync services already use at ``level: 1000``, or
+* ``warn(...)`` -- the ``GateLog`` of ``packages/``: a line in the journal;
 * ``debugPrint(...)`` -- accepted because this codebase uses it widely for
   operator-facing storage/backup diagnostics, even though it is stripped in
   release builds.
@@ -50,6 +51,8 @@ _logger = logging.getLogger(__name__)
 _LOUD_CALLS = (
     "log(",
     "debugPrint(",
+    # GateLog of gatelock: the warning channel of packages/, a line in the journal.
+    "warn(",
     "rethrow",
     "throw ",
     "_setSyncStatus(",
