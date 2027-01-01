@@ -47,7 +47,13 @@ done
 
 # The Dart packages under packages/: each changed one runs its whole suite.
 while IFS= read -r package; do
-    [[ -z "$package" ]] || (cd "packages/$package" && dart test --reporter=compact)
+    [[ -n "$package" ]] || continue
+    (
+        cd "packages/$package"
+        runner=dart
+        if grep -q 'sdk: flutter' pubspec.yaml; then runner=flutter; fi
+        "$runner" test --reporter=compact
+    )
 done < <(printf '%s\n' "${packages[@]}" | sort -u)
 
 if [[ $full -eq 0 && ${#CHANGED[@]} -eq 0 ]]; then echo "no changes vs HEAD: nothing to test"; exit 0; fi
