@@ -15,7 +15,7 @@ import 'package:screen_locker_pc/src/signed/signed_rows.dart';
 import 'package:screen_locker_pc/src/sync/tombstones.dart';
 
 /// The name that every PC had in the sync before each got its own.
-const oldDeviceName = 'pc';
+const legacyDeviceId = 'pc';
 
 /// Which records were deleted, and which rows left the ledger.
 typedef Retired = ({List<String> deleted, List<String> rows});
@@ -52,7 +52,7 @@ class Settle {
     try {
       final device = await loadDeviceIdentity(
         home.deviceId,
-        legacyId: oldDeviceName,
+        legacyId: legacyDeviceId,
       );
       deviceId = device.deviceId;
     } on FileSystemException catch (error) {

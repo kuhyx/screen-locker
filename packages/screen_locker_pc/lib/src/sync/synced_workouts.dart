@@ -4,13 +4,10 @@ library;
 import 'package:collection/collection.dart';
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:screen_locker_pc/src/locker_home.dart';
+import 'package:screen_locker_pc/src/stream/device_logs.dart' show devicesPath;
 import 'package:screen_locker_pc/src/sync/firebase_access.dart';
 import 'package:screen_locker_pc/src/sync/sync_records.dart';
 import 'package:screen_locker_pc/src/sync/sync_retry.dart';
-
-/// The folder with one folder for each device. A phone gets a new name with
-/// each install, so nobody may expect one.
-const workoutDevices = 'screen-locker-sync/devices';
 
 /// The newest session, null without one; [error] says that the sync broke.
 typedef NewestSession = ({Payload? session, String? error});
@@ -37,14 +34,14 @@ class SyncedWorkouts {
     final (:store, reason: _) = await access.connect();
     if (store == null) return null;
     final devices = await withRetry(
-      () => store.listDirectory(workoutDevices),
+      () => store.listDirectory(devicesPath),
       what: 'list the devices of the sync',
       warn: _home.warn,
       pause: pause,
     );
     final texts = <(String, String)>[];
     for (final device in devices) {
-      final path = '$workoutDevices/$device/log.json';
+      final path = '$devicesPath/$device/log.json';
       try {
         final text = await store.getFileText(path);
         if (text != null) texts.add((path, text));

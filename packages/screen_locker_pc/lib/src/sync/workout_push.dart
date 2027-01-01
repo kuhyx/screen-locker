@@ -13,10 +13,10 @@ import 'package:screen_locker_pc/src/log/walk_rule.dart';
 import 'package:screen_locker_pc/src/manual/manual_budget.dart';
 import 'package:screen_locker_pc/src/manual/manual_pending.dart';
 import 'package:screen_locker_pc/src/python_repr.dart';
+import 'package:screen_locker_pc/src/stream/device_logs.dart' show devicesPath;
 import 'package:screen_locker_pc/src/sync/firebase_access.dart';
 import 'package:screen_locker_pc/src/sync/sync_records.dart';
 import 'package:screen_locker_pc/src/sync/sync_retry.dart';
-import 'package:screen_locker_pc/src/sync/synced_workouts.dart';
 import 'package:screen_locker_pc/src/sync/tombstones.dart';
 
 /// Whether it went out, how many records there were, and what happened.
@@ -26,7 +26,7 @@ typedef PushResult = ({bool isPushed, int count, String reason});
 Future<String> deviceNameOf(LockerHome home) async {
   final device = await loadDeviceIdentity(
     home.deviceId,
-    legacyId: oldDeviceName,
+    legacyId: legacyDeviceId,
   );
   return device.deviceId;
 }
@@ -129,8 +129,8 @@ class WorkoutPush {
         () => syncLog(
           client: store,
           deviceId: device,
-          legacyDeviceId: oldDeviceName,
-          pathPrefix: workoutDevices,
+          legacyDeviceId: legacyDeviceId,
+          pathPrefix: devicesPath,
           localLog: {...log, budgetRecordId: budgetRecord(device)},
           encode: _encode,
           decode: logOfText,
