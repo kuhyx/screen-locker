@@ -38,6 +38,7 @@ dependencies:
       url: https://github.com/kuhyx/utils.git
       path: holds_dart
       ref: holds_dart-v0.1.0
+  http: 1.7.0
   python_compat:
     git:
       url: https://github.com/kuhyx/utils.git
