@@ -45,6 +45,33 @@ class LockerHome {
   /// The folder of the shared free days.
   Directory get freeDays => Directory('$home/.local/share/freedays');
 
+  /// The workouts and rest days that earn time, as the other apps read them.
+  File get workoutLedger =>
+      File('$home/.local/share/workout_locker/ledger.json');
+
+  /// The rest days that were declared ahead.
+  File get restDays => File('$code/rest_days.json');
+
+  /// What the gates on the other PCs earned.
+  File get gateFacts =>
+      File('$home/.local/share/screen_locker/gate_facts.json');
+
+  /// The skips that wake-alarm signed for today.
+  File get morningSession =>
+      File('$home/.local/state/wake_alarm/morning_session.json');
+
+  /// Whether there is a key that is not empty. An empty one would let anybody
+  /// sign, so nothing counts then.
+  bool get hasKey {
+    try {
+      final key = integrity.keyFile.readAsBytesSync();
+      return pythonStrip(String.fromCharCodes(key)).isNotEmpty;
+    } on FileSystemException catch (error) {
+      warn('Cannot read the signing key: $error');
+      return false;
+    }
+  }
+
   /// The time now, in local time.
   DateTime now() => clock().toLocal();
 
