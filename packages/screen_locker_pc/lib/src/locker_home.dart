@@ -79,6 +79,13 @@ class LockerHome {
   File get queueState =>
       File('$home/.local/share/screen_locker/queue_state.json');
 
+  /// The folders where the exported runs of the phone arrive. Another program
+  /// moves each one on to the second.
+  List<Directory> get runExports => [
+    Directory('$home/data/cloud/RunnerUp'),
+    Directory('$home/data/cloud/RunnerUp/processed'),
+  ];
+
   /// The name of this PC in the sync.
   File get deviceId => File('$home/.local/share/screen_locker/.device_id');
 
