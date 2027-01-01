@@ -5,7 +5,7 @@
 (``scripts/preview_shutdown.py``), so a dry run exercises the real sum::
 
     target = earned_time.resolve(answers, sick=...)  # base + every earner, capped;
-    # sick: 20:00 + gaming pay
+    # sick: the same since 2027-01-01, before it 20:00 + gaming pay
 
 Every live credit adds its minutes to tonight's config, whenever it lands
 (2026-11-18), so the live config equals this sum until the next reset.
@@ -107,7 +107,7 @@ class DayInputs:
 
 
 def derive(inputs: DayInputs) -> Target:
-    """The pure formula: earned time, capped (a sick day stacks on 20:00)."""
+    """The pure formula: earned time, capped, sick or not (earned_time decides)."""
     day = inputs.day
     answers: dict[str, int | bool | None] = dict(inputs.flat)
     answers[earned_time.WORKOUT.name] = workout_units(

@@ -53,7 +53,7 @@ class SickDayFlowMixin:
         self._choose_lockers_link(frame)
 
     def mark_sick_and_unlock(self) -> None:
-        """Mark today sick, lift tonight's shutdown to 20:00 and unlock."""
+        """Mark today sick and unlock; the mark moves no shutdown."""
         result = mark_today_sick()
         if not result.ok:
             self._show_sick_refused(result.message)
@@ -66,7 +66,7 @@ class SickDayFlowMixin:
         )
 
     def _raise_sick_floor(self) -> None:
-        """Lift tonight's shutdown to the sick floor (a no-op unless sick)."""
+        """Write tonight's derived shutdown if the config is behind it."""
         # Now, not at the next 5-minute tick: while this window is up that
         # tick stands down at the instance lock.
         with locked_shutdown_state(SHUTDOWN_BASE_FILE):

@@ -14,8 +14,8 @@ the lock does afterwards depends on the pool, not on the entry:
 
 * sick and the workout lock stands down -> the one-tap path's after-effects
   (sick floor, decision, close), without a second mark or push;
-* sick but the workout lock kept -> sick floor (20:00 applies on any sick
-  day), the lock stays up with a short note;
+* sick but the workout lock kept -> the same derived shutdown, the lock stays
+  up with a short note;
 * cleared, or an unchanged Save -> the panel closes, nothing else.
 """
 

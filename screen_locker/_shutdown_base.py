@@ -18,9 +18,8 @@ followed -- on 2026-09-13 that left the bar at 21:00 with a counted workout on
 disk. Any bonus source that is not a term of this derivation has that bug;
 registering it in ``earned_time`` makes it one.
 
-A sick day (``sickdays``) is resolved with ``sick=True``: 20:00 plus the
-gaming pay of the day's credits, with no lift saved. A day marked sick after
-the reset is raised by the live pass (:mod:`screen_locker._sick_floor`).
+A sick day (``sickdays``) gets the same sum as any other day since 2027-01-01
+(``earned_time.SICK_NORMAL_FROM``); before it, 20:00 plus the day's pay.
 """
 
 from __future__ import annotations
@@ -70,8 +69,8 @@ def base_minutes(day: date | None = None) -> int:
 
     Every penalty in force is already taken off; from today on, a gate's not
     before it has paid out (:func:`~screen_locker._earned.first_credits`). A
-    sick day's base is raised to the sick floor, as ``earned_time.resolve``
-    does for a sick day that earned nothing.
+    sick day before ``earned_time.SICK_NORMAL_FROM`` is raised to 20:00, as
+    ``earned_time.resolve`` does; from it a sick mark moves nothing.
     """
     target = day or datetime.now().astimezone().date()
     earners = registry(target)
@@ -81,7 +80,7 @@ def base_minutes(day: date | None = None) -> int:
         if starts is None
         else earned_time.base_for(target, earners, first_credits=starts)
     ).shutdown_minutes
-    if is_sick(target):
+    if target < earned_time.SICK_NORMAL_FROM and is_sick(target):
         return max(base, earned_time.sick_shutdown_from(0, target))
     return base
 

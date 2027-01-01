@@ -23,12 +23,10 @@ The `sickdays add` command and the phone do the same thing.
 
 A sick day stands the workout lock down.
 A sick day also drops the work-day fine of `wake-alarm`.
-On a sick day, the PC sets its shut-down time to 20:00.
-It adds the game pay of each credit that day to that time.
-A cap holds that shut-down time to 23:00 at most (`earned_time.sick_shutdown_from`).
-You may mark a sick day past the hour when that day starts fresh.
-Then the next live pass lifts the shut-down time to that floor (`_sick_floor`).
-Each later credit that day lifts the time once more.
+A sick day does not move the shut-down time.
+The PC sets it as on a plain day.
+Each credit that day still lifts the time.
+The `earned_time` code holds this rule since 2027-01-01.
 
 A run can earn a credit past the shut-down time of this night.
 It still adds its hours to that time, as all credits do.
@@ -41,8 +39,6 @@ A sick day can keep some locks on, with `sickdays add --keep workout`.
 A kept workout lock works the same as on a plain day.
 It still locks, and it still checks the goal.
 It still sets the fine for a slow day on that date.
-The sick day keeps the 20:00 floor of the shut-down time.
-The day sets that floor, and no lock does.
 The one-tap button keeps no lock on.
 
 A missed alarm brings a fine with two dates.

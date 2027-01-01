@@ -20,12 +20,14 @@ import sickdays
 from screen_locker import _grace_floor, _shutdown, _sick_floor
 from screen_locker._grace_floor import plan_absorb
 from screen_locker._shutdown import ShutdownMixin
+from screen_locker._shutdown_base import base_minutes
+from screen_locker._shutdown_target import DayInputs, derive
 from screen_locker.tests._sick_helpers import mark_sick
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-# A Saturday on the ladder; any day works, the floor is 20:00 everywhere.
+# A Saturday on the ladder, before SICK_NORMAL_FROM: the floor is 20:00.
 _DAY = date(2026, 10, 17)
 _ISO = _DAY.isoformat()
 _FLOOR = earned_time.SICK_SHUTDOWN_FLOOR_MINUTES
@@ -147,3 +149,20 @@ class TestStackingAtGamingPay:
         host = Host((19 * 60, 19 * 60, 300))
         assert host._adjust_shutdown_time_by(60) is True
         assert host.config == (20 * 60, 20 * 60, 300)
+
+
+class TestNormalFromTheSwitch:
+    """kuhy, 2027-01-01: a sick mark moves no shutdown."""
+
+    def test_the_base_is_the_same_sick_or_not(self) -> None:
+        day = earned_time.SICK_NORMAL_FROM
+        plain = base_minutes(day)
+        mark_sick(day)
+        assert base_minutes(day) == plain
+
+    def test_the_target_is_the_same_sick_or_not(self) -> None:
+        day = earned_time.SICK_NORMAL_FROM
+        done = {"leetcode": True, "reading": False}
+        plain = derive(DayInputs(day, done, 1))
+        sick = derive(DayInputs(day, done, 1, sick_day=True))
+        assert sick.minutes == plain.minutes

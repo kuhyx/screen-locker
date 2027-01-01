@@ -78,7 +78,7 @@ ensure_runtime_deps() {
 		"crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync"
 	# The shared credit logo every lock surface shows (_credit.py).
 	_pip_runtime_dep kuhy_credit \
-		"kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.3.1#subdirectory=kuhy_credit"
+		"kuhy-credit @ git+https://github.com/kuhyx/utils@kuhy-credit-v0.4.17#subdirectory=kuhy_credit"
 }
 ensure_runtime_deps
 

@@ -62,9 +62,9 @@ A sick day is a date in the shared `sickdays` pool, read only through
 `_sick.py`. It may keep lockers: the workout lock asks
 `_sick.stands_down_workout` (keep-aware), while everything that only computes
 shutdown (`_sick_floor`, `_shutdown_base`, `_shutdown_target`, the preview
-scripts) asks `is_sick` and ignores keep. A sick day's shutdown is absolute:
-20:00 plus the GAMING pay of everything credited that day, capped at 23:00
-(`earned_time.sick_shutdown_from`, 0.13). The reset writes it, `_sick_floor`
+scripts) asks `is_sick` and ignores keep. Since 2027-01-01 a sick mark moves no
+shutdown (`earned_time.SICK_NORMAL_FROM`, 0.29): a sick day's is the normal
+day's sum (before it, 20:00 plus pay). The reset writes it, `_sick_floor`
 re-derives it on every live pass from the ledgers, and a sick-day credit only
 raises to it (`_raise_on_sick_day`), never adds -- its row is already in the
 sum. No lift is saved on a sick day.

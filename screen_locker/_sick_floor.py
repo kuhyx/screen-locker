@@ -1,4 +1,8 @@
-"""Sick-day shutdown, applied live: 20:00 plus the day's gaming pay.
+"""Sick-day shutdown, applied live: the sum ``earned_time`` derives for it.
+
+Since 2027-01-01 (``earned_time.SICK_NORMAL_FROM``) that is a normal day's sum:
+a sick mark alone lifts nothing (kuhy: "sick day should still have the cap
+calculated as before"). The 20:00 below is the rule for the days before it.
 
 The daily reset already resolves a sick day with ``earned_time.resolve(...,
 sick=True)``. But a day is usually marked sick *after* that reset ran --
