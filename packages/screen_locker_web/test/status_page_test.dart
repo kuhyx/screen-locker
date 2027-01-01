@@ -7,9 +7,13 @@ import 'package:screen_locker_web/src/status_page.dart';
 
 import 'answers.dart';
 
-Future<void> _open(WidgetTester tester, FakeServer server) async {
+Future<void> _open(
+  WidgetTester tester,
+  FakeServer server, {
+  double width = 900,
+}) async {
   tester.view
-    ..physicalSize = const Size(900, 2400)
+    ..physicalSize = Size(width, 2400)
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -26,6 +30,17 @@ Color? _colorOf(WidgetTester tester, String word) =>
     tester.widget<Text>(find.text(word)).style?.color;
 
 void main() {
+  testWidgets('a phone keeps the heads of the table on one line', (
+    tester,
+  ) async {
+    await _open(tester, FakeServer(), width: 412);
+    final height = tester.getSize(find.text('When')).height;
+    for (final head in ['Outcome', 'Week']) {
+      // `Week` is on the first card too: the head comes last.
+      expect(tester.getSize(find.text(head).last).height, height, reason: head);
+    }
+  });
+
   testWidgets('an open day shows the week, the play and the ages', (
     tester,
   ) async {

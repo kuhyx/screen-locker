@@ -27,11 +27,12 @@ class WhyCard extends StatelessWidget {
             color: Theme.of(context).colorScheme.outlineVariant,
           ),
         ),
+        // The short columns keep their words whole on a phone.
         columnWidths: const {
-          0: FlexColumnWidth(3),
-          1: FlexColumnWidth(2),
-          2: FlexColumnWidth(3),
-          3: FlexColumnWidth(),
+          0: FlexColumnWidth(),
+          1: IntrinsicColumnWidth(),
+          2: FlexColumnWidth(),
+          3: IntrinsicColumnWidth(),
         },
         children: [
           TableRow(
