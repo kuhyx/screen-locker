@@ -165,7 +165,7 @@ class _RunMapState extends State<RunMap> {
     final scheme = Theme.of(context).colorScheme;
     final coords = toLatLngs(points);
     final here = widget.positionListenable?.value;
-    return FlutterMap(
+    final map = FlutterMap(
       mapController: _controller,
       options: _options(coords, scheme, here),
       children: [
@@ -185,9 +185,11 @@ class _RunMapState extends State<RunMap> {
             scheme: scheme,
             status: Theme.of(context).extension<AppStatusColors>()!,
           ),
-        attributionButton(scheme),
+        const MapCredit(),
       ],
     );
+    // The map takes the keyboard (arrows and +/-), so it needs a name.
+    return Semantics(label: 'Route map', child: map);
   }
 
   @override

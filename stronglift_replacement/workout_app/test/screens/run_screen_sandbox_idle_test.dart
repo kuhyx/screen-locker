@@ -10,6 +10,7 @@ import 'package:workout_app/sandbox/sandbox.dart';
 import 'package:workout_app/sandbox/sandbox_run_replay.dart';
 import 'package:workout_app/screens/run_screen.dart';
 import 'package:workout_app/services/run_wiring.dart';
+import 'package:workout_app/widgets/run_map_layers.dart';
 
 import '../fake_audio_platform.dart';
 import '../fake_run_uploader.dart';
@@ -17,7 +18,7 @@ import '../real_work.dart';
 import '_run_screen_fixtures.dart';
 
 MapCamera _camera(WidgetTester tester) =>
-    MapCamera.of(tester.element(find.byType(RichAttributionWidget)));
+    MapCamera.of(tester.element(find.byType(MapCredit)));
 
 void main() {
   setUp(() {

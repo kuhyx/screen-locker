@@ -1,4 +1,3 @@
-import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -51,7 +50,8 @@ void main() {
     // A bare red ribbon: the colour and the corner are the cue, no word.
     final banner = tester.widget<Banner>(find.byType(Banner));
     expect(banner.message, isEmpty);
-    expect(banner.color, buildDarkTheme().colorScheme.error);
+    final shown = Theme.of(tester.element(find.byType(Banner)));
+    expect(banner.color, shown.colorScheme.error);
   });
 
   testWidgets('the daily build has no ribbon', (tester) async {

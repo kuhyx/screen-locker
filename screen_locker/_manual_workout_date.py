@@ -25,6 +25,7 @@ from screen_locker._manual_future import (
 )
 from screen_locker._manual_pending import local_pending_records, pending_future_dates
 from screen_locker._manual_schedule import budget_error, schedule_future_workout
+from screen_locker._targets import grow_field
 from screen_locker._ui_widgets import disable_paste
 
 if TYPE_CHECKING:
@@ -68,6 +69,7 @@ class ManualWorkoutDateMixin:
             insertbackground=self._colors.palette.fg,
             **self._colors.focus_kwargs(),
         )
+        grow_field(entry)
         entry.pack(side="right", padx=self._colors.space("xs"))
         disable_paste(entry)
         # Was "Workout date (today to +7 days):" -- a day square + the range.

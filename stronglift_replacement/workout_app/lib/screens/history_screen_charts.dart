@@ -39,7 +39,7 @@ class _EmptyHistory extends StatelessWidget {
     child: Icon(
       Icons.history,
       size: 48,
-      color: Theme.of(context).colorScheme.outlineVariant,
+      color: Theme.of(context).colorScheme.onSurfaceVariant,
       semanticLabel: 'No workouts yet.',
     ),
   );
@@ -204,7 +204,7 @@ class _WeightChart extends StatelessWidget {
         // textgate: was "Not enough data for chart".
         child: Icon(
           Icons.show_chart,
-          color: colorScheme.outlineVariant,
+          color: colorScheme.onSurfaceVariant,
           semanticLabel: 'Not enough data for chart',
         ),
       );

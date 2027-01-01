@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/widgets/run_map.dart';
+import 'package:workout_app/widgets/run_map_layers.dart';
 
 import '_run_map_fixtures.dart';
 
@@ -21,7 +22,7 @@ Future<void> _pump(WidgetTester tester, Widget map) async {
 }
 
 MapCamera _camera(WidgetTester tester) =>
-    MapCamera.of(tester.element(find.byType(RichAttributionWidget)));
+    MapCamera.of(tester.element(find.byType(MapCredit)));
 
 Widget _map(
   ValueNotifier<List<RunPoint>> points,

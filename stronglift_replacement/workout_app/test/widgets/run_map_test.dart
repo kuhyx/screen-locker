@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:workout_app/models/run_track.dart';
 import 'package:workout_app/widgets/run_map.dart';
+import 'package:workout_app/widgets/run_map_layers.dart';
 
 import '_run_map_fixtures.dart';
 
@@ -19,7 +20,7 @@ Future<void> _pump(WidgetTester tester, Widget map) async {
 }
 
 MapCamera _camera(WidgetTester tester) =>
-    MapCamera.of(tester.element(find.byType(RichAttributionWidget)));
+    MapCamera.of(tester.element(find.byType(MapCredit)));
 
 void main() {
   group('RunMap.route', () {
@@ -77,21 +78,19 @@ void main() {
           tileProviderOpener: fakeTiles(),
         ),
       );
-      // flutter_map keeps the credit in the tree and fades it in on tap, so
-      // "no visible words" means: fully transparent until the icon is tapped.
       final credit = find.textContaining('OpenStreetMap');
-      expect(find.byType(Text), findsOneWidget);
-      double opacity() => tester
-          .widget<AnimatedOpacity>(
-            find
-                .ancestor(of: credit, matching: find.byType(AnimatedOpacity))
-                .first,
-          )
-          .opacity;
-      expect(opacity(), 0);
+      expect(find.byType(Text), findsNothing);
       await tester.tap(find.byIcon(Icons.info_outline));
       await tester.pumpAndSettle();
-      expect(opacity(), 1);
+      expect(credit, findsOneWidget);
+      // A map move puts the words away again.
+      _camera(tester);
+      final controller = MapController.of(
+        tester.element(find.byType(MapCredit)),
+      );
+      controller.move(controller.camera.center, controller.camera.zoom - 1);
+      await tester.pumpAndSettle();
+      expect(credit, findsNothing);
     });
 
     testWidgets('one point: a marker, no line, no crash', (tester) async {

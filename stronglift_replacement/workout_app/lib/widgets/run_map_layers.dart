@@ -56,21 +56,71 @@ MarkerLayer endpointLayer(
   );
 }
 
-/// The collapsed, icon-only OSM credit; the (c) text shows only when tapped.
-RichAttributionWidget attributionButton(ColorScheme scheme) =>
-    RichAttributionWidget(
-      showFlutterMapAttribution: false,
-      attributions: const [TextSourceAttribution('OpenStreetMap contributors')],
-      popupBackgroundColor: scheme.surfaceContainerHigh,
-      openButton: (context, open) => AppTip(
-        word: 'Credits',
-        child: IconButton(
-          style: AppButton.filled(AppButtonTone.onImage),
-          onPressed: open,
-          icon: const Icon(
-            Icons.info_outline,
-            semanticLabel: 'Map attribution',
+/// The collapsed, icon-only OSM credit; the (c) text shows only when tapped
+/// and goes away again when the map moves.
+///
+/// Our own, because flutter_map's `RichAttributionWidget` draws its button at
+/// half opacity (under 3:1 on a tile) and 24 px high.
+class MapCredit extends StatefulWidget {
+  /// Creates the credit; a child of [FlutterMap].
+  const MapCredit({super.key});
+
+  @override
+  State<MapCredit> createState() => _MapCreditState();
+}
+
+class _MapCreditState extends State<MapCredit> {
+  bool _open = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Reading the camera makes every map move land here.
+    MapCamera.of(context);
+    _open = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SafeArea(
+      child: Align(
+        alignment: Alignment.bottomRight,
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_open)
+                Flexible(
+                  child: ColoredBox(
+                    color: scheme.surface,
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        '\u00a9 OpenStreetMap contributors',
+                        style: TextStyle(color: scheme.onSurface),
+                      ),
+                    ),
+                  ),
+                ),
+              // A panel behind the button: it reads on any map.
+              AppPanel(
+                child: AppTip(
+                  word: 'Credits',
+                  child: IconButton(
+                    onPressed: () => setState(() => _open = !_open),
+                    icon: const Icon(
+                      Icons.info_outline,
+                      semanticLabel: 'Map attribution',
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
+  }
+}

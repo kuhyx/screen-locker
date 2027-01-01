@@ -29,6 +29,10 @@ Future<void> _open(
 Color? _colorOf(WidgetTester tester, String word) =>
     tester.widget<Text>(find.text(word)).style?.color;
 
+/// The status colours of the theme the page is shown in.
+AppStatusColors _shades(WidgetTester tester) =>
+    tester.element(find.byType(StatusPage)).statusColors;
+
 void main() {
   testWidgets('a phone keeps the heads of the table on one line', (
     tester,
@@ -51,7 +55,7 @@ void main() {
     }
     expect(find.text('unknown'), findsOneWidget);
     expect(find.text('0/3000'), findsOneWidget);
-    expect(_colorOf(tester, 'Open'), AppPalette.success);
+    expect(_colorOf(tester, 'Open'), _shades(tester).success);
     expect(server.asked, [
       'http://127.0.0.1:8770/api/status',
       'http://127.0.0.1:8770/api/health',
@@ -71,7 +75,7 @@ void main() {
     for (final word in ['Locking', 'Due', 'Unenforced', '6h']) {
       expect(find.text(word), findsOneWidget, reason: word);
     }
-    expect(_colorOf(tester, 'Locking'), AppPalette.danger);
+    expect(_colorOf(tester, 'Locking'), _shades(tester).danger);
   });
 
   testWidgets('a lock that nobody could ask about is not called unenforced', (
@@ -107,7 +111,7 @@ void main() {
     await _open(tester, server);
     expect(find.text('Unread'), findsOneWidget);
     expect(find.text('phone, cloud'), findsOneWidget);
-    expect(_colorOf(tester, 'Open'), AppPalette.warning);
+    expect(_colorOf(tester, 'Open'), _shades(tester).warning);
   });
 
   testWidgets('a locker that cannot lock says why', (tester) async {

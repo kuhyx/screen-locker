@@ -21,6 +21,7 @@ from gatelock import (
 from screen_locker._credit import place_credit
 from screen_locker._queue_wait import wait_for_screen
 from screen_locker._surface_group import FrameGroup
+from screen_locker._targets import grow_button
 
 if TYPE_CHECKING:
     from gatelock import SurfaceInfo
@@ -49,9 +50,7 @@ def _first_focusable(widget: tk.Misc) -> tk.Misc | None:
 class WindowSetupMixin:
     """Mixin providing the screen-locker-specific auxiliary windows."""
 
-    # Declared because this mixin both reads and *reassigns* it; without the
-    # annotation mypy cannot infer the attribute's type through the mixin.
-    container: FrameGroup
+    container: FrameGroup  # reassigned here, so mypy needs it declared
 
     @property
     def _scrollers(self) -> dict[str, ScrollableSurface]:
@@ -202,11 +201,10 @@ class WindowSetupMixin:
         """Surfaced via GateRoot's logging already; no extra action yet."""
 
     def on_close(self) -> None:
-        """No extra hardware/state beyond what close() already handles."""
+        """Nothing beyond what close() already handles."""
 
     def _setup_demo_close_button(self) -> None:
         """Add close button for demo mode."""
-        # Was "✕ Close Demo": the cross on the danger fill says it alone.
         close_btn = tk.Button(
             self.root,
             text="✕",
@@ -215,7 +213,9 @@ class WindowSetupMixin:
             fg=self._colors.palette.on_fill,
             command=self.close,
             cursor="hand2",
+            **self._colors.focus_kwargs(),
         )
+        grow_button(close_btn)
         close_btn.place(x=10, y=10)
 
     def _setup_relaxed_day_window(self) -> None:

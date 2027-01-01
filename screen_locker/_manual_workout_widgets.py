@@ -19,7 +19,16 @@ from screen_locker._constants import (
     MANUAL_WORKOUT_RPE_MAX,
     MANUAL_WORKOUT_RPE_MIN,
 )
+from screen_locker._targets import grow_field
 from screen_locker._ui_widgets import disable_paste
+
+# Three, not two: 44 px fields (WCAG 2.5.5) in two columns overflow 768 px.
+FORM_COLUMNS = 3
+
+
+def _row_start(index: int) -> int:
+    """Return ``index`` moved up to the first cell of a row."""
+    return -(-index // FORM_COLUMNS) * FORM_COLUMNS
 
 
 class ManualWorkoutFormWidgetsMixin:
@@ -28,29 +37,30 @@ class ManualWorkoutFormWidgetsMixin:
     def _mw_grid(
         self, parent: tk.Widget, widget: tk.Widget, *, full: bool = False
     ) -> None:
-        """Place ``widget`` into ``parent``'s two-column grid cursor.
+        """Place ``widget`` into ``parent``'s grid cursor.
 
-        A half-width item (``full=False``) fills the next cell (left, then
-        right); a ``full`` item starts a fresh row and spans both columns. Each
+        A one-column item (``full=False``) fills the next cell, left to right;
+        a ``full`` item starts a fresh row and spans every column. Each
         master keeps its own cursor (keyed by ``id(parent)``) so nested sport
         frames grid independently of the main form.
         """
         counters = self._mw_grid_counters
         idx = counters.get(id(parent), 0)
-        if full and idx % 2 == 1:
-            idx += 1  # a full-width item can't share a row — bump to a new one
-        row, col = divmod(idx, 2)
+        if full:
+            # A full-width item can't share a row: bump to a new one.
+            idx = _row_start(idx)
+        row, col = divmod(idx, FORM_COLUMNS)
         widget.grid(
             row=row,
             column=col,
-            columnspan=2 if full else 1,
+            columnspan=FORM_COLUMNS if full else 1,
             sticky="ew",
             padx=self._colors.space("sm"),
             # "xs", not "sm": with ten cells plus headings this gap is paid
             # per row, and the form has to fit a 768px panel in full.
             pady=self._colors.space("xs"),
         )
-        counters[id(parent)] = idx + (2 if full else 1)
+        counters[id(parent)] = idx + (FORM_COLUMNS if full else 1)
 
     def _mw_next_full_row(self, parent: tk.Widget) -> int:
         """Reserve a fresh full-width row for a manually-gridded widget.
@@ -60,11 +70,9 @@ class ManualWorkoutFormWidgetsMixin:
         row so following fields resume cleanly.
         """
         counters = self._mw_grid_counters
-        idx = counters.get(id(parent), 0)
-        if idx % 2 == 1:
-            idx += 1
-        counters[id(parent)] = idx + 2
-        return idx // 2
+        idx = _row_start(counters.get(id(parent), 0))
+        counters[id(parent)] = idx + FORM_COLUMNS
+        return idx // FORM_COLUMNS
 
     def _mw_section(self, parent: tk.Widget) -> None:
         """Add a full-width rule between form sections (was a heading)."""
@@ -111,6 +119,7 @@ class ManualWorkoutFormWidgetsMixin:
             insertbackground=self._colors.palette.fg,
             **self._colors.focus_kwargs(),
         )
+        grow_field(entry)
         entry.pack(side="left", fill="x", expand=True)
         disable_paste(entry)
         if focus:
@@ -131,7 +140,7 @@ class ManualWorkoutFormWidgetsMixin:
             fg=self._colors.palette.fg,
             bg=self._colors.palette.bg,
         ).pack(side="left", padx=self._colors.space("xs"))
-        tk.Spinbox(
+        spinbox = tk.Spinbox(
             row,
             from_=frm,
             to=to,
@@ -139,7 +148,9 @@ class ManualWorkoutFormWidgetsMixin:
             width=4,
             font=self._colors.font("label"),
             **self._colors.focus_kwargs(),
-        ).pack(side="left", padx=self._colors.space("xs"))
+        )
+        grow_field(spinbox)
+        spinbox.pack(side="left", padx=self._colors.space("xs"))
         self._mw_grid(parent, row)
         return var
 
@@ -168,6 +179,7 @@ class ManualWorkoutFormWidgetsMixin:
             insertbackground=self._colors.palette.fg,
             **self._colors.focus_kwargs(),
         )
+        grow_field(text_widget)
         text_widget.pack(pady=self._colors.space("xs"), fill="x")
         disable_paste(text_widget)
         # Tk makes <Tab> insert a literal tab and refocus the widget, and binds
@@ -189,7 +201,7 @@ class ManualWorkoutFormWidgetsMixin:
             fg=self._colors.palette.fg,
             bg=self._colors.palette.bg,
         ).pack(side="left", padx=self._colors.space("xs"))
-        tk.Spinbox(
+        spinbox = tk.Spinbox(
             row,
             from_=MANUAL_WORKOUT_RPE_MIN,
             to=MANUAL_WORKOUT_RPE_MAX,
@@ -197,7 +209,9 @@ class ManualWorkoutFormWidgetsMixin:
             width=4,
             font=self._colors.font("label"),
             **self._colors.focus_kwargs(),
-        ).pack(side="left", padx=self._colors.space("xs"))
+        )
+        grow_field(spinbox)
+        spinbox.pack(side="left", padx=self._colors.space("xs"))
         self._mw_grid(parent, row)
 
     def _mw_scrollable_form(self) -> tk.Frame:
@@ -230,6 +244,6 @@ class ManualWorkoutFormWidgetsMixin:
         # below already separate the grid, and on a 1024x600 panel this form
         # fits by single-digit pixels.
         form.pack(fill="both", expand=True)
-        form.grid_columnconfigure(0, weight=1, uniform="mw")
-        form.grid_columnconfigure(1, weight=1, uniform="mw")
+        for column in range(FORM_COLUMNS):
+            form.grid_columnconfigure(column, weight=1, uniform="mw")
         return form

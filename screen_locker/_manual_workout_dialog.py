@@ -29,7 +29,10 @@ from screen_locker._manual_workout_date import (
     ManualWorkoutDateMixin,
 )
 from screen_locker._manual_workout_sport_fields import ManualWorkoutSportFieldsMixin
-from screen_locker._manual_workout_widgets import ManualWorkoutFormWidgetsMixin
+from screen_locker._manual_workout_widgets import (
+    FORM_COLUMNS,
+    ManualWorkoutFormWidgetsMixin,
+)
 
 _logger = logging.getLogger(__name__)
 
@@ -83,7 +86,7 @@ class ManualWorkoutDialogMixin(
         self._build_manual_workout_form()
 
     def _build_manual_workout_form(self) -> None:
-        """Build the two-column evidence form and submit/back buttons.
+        """Build the three-column evidence form and submit/back buttons.
 
         Large labels/inputs and a screen-filling grid (see
         ``_mw_scrollable_form``) so the form is usable with a keyboard while
@@ -121,12 +124,12 @@ class ManualWorkoutDialogMixin(
         self._mw_tt_frame = tk.Frame(form, bg=self._colors.palette.bg)
         self._mw_other_frame = tk.Frame(form, bg=self._colors.palette.bg)
         for sport_frame in (self._mw_tt_frame, self._mw_other_frame):
-            sport_frame.grid_columnconfigure(0, weight=1, uniform="mwact")
-            sport_frame.grid_columnconfigure(1, weight=1, uniform="mwact")
+            for column in range(FORM_COLUMNS):
+                sport_frame.grid_columnconfigure(column, weight=1, uniform="mwact")
             sport_frame.grid(
                 row=act_row,
                 column=0,
-                columnspan=2,
+                columnspan=FORM_COLUMNS,
                 sticky="ew",
                 padx=self._colors.space("sm"),
                 pady=self._colors.space("xs"),

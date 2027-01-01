@@ -1,16 +1,16 @@
 /// The small parts that the tabs are made of.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:gatelock_window/gatelock_window.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The colour of plain text.
-const Color kText = AppPalette.textOnDark;
+Color textOf(BuildContext context) => Theme.of(context).colorScheme.onSurface;
 
 /// The colour of text that matters less.
-const Color kMuted = AppPalette.mutedOnDark;
+Color mutedOf(BuildContext context) =>
+    Theme.of(context).colorScheme.onSurfaceVariant;
 
 /// One line of a form, its parts side by side.
 Widget line(GateTheme theme, List<Widget> children) => Padding(
@@ -127,7 +127,7 @@ class GateField extends StatelessWidget {
       // A plain keyboard type: Enter logs, also in a field of two lines.
       keyboardType: TextInputType.text,
       textAlign: maxLines == 1 ? TextAlign.center : TextAlign.start,
-      style: theme.body(isReadOnly ? kMuted : kText),
+      style: theme.body(isReadOnly ? mutedOf(context) : textOf(context)),
       decoration: InputDecoration(contentPadding: EdgeInsets.all(theme.xs + 2)),
     ),
   );

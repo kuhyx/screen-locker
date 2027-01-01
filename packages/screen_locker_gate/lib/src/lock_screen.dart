@@ -51,19 +51,24 @@ class LockScreen extends StatelessWidget {
       padding: EdgeInsets.all(_theme.sm),
       child: Stack(
         children: [
-          // The keys must not reach what the sick day covers.
+          // The keys must not reach what the sick day covers, and Offstage
+          // hides it from a screen reader too.
           Positioned.fill(
-            child: ExcludeFocus(
-              excluding: flow.layer != SickLayer.none,
-              child: GateScroll(
-                key: ValueKey(flow.view.runtimeType),
-                name: '${at.monitor.name} ${flow.view.runtimeType}',
-                center: true,
-                child: _shown(flow.view),
+            child: Offstage(
+              offstage: flow.layer != SickLayer.none,
+              child: ExcludeFocus(
+                excluding: flow.layer != SickLayer.none,
+                child: GateScroll(
+                  key: ValueKey(flow.view.runtimeType),
+                  name: '${at.monitor.name} ${flow.view.runtimeType}',
+                  center: true,
+                  child: _shown(context, flow.view),
+                ),
               ),
             ),
           ),
-          if (flow.layer != SickLayer.none) Positioned.fill(child: _layer()),
+          if (flow.layer != SickLayer.none)
+            Positioned.fill(child: _layer(context)),
           const Positioned(right: 0, bottom: 0, child: KuhyCredit()),
           // A failure never ends the lock, so it has to show.
           if (window.failed)
@@ -72,7 +77,10 @@ class LockScreen extends StatelessWidget {
               top: 0,
               child: Text(
                 Sign.warn,
-                style: _theme.title(AppPalette.danger, bold: true),
+                style: _theme.title(
+                  Theme.of(context).colorScheme.error,
+                  bold: true,
+                ),
               ),
             ),
           if (canClose)
@@ -119,15 +127,18 @@ class LockScreen extends StatelessWidget {
     _button('${Sign.sick}▾', () => flow.layOver(SickLayer.choice)),
   ];
 
-  Widget _shown(LockView view) => switch (view) {
+  Widget _shown(BuildContext context, LockView view) => switch (view) {
     WaitView(:final sign, :final isGood) => _column([
-      _head(sign, isGood ? AppPalette.success : AppPalette.warning),
-      Text(Sign.wait, style: _theme.display(kMuted)),
+      _head(
+        sign,
+        isGood ? context.statusColors.success : context.statusColors.warning,
+      ),
+      Text(Sign.wait, style: _theme.display(mutedOf(context))),
     ]),
-    RetryView() => _retry(view),
+    RetryView() => _retry(context, view),
     PenaltyView(:final left) => _column([
-      _head('${Sign.phone}${Sign.fail}', AppPalette.warning),
-      _head('$left', kText, scale: 2.5),
+      _head('${Sign.phone}${Sign.fail}', context.statusColors.warning),
+      _head('$left', textOf(context), scale: 2.5),
       line(_theme, _sick),
     ]),
     FormView(:final form, :final budget) => ManualFormView(
@@ -138,23 +149,34 @@ class LockScreen extends StatelessWidget {
       onBack: flow.check,
     ),
     PlannedView(:final day) => _column([
-      _head('${Sign.clock} ${Sign.ok}', AppPalette.success, scale: 1.3),
-      Text(day, style: _theme.subtitle(AppPalette.success)),
+      _head(
+        '${Sign.clock} ${Sign.ok}',
+        context.statusColors.success,
+        scale: 1.3,
+      ),
+      Text(day, style: _theme.subtitle(context.statusColors.success)),
       _button(Sign.back, flow.check, hasKeys: true),
     ]),
     OpenView(:final rewards, :final streak) => _column([
-      _head('${Sign.open} ${Sign.ok}', AppPalette.success, scale: 1.5),
+      _head(
+        '${Sign.open} ${Sign.ok}',
+        context.statusColors.success,
+        scale: 1.5,
+      ),
       for (final reward in rewards)
-        Text(reward, style: _theme.title(AppPalette.warning)),
+        Text(reward, style: _theme.title(context.statusColors.warning)),
       if (streak > 0)
         Text(
           '${Sign.streak * min(streak, 10)} $streak',
-          style: _theme.label(kMuted),
+          style: _theme.label(mutedOf(context)),
         ),
     ]),
     OfferView(:final count) => _column([
-      _head(Sign.optional, AppPalette.warning),
-      Text(dots(count, weeklyWorkoutMinimum), style: _theme.title(kMuted)),
+      _head(Sign.optional, context.statusColors.warning),
+      Text(
+        dots(count, weeklyWorkoutMinimum),
+        style: _theme.title(mutedOf(context)),
+      ),
       line(_theme, [
         _button(Sign.skip, flow.skip),
         _button(
@@ -167,23 +189,23 @@ class LockScreen extends StatelessWidget {
       ]),
     ]),
     SickRefusedView() => _column([
-      _head('${Sign.sick} ${Sign.fail}', AppPalette.danger),
+      _head('${Sign.sick} ${Sign.fail}', Theme.of(context).colorScheme.error),
       _button(Sign.back, flow.start, hasKeys: true),
     ]),
   };
 
-  Widget _retry(RetryView view) => _column([
-    _head('${Sign.lift} ${Sign.fail}', AppPalette.danger),
+  Widget _retry(BuildContext context, RetryView view) => _column([
+    _head('${Sign.lift} ${Sign.fail}', Theme.of(context).colorScheme.error),
     if (view.status case final status?)
-      Text(signOf(status), style: _theme.display(AppPalette.warning)),
+      Text(signOf(status), style: _theme.display(context.statusColors.warning)),
     if (view.doubts > 0)
       Text(
         [for (var i = 0; i < view.doubts; i++) '${Sign.sync}${Sign.fail}']
             .join(' '),
-        style: _theme.title(AppPalette.warning),
+        style: _theme.title(context.statusColors.warning),
       ),
     if (view.budget case final budget?)
-      Text(budget, style: _theme.body(kMuted)),
+      Text(budget, style: _theme.body(mutedOf(context))),
     line(_theme, [
       _button(Sign.retry, flow.check, isMain: true, hasKeys: true),
       ..._sick,
@@ -194,15 +216,15 @@ class LockScreen extends StatelessWidget {
       else
         Text(
           '${Sign.form} ${Sign.close}',
-          style: _theme.body(AppPalette.danger),
+          style: _theme.body(Theme.of(context).colorScheme.error),
         ),
     ]),
   ]);
 
-  Widget _layer() => FocusScope(
+  Widget _layer(BuildContext context) => FocusScope(
     autofocus: at.first,
     child: ColoredBox(
-      color: AppPalette.ink,
+      color: Theme.of(context).colorScheme.surface,
       child: Center(
         child: flow.layer == SickLayer.choice
             ? SingleChildScrollView(
@@ -216,7 +238,7 @@ class LockScreen extends StatelessWidget {
             : _column([
                 _head(
                   '${Sign.sick} ${Sign.lift} ${Sign.locked}',
-                  AppPalette.warning,
+                  context.statusColors.warning,
                 ),
                 _button(
                   Sign.back,

@@ -4,13 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:workout_app/widgets/run_map.dart';
+import 'package:workout_app/widgets/run_map_layers.dart';
 
 import '../fake_audio_platform.dart';
 import '../run_test_fixtures.dart';
 import '_run_screen_fixtures.dart';
 
 MapCamera _camera(WidgetTester tester) =>
-    MapCamera.of(tester.element(find.byType(RichAttributionWidget)));
+    MapCamera.of(tester.element(find.byType(MapCredit)));
 
 Future<void> _idleFix(
   WidgetTester tester,

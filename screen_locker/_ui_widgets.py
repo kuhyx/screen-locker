@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from gatelock import bind_activate
 
+from screen_locker._targets import grow_button
 from screen_locker._tooltip import attach_tooltip, tooltip_word
 from screen_locker._ui_form_fields import UIFormFieldsMixin, disable_paste
 
@@ -167,6 +168,7 @@ class UIWidgetsMixin(UIFormFieldsMixin):
         word = tooltip_word(text)
         for button in buttons:
             bind_activate(button)
+            grow_button(button)
             if word is not None:
                 attach_tooltip(button, word)
         return buttons

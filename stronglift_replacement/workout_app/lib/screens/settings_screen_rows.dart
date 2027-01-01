@@ -55,6 +55,7 @@ class _RepsRow extends StatelessWidget {
           ),
           _StepperButton(
             icon: Icons.remove,
+            spoken: 'Less $name',
             onTap: () => onChanged((reps - 1).clamp(1, 999)),
           ),
           SizedBox(
@@ -72,6 +73,7 @@ class _RepsRow extends StatelessWidget {
           ),
           _StepperButton(
             icon: Icons.add,
+            spoken: 'More $name',
             onTap: () => onChanged((reps + 1).clamp(1, 999)),
           ),
         ],
@@ -109,6 +111,7 @@ class _WeightRow extends StatelessWidget {
           ),
           _StepperButton(
             icon: Icons.remove,
+            spoken: 'Less $name',
             onTap: () =>
                 onChanged((weight - kWeightIncrement).clamp(0.0, 999.0)),
           ),
@@ -127,6 +130,7 @@ class _WeightRow extends StatelessWidget {
           ),
           _StepperButton(
             icon: Icons.add,
+            spoken: 'More $name',
             onTap: () => onChanged(weight + kWeightIncrement),
           ),
         ],
@@ -136,14 +140,23 @@ class _WeightRow extends StatelessWidget {
 }
 
 class _StepperButton extends StatelessWidget {
-  const _StepperButton({required this.icon, required this.onTap});
+  const _StepperButton({
+    required this.icon,
+    required this.spoken,
+    required this.onTap,
+  });
+
+  /// The name a screen reader says.
+  final String spoken;
 
   final IconData icon;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) =>
-      OutlinedButton(onPressed: onTap, child: Icon(icon));
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: onTap,
+    child: Icon(icon, semanticLabel: spoken),
+  );
 }
 
 /// An action's outcome as a glyph: a tick (success colour) or a warning

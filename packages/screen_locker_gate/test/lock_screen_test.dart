@@ -3,12 +3,15 @@ library;
 
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatelock_window/gatelock_window.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:screen_locker_gate/src/bits.dart';
 import 'package:screen_locker_gate/src/glyphs.dart';
+import 'package:screen_locker_gate/src/heat_screen.dart';
 import 'package:screen_locker_gate/src/lock_flow.dart';
 import 'package:screen_locker_gate/src/lock_screen.dart';
 import 'package:screen_locker_gate/src/lock_view.dart';
@@ -245,5 +248,47 @@ void main() {
     flow.layOver(SickLayer.none);
     await tester.pump();
     expect(find.byType(KeepPanel), findsNothing);
+  });
+
+  for (final MapEntry(key: name, value: view) in views.entries) {
+    testWidgets('$name holds WCAG AAA', (tester) async {
+      await open(tester, view, canClose: true);
+      // The lock covers its monitors: it has no narrow window to flow into.
+      await expectWcagAaa(tester, reflow: false);
+    });
+  }
+
+  testWidgets('the sick layers hold WCAG AAA', (tester) async {
+    await open(tester, (_) => _retry);
+    flow.layOver(SickLayer.kept);
+    await tester.pump();
+    await expectWcagAaa(tester, reflow: false);
+    flow.layOver(SickLayer.choice);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    await expectWcagAaa(tester, reflow: false);
+  });
+
+  testWidgets('the heat question holds WCAG AAA', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildDarkTheme(),
+        home: Scaffold(
+          body: HeatScreen(
+            celsius: 34,
+            at: (
+              monitor: monitorOf(1366, 768),
+              theme: const GateTheme(1),
+              first: true,
+            ),
+            onAnswer: ({required skip}) {},
+          ),
+        ),
+      ),
+    );
+    await expectWcagAaa(tester, reflow: false);
   });
 }

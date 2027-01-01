@@ -10,6 +10,7 @@ from gatelock import LockConfig, bind_activate, bind_cancel
 
 from screen_locker._constants import HEAT_SKIP_CITY, HEAT_SKIP_TEMP_THRESHOLD
 from screen_locker._credit import place_credit
+from screen_locker._targets import grow_button
 from screen_locker._tooltip import attach_tooltip
 
 if TYPE_CHECKING:
@@ -83,6 +84,7 @@ def build_heat_skip_content(
         relief="flat",
         **_COLORS.focus_kwargs(),
     )
+    grow_button(skip_button)
     skip_button.pack(side="left", padx=_COLORS.space("sm"))
     attach_tooltip(skip_button, "Skip")
 
@@ -100,6 +102,7 @@ def build_heat_skip_content(
         relief="flat",
         **_COLORS.focus_kwargs(),
     )
+    grow_button(decline_button)
     decline_button.pack(side="left", padx=_COLORS.space("sm"))
     attach_tooltip(decline_button, "Workout")
 

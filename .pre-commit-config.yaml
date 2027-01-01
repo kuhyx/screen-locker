@@ -144,6 +144,14 @@ repos:
         pass_filenames: false
         require_serial: true
 
+      # WCAG 2.2 AAA and AgentReady of the website, through the shared gate in utils.
+      - id: agent-ready
+        name: pages (WCAG 2.2 AAA, AgentReady)
+        entry: scripts/check_agent_ready.sh
+        language: system
+        pass_filenames: false
+        files: '^(stronglift_replacement/workout_app/(lib|web|assets)/|stronglift_replacement/workout_app/pubspec\.yaml$|stronglift_replacement/workout_app/scripts/build_site_app\.sh$|repo-contract\.toml$)'
+
       # Four markdown namespaces (README / CLAUDE* / DOCS* / TODO*), plus the
       # rule that a TODO carries "REMOVE ME AFTER FINISH" and nothing else may.
       # Shared gate in ~/src/utils owns the namespaces and the exemption list, so

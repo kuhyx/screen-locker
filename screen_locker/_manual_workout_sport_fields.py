@@ -15,6 +15,7 @@ import tkinter as tk
 
 from screen_locker import _manual_workout
 from screen_locker._constants import MANUAL_WORKOUT_DESCRIPTION_MIN_CHARS
+from screen_locker._targets import grow_button
 
 _logger = logging.getLogger(__name__)
 
@@ -51,7 +52,7 @@ class ManualWorkoutSportFieldsMixin:
         row = tk.Frame(parent, bg=self._colors.palette.bg)
         # textgate: the "Sport:" caption is gone; the radio row is the cue.
         for code, label in _manual_workout.SPORT_LABELS.items():
-            tk.Radiobutton(
+            radio = tk.Radiobutton(
                 row,
                 text=_manual_workout.SPORT_GLYPHS[code],
                 value=label,
@@ -67,8 +68,10 @@ class ManualWorkoutSportFieldsMixin:
                 # overlay; the OptionMenu was the one unstyled widget in this
                 # form, which likely added to it reading as dead.
                 selectcolor=self._colors.palette.field_bg,
-                highlightthickness=0,
-            ).pack(side="left", padx=self._colors.space("xs"))
+                **self._colors.focus_kwargs(),
+            )
+            grow_button(radio)
+            radio.pack(side="left", padx=self._colors.space("xs"))
         # The workout-date field rides in this row, at no extra height.
         self._mw_date_in_row(row)
         self._mw_grid(parent, row, full=True)

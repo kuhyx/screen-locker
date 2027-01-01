@@ -17,7 +17,7 @@
   "dependencies": {
     "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.4.14&path:kuhy_credit/web",
     "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.14.0&path:/web_ui",
-    "astro": "7.5.5"
+    "astro": "7.5.7"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",

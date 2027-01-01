@@ -45,11 +45,14 @@ class HeatScreen extends StatelessWidget {
               children: [
                 Text(
                   Sign.heat,
-                  style: theme.display(AppPalette.warning, bold: true),
+                  style: theme.display(
+                    context.statusColors.warning,
+                    bold: true,
+                  ),
                 ),
                 Text(
                   '${pythonFixed(celsius, 0)}°C ≥ $heatLimit°C',
-                  style: theme.body(AppPalette.warning),
+                  style: theme.body(context.statusColors.warning),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,

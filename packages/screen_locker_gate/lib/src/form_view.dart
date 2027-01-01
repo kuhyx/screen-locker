@@ -1,7 +1,6 @@
 /// The form for a workout by hand, on one monitor.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:gatelock_window/gatelock_window.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,10 +56,10 @@ class ManualFormView extends StatelessWidget {
   /// Goes back to the check.
   final VoidCallback onBack;
 
-  Widget _cell(FormCell cell, GateTheme theme) => Column(
+  Widget _cell(BuildContext context, FormCell cell, GateTheme theme) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Text(cell.sign, style: theme.label(kMuted)),
+      Text(cell.sign, style: theme.label(mutedOf(context))),
       GateField(
         controller: form[cell],
         onChanged: (_) {},
@@ -83,7 +82,7 @@ class ManualFormView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: theme.sm,
         children: [
-          Text('${Sign.form} $budget', style: theme.label(kMuted)),
+          Text('${Sign.form} $budget', style: theme.label(mutedOf(context))),
           GateChoice<String>(
             options: const {tableTennis: '◍', otherSport: '✱'},
             picked: form.sport,
@@ -95,7 +94,8 @@ class ManualFormView extends StatelessWidget {
             spacing: theme.sm,
             runSpacing: theme.sm,
             children: [
-              for (final cell in cellsOf(form.sport)) _cell(cell, theme),
+              for (final cell in cellsOf(form.sport))
+                _cell(context, cell, theme),
             ],
           ),
           line(theme, [
@@ -106,9 +106,13 @@ class ManualFormView extends StatelessWidget {
               theme: theme,
               isMain: true,
             ),
-            if (form.isBusy) Text(Sign.wait, style: theme.title(kMuted)),
+            if (form.isBusy)
+              Text(Sign.wait, style: theme.title(mutedOf(context))),
             if (form.isRefused)
-              Text(Sign.fail, style: theme.title(AppPalette.danger)),
+              Text(
+                Sign.fail,
+                style: theme.title(Theme.of(context).colorScheme.error),
+              ),
           ]),
         ],
       );

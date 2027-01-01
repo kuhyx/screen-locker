@@ -84,7 +84,7 @@ class TestSportToggle:
 
 
 class TestGridCursor:
-    """Tests for the two-column grid cursor helper _mw_next_full_row."""
+    """Tests for the grid cursor helper _mw_next_full_row."""
 
     def test_full_row_from_even_cursor_advances_by_a_row(
         self, mock_tk: MagicMock, mock_sys_exit: MagicMock, tmp_path: Path
@@ -100,10 +100,10 @@ class TestGridCursor:
     def test_full_row_from_odd_cursor_bumps_to_next_row(
         self, mock_tk: MagicMock, mock_sys_exit: MagicMock, tmp_path: Path
     ) -> None:
-        """A full-width item after a lone half-width cell moves to a fresh row."""
+        """A full-width item after a lone one-column cell moves to a fresh row."""
         locker = create_locker(mock_tk, tmp_path)
         parent = object()
-        # An odd cursor (a half-width cell already placed on the left) must be
+        # An odd cursor (a one-column cell already placed on the left) must be
         # bumped to a fresh row before a full-width item is placed.
         locker._mw_grid_counters = {id(parent): 1}
         assert locker._mw_next_full_row(parent) == 1

@@ -7,14 +7,13 @@ part of 'workout_screen.dart';
 extension _WorkoutScreenDialogs on _WorkoutScreenState {
   /// Asks for confirmation, then finishes the workout.
   Future<void> _confirmFinish() async {
-    final status = Theme.of(context).extension<AppStatusColors>()!;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (context) => AlertDialog(
         // Was "Finish workout?" with Cancel / Finish buttons.
         title: Icon(
           Icons.done_all,
-          color: status.success,
+          color: context.statusColors.success,
           semanticLabel: 'Finish workout?',
         ),
         actions: [
@@ -35,15 +34,14 @@ extension _WorkoutScreenDialogs on _WorkoutScreenState {
 
   /// Asks for confirmation, then discards the session and leaves the screen.
   Future<void> _confirmReset() async {
-    final colorScheme = Theme.of(context).colorScheme;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
+      builder: (context) => AlertDialog(
         // Was "Reset workout?" / "All progress will be lost." with
         // Cancel / Reset buttons: the reset glyph in the error colour.
         title: Icon(
           Icons.restart_alt,
-          color: colorScheme.error,
+          color: Theme.of(context).colorScheme.error,
           semanticLabel: 'Reset workout? All progress will be lost.',
         ),
         actions: [

@@ -32,6 +32,7 @@ from sickdays.gui import KeepPanel
 from screen_locker import _glyphs as g
 from screen_locker._sick import stands_down_workout
 from screen_locker._surface_group import FrameGroup
+from screen_locker._targets import grow_button
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -93,6 +94,7 @@ class SickPanelFlowMixin:
         )
         for link in links:
             bind_activate(link)
+            grow_button(link)
         links.pack(side="left", padx=self._colors.space("sm"))
 
     def open_sick_panel(self) -> None:
