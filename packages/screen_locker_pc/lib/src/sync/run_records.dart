@@ -3,13 +3,11 @@ library;
 
 import 'package:python_compat/python_compat.dart';
 import 'package:screen_locker_pc/src/activity/activity_day.dart';
-import 'package:screen_locker_pc/src/activity/run_backfill.dart';
 import 'package:screen_locker_pc/src/locker_home.dart';
 import 'package:screen_locker_pc/src/log/log_writer.dart';
 import 'package:screen_locker_pc/src/log/walk_rule.dart';
-
-/// A record of the sync: its id, and what it holds.
-typedef SyncedRecord = (String id, Map<String, Object?> payload);
+import 'package:screen_locker_pc/src/sync/session_ingest.dart';
+import 'package:screen_locker_pc/src/sync/sync_records.dart';
 
 const _copied = [
   'source',
@@ -27,7 +25,7 @@ const _copied = [
 Future<List<String>> ingestRuns(
   LockerHome home,
   Iterable<SyncedRecord> records, {
-  OnWritten? onWritten,
+  OnIngested? onIngested,
 }) async {
   final taken = <String>[];
   for (final (id, payload) in records) {
@@ -53,13 +51,13 @@ Future<List<String>> ingestRuns(
     final (:isNew, :before) = await LogWriter(home).add(day, data);
     if (!isNew) continue;
     taken.add(id);
-    await onWritten?.call(data, before);
+    await onIngested?.call(data, before);
   }
   return taken;
 }
 
 /// Why this PC does not take the run, or null: it holds it to the same rule.
-String? _problem(Map<String, Object?> payload) {
+String? _problem(Payload payload) {
   final (km, minutes) = (payload['distance_km'], payload['duration_minutes']);
   if (km is! num || minutes is! num) {
     return 'it has no distance_km and duration_minutes to check';

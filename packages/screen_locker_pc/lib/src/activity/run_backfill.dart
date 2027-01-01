@@ -11,27 +11,21 @@ import 'package:screen_locker_pc/src/log/credit_rule.dart';
 import 'package:screen_locker_pc/src/log/log_file.dart';
 import 'package:screen_locker_pc/src/log/log_writer.dart';
 import 'package:screen_locker_pc/src/log/walk_rule.dart';
-
-/// Gets each workout that is new in the log, and the entries its day had
-/// before it.
-typedef OnWritten = Future<void> Function(
-  Map<String, Object?> data,
-  List<Entry> before,
-);
+import 'package:screen_locker_pc/src/sync/session_ingest.dart';
 
 /// An activity that is a workout of its own, and when it ended.
 typedef _Extra = ({int end, Activity activity});
 
 /// Fills the log of [home].
 class RunBackfill {
-  /// Creates it for one pass; [onWritten] pays what is new.
-  new(this.home, {this.onWritten});
+  /// Creates it for one pass; [onIngested] pays what is new.
+  new(this.home, {this.onIngested});
 
   /// The log, the exports and the clock.
   final LockerHome home;
 
   /// Pays what is new.
-  final OnWritten? onWritten;
+  final OnIngested? onIngested;
 
   late final RunExports _exports = RunExports(home);
 
@@ -72,7 +66,7 @@ class RunBackfill {
     final (:isNew, :before) = await LogWriter(home).add(day, data);
     if (!isNew) return false;
     home.tell('Wrote a run of $day down: ${data['source']}');
-    await onWritten?.call(data, before);
+    await onIngested?.call(data, before);
     return true;
   }
 

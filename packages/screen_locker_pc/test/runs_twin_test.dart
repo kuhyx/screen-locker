@@ -75,7 +75,7 @@ out([filled, paid, found[0], found[1] if found[0] != 'not_verified' else ''])
         final paid = <Object?>[];
         final filled = await RunBackfill(
           homes.ours,
-          onWritten: (data, before) async => paid.add([data, before]),
+          onIngested: (data, before) async => paid.add([data, before]),
         ).fillWeek();
         final (:status, :message) = await RunCheck(
           homes.ours,
@@ -131,7 +131,7 @@ out([ids, paid])
     final ids = await ingestRuns(
       homes.ours,
       records,
-      onWritten: (data, before) async => paid.add([data, before]),
+      onIngested: (data, before) async => paid.add([data, before]),
     );
     expect(asJson([ids, paid]), theirs);
     expect(ids, hasLength(3));

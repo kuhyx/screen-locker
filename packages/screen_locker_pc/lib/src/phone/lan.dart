@@ -10,7 +10,7 @@ import 'package:screen_locker_pc/src/checks/command.dart';
 typedef Knock = Future<bool> Function(String host, int port, Duration limit);
 
 /// The codes of Linux for: out of time, refused, and nobody has the address.
-const _nobody = {null, 101, 110, 111, 113};
+const Set<int?> _nobody = {null, 101, 110, 111, 113};
 
 /// Opens a connection and closes it again. That nobody listens is the usual
 /// answer; [warn] hears of every other trouble.
