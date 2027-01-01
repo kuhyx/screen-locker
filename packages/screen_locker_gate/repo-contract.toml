@@ -1,0 +1,2 @@
+[launcher_icon]
+skip = "the lock window: it starts from a timer, never from a launcher, and has no icon of its own"

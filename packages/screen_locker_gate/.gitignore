@@ -1,0 +1,4 @@
+/build/
+/.dart_tool/
+/linux/flutter/ephemeral/
+.flutter-plugins-dependencies
