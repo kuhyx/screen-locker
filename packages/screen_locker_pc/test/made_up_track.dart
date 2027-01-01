@@ -40,3 +40,19 @@ String madeUpTcx(Random random, DateTime start, int minutes) {
   text.write('</Track></Lap></Activity></Activities></TrainingCenterDatabase>');
   return '$text';
 }
+
+/// An export of a run of 40 minutes and 6 km, without a stop.
+String steadyRun(DateTime start) {
+  String time(int second) =>
+      start.add(Duration(seconds: second)).toIso8601String();
+  final text = StringBuffer(
+    '$_head<Activity Sport="Running"><Id>${time(0)}</Id>$_lap',
+  );
+  for (var second = 0; second <= 2400; second += 5) {
+    text
+      ..write('<Trackpoint><Time>${time(second)}</Time>')
+      ..write('<DistanceMeters>${second * 2.5}</DistanceMeters></Trackpoint>');
+  }
+  text.write('</Track></Lap></Activity></Activities></TrainingCenterDatabase>');
+  return '$text';
+}

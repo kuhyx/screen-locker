@@ -139,6 +139,15 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
+  focus_project:
+    dependency: "direct main"
+    description:
+      path: focus_project_dart
+      ref: "focus_project_dart-v0.1.0"
+      resolved-ref: "0394e5899cb4a4cc267945cc4658f5e54ad41a25"
+      url: "https://github.com/kuhyx/utils.git"
+    source: git
+    version: "0.1.0"
   freedays:
     dependency: "direct main"
     description:

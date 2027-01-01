@@ -24,6 +24,11 @@ dependencies:
       url: https://github.com/kuhyx/utils.git
       path: earned_time_dart
       ref: earned_time_dart-v0.1.2
+  focus_project:
+    git:
+      url: https://github.com/kuhyx/utils.git
+      path: focus_project_dart
+      ref: focus_project_dart-v0.1.0
   freedays:
     git:
       url: https://github.com/kuhyx/utils.git

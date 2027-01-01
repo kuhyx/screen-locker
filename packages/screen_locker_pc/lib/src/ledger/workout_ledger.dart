@@ -101,15 +101,26 @@ class WorkoutLedger {
   int _append(Iterable<SignedRow> rows) {
     final existing = _rows.read();
     if (existing == null) return 0;
+    final fresh = _notIn(existing, rows);
+    if (fresh.isEmpty || !fresh.every(_rows.sign)) return 0;
+    return _rows.write([...existing, ...fresh]) ? fresh.length : 0;
+  }
+
+  /// Those of [rows] that are not there; all of them if it cannot be read.
+  List<SignedRow> missing(Iterable<SignedRow> rows) =>
+      _notIn(_rows.read() ?? const [], rows);
+
+  static List<SignedRow> _notIn(
+    List<Object?> existing,
+    Iterable<SignedRow> rows,
+  ) {
     final seen = {
       for (final row in existing.whereType<Entry>()) row['entry_id'],
     };
-    final fresh = [
+    return [
       for (final row in rows)
         if (seen.add(row['entry_id'])) row,
     ];
-    if (fresh.isEmpty || !fresh.every(_rows.sign)) return 0;
-    return _rows.write([...existing, ...fresh]) ? fresh.length : 0;
   }
 
   /// Writes the newest entry of [day] down, if it earns a credit.
