@@ -149,11 +149,11 @@ packages:
     dependency: "direct main"
     description:
       path: crdt_sync_dart
-      ref: "crdt_sync_dart-v0.14.3"
-      resolved-ref: "7388a28e0ef048c7f451667d37b9d5ba7cc565b5"
+      ref: "crdt_sync_dart-v0.15.0"
+      resolved-ref: a5d82629924fc26ccec100c69e1c7148678bd417
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.14.3"
+    version: "0.15.0"
   cross_file:
     dependency: transitive
     description:
@@ -223,11 +223,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.13.0"
-      resolved-ref: "913319a9b10f1abae989eb554199ecca70178e89"
+      ref: "design_system-v0.13.1"
+      resolved-ref: "17945708cdfcb4236eaf66e800f7ff059ab724bb"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.13.0"
+    version: "0.13.1"
   dev_build:
     dependency: transitive
     description:
@@ -669,11 +669,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.14"
-      resolved-ref: "913319a9b10f1abae989eb554199ecca70178e89"
+      ref: "kuhy-credit-v0.4.18"
+      resolved-ref: "17945708cdfcb4236eaf66e800f7ff059ab724bb"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.14"
+    version: "0.4.18"
   latlong2:
     dependency: "direct main"
     description:
@@ -1180,11 +1180,11 @@ packages:
     dependency: "direct main"
     description:
       path: sync_settings_ui
-      ref: "sync_settings_ui-v0.8.13"
-      resolved-ref: "913319a9b10f1abae989eb554199ecca70178e89"
+      ref: "sync_settings_ui-v0.8.15"
+      resolved-ref: "17945708cdfcb4236eaf66e800f7ff059ab724bb"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.8.13"
+    version: "0.8.15"
   synchronized:
     dependency: transitive
     description:
