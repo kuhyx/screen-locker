@@ -68,6 +68,9 @@ class LockerHome {
   /// The records that stay deleted in the sync.
   File get syncTombstones => File('$code/sync_tombstones.json');
 
+  /// The workouts written down by hand for a later day.
+  File get manualPending => File('$code/manual_pending.json');
+
   /// That today the lock waits for a workout until the morning ends.
   File get earlyBirdPending => File('$code/early_bird_pending.json');
 
@@ -88,6 +91,19 @@ class LockerHome {
 
   /// The name of this PC in the sync.
   File get deviceId => File('$home/.local/share/screen_locker/.device_id');
+
+  /// What the last sync has seen of each device.
+  File get syncState =>
+      File('$home/.local/share/screen_locker/sync_state.json');
+
+  /// The folder of the settings of all programs.
+  Directory get settings => Directory('$home/.config');
+
+  /// The Firebase project that all programs of the user share.
+  File get firebaseConfig => File('${settings.path}/crdt-sync/firebase.json');
+
+  /// The sync password that they share.
+  File get syncPassword => File('${settings.path}/crdt-sync/password');
 
   /// What the gates on the other PCs earned.
   File get gateFacts =>

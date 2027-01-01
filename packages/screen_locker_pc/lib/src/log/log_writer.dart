@@ -65,17 +65,17 @@ class LogWriter {
   }
 
   static bool _hasId(WorkoutLog log, String id) => log.entries.any(
-    (day) => day.value.any((entry) => _idOfEntry(day.key, entry) == id),
+    (day) => day.value.any((entry) => idOfEntry(day.key, entry) == id),
   );
+}
 
-  /// The id of [entry]; old ones have none, so it is worked out again.
-  static String? _idOfEntry(String day, Entry entry) {
-    final stored = entry['workout_id'];
-    if (pythonTruthOf(stored)) return pythonStrOf(stored);
-    if (!entry.containsKey('workout_data')) return null;
-    final data = dataOf(entry);
-    return data == null ? null : workoutIdOf(day, data);
-  }
+/// The id of [entry]; old ones have none, so it is worked out again.
+String? idOfEntry(String day, Entry entry) {
+  final stored = entry['workout_id'];
+  if (pythonTruthOf(stored)) return pythonStrOf(stored);
+  if (!entry.containsKey('workout_data')) return null;
+  final data = dataOf(entry);
+  return data == null ? null : workoutIdOf(day, data);
 }
 
 /// The id of the workout [data] of [day]: its own, for a manual one its start,

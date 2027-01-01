@@ -44,16 +44,16 @@ Map<String, Stamped> unionOfDevices(
   final union = <String, Stamped>{};
   final deleted = <String>{};
   for (final (path, text) in texts) {
-    final List<Record> records;
+    final Log log;
     try {
-      records = _recordsIn(text);
+      log = logOfText(text);
     } on FormatException catch (error) {
       home.warn('Corrupt sync data at $path: ${error.message}');
       continue;
     }
     // In one log the last copy of an id counts, so this goes by device first.
     final ofDevice = <String, Stamped>{};
-    for (final record in records) {
+    for (final record in log.values) {
       if (record.deleted) {
         deleted.add(record.id);
         continue;
@@ -77,12 +77,16 @@ Map<String, Stamped> unionOfDevices(
   return union;
 }
 
-List<Record> _recordsIn(String text) {
+/// The log in [text], as one device wrote it; throws a [FormatException].
+Log logOfText(String text) {
   final json = pythonJsonDecode(text);
   if (json is! Map<String, Object?>) {
     throw const FormatException('the log is not a JSON object');
   }
-  return [for (final data in json.values) _recordOf(data)];
+  return {
+    for (final MapEntry(key: id, value: data) in json.entries)
+      id: _recordOf(data),
+  };
 }
 
 /// Like [Record.fromJson], but each wrong shape is a [FormatException].
