@@ -16,7 +16,7 @@ import 'twin_homes.dart';
 const _adb = r'''
 #!/bin/sh
 dir=$(dirname "$0")
-echo "$1 $2 $3 $4" | sed 's#/tmp/.*##; s#/var/.*##' >> "$dir/asked"
+echo "$1 $2 $3 $4" | sed 's#/tmp/.*##; s#/var/.*##; s#/dev/shm/.*##' >> "$dir/asked"
 [ "$1" = -s ] && shift 2
 case "$1" in
   devices) cat "$dir/devices" ;;
