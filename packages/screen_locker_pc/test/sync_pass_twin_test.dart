@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:crdt_sync/crdt_sync.dart';
 import 'package:screen_locker_pc/src/earned/path_unit.dart';
+import 'package:screen_locker_pc/src/stream/device_logs.dart' show devicesPath;
 import 'package:screen_locker_pc/src/sync/gate_share.dart';
 import 'package:screen_locker_pc/src/sync/sync_pass.dart';
 import 'package:screen_locker_pc/src/sync/sync_retry.dart';
@@ -259,7 +260,7 @@ void main() {
           homes,
           files: {
             for (final device in ['phone-a', 'laptop-7', 'phone-b'])
-              '$workoutDevices/$device/log.json': made.deviceLog(),
+              '$devicesPath/$device/log.json': made.deviceLog(),
           },
           gates: {
             'laptop-7': made.facts(),
