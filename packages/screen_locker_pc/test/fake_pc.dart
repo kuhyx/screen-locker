@@ -98,6 +98,12 @@ class FakePc {
     return (code: 0, out: '', err: '');
   }
 
+  /// Every command fails without a word, as in Python.
+  Future<CommandResult> runFailing(
+    List<String> command, {
+    Duration limit = Duration.zero,
+  }) async => (code: 1, out: '', err: '');
+
   static int _minutes(String time) {
     final [hour, minute] = time.split(':').map(int.parse).toList();
     return hour * 60 + minute;

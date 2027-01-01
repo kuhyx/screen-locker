@@ -15,6 +15,7 @@ limits = "No GPS run tracking, manual sport log, sync or PC lock. The rest timer
 names = ["Screen Locker", "OpenStreetMap contributors"]
 content = [
     "packages/screen_locker_pc/lib/src/days/day_pools.dart",
+    "packages/screen_locker_pc/lib/src/decision/source_health.dart",
     "packages/screen_locker_pc/lib/src/ledger/settle.dart",
     "packages/screen_locker_pc/lib/src/ledger/workout_ledger.dart",
     "packages/screen_locker_pc/lib/src/signed/gate_facts.dart",

@@ -68,6 +68,17 @@ class LockerHome {
   /// The records that stay deleted in the sync.
   File get syncTombstones => File('$code/sync_tombstones.json');
 
+  /// That today the lock waits for a workout until the morning ends.
+  File get earlyBirdPending => File('$code/early_bird_pending.json');
+
+  /// Each decision of the lock, one in a line.
+  File get decisions =>
+      File('$home/.local/share/screen_locker/decisions.jsonl');
+
+  /// Who holds the screen while this lock waits for it.
+  File get queueState =>
+      File('$home/.local/share/screen_locker/queue_state.json');
+
   /// The name of this PC in the sync.
   File get deviceId => File('$home/.local/share/screen_locker/.device_id');
 
