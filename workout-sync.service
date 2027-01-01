@@ -3,16 +3,11 @@ Description=Pull phone workouts into the screen-locker log (crdt_sync)
 
 [Service]
 Type=oneshot
-# No WorkingDirectory/PYTHONPATH needed: screen_locker is pip-installed
-# (pip install --user --break-system-packages -e .), so /usr/bin/python3
-# finds it via user site-packages. Run as a module for the same reason the
-# fit check is (see dd233b2) -- it works where nothing is installed.
-#
-# --sync-only is headless: no DISPLAY, no Tk, no lock screen. It pulls other
+# --sync-only is headless: no DISPLAY, no lock screen. It pulls other
 # devices' workouts and applies their credit, which the locker itself only
 # did once per process start -- so a workout finished after login was invisible
 # until the next login.
-ExecStart=/usr/bin/python3 -m screen_locker.screen_lock --sync-only
+ExecStart=%h/.local/lib/screen_locker/screen_locker --sync-only
 # Piggyback the arming check on this already-healthy 15-minute timer rather
 # than adding another timer that could itself be silently disabled -- which is
 # the exact failure this check exists to catch (2026-08-04: an ordering cycle
@@ -24,5 +19,4 @@ ExecStart=/usr/bin/python3 -m screen_locker.screen_lock --sync-only
 # (2026-12-08); that check also shows a desktop notification.
 # ONE runner for all checks: systemd skips the remaining ExecStartPost lines
 # after the first failure, so separate lines let one problem hide another.
-# Run as a module from the repo so `scripts` is importable.
-ExecStartPost=/bin/sh -c 'cd %h/src/screen-locker && exec /usr/bin/python3 -m scripts.post_sync_checks --quiet'
+ExecStartPost=%h/.local/lib/screen_locker/screen_locker post-sync --quiet

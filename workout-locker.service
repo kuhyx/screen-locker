@@ -11,15 +11,15 @@ StartLimitBurst=5
 
 [Service]
 Type=simple
-# No WorkingDirectory/PYTHONPATH needed: screen_locker is pip-installed
-# (pip install --user --break-system-packages -e .), so /usr/bin/python3
-# finds it via user site-packages.
+# scripts/build_pc.sh builds the program; scripts/pc_side.sh python goes back.
 Environment=DISPLAY=:0
 ExecStartPre=/bin/sleep 1
-ExecStart=/usr/bin/python3 -m screen_locker.screen_lock --production
+ExecStart=%h/.local/lib/screen_locker/screen_locker --production
 Restart=on-failure
 RestartSec=2s
 RestartPreventExitStatus=0
+# `systemctl stop` ends the lock with SIGTERM: a stop, not a failure.
+SuccessExitStatus=143
 User=%u
 
 [Install]

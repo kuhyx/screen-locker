@@ -40,6 +40,7 @@ check "flutter tests and coverage" env FLUTTER_TEST_CONCURRENCY=2 \
 flutter=$!
 check "pytest" python -m pytest -n 4 -p no:sugar -q
 check "lock popup safety" python -m scripts.verify_lock_popup_safety
+check "Dart packages" scripts/test_packages.sh
 check "web vitest" pnpm --dir web run test
 wait "$flutter" || echo "flutter tests and coverage (stopped)" >>"$red"
 cat "$tmp/flutter.log"

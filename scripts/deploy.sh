@@ -19,7 +19,9 @@
 # written to PHONE_APP_MARKER after each release; no marker means a release is
 # due (fail closed). Any app change gives a new tree, so it is never skipped.
 #
-# Web: the server serves web/dist, which git ignores, so a pull alone left the
+# The PC side in Dart, with its page, is built by install.sh.
+#
+# Web: the Python server, the way back, serves web/dist, which git ignores, so a pull alone left the
 # last hand-built bundle live. The bundle is rebuilt (pnpm install + build,
 # which stamps /version) whenever the git tree of web/ differs from the one in
 # WEB_BUILD_MARKER, before the restart; a failed build fails the deploy.
@@ -105,6 +107,13 @@ health() {
     "$PY" "$LIVE/scripts/check_enforcement_armed.py" --quiet \
         || die "check_enforcement_armed.py: enforcement is not armed"
     ok "enforcement armed"
+    # Either side may run, but all six units the same one: a mix means that a
+    # switch (scripts/pc_side.sh) stopped half-way.
+    local sides
+    sides="$("$LIVE/scripts/pc_side.sh" status | sed 's/.*: //' | sort -u)"
+    [[ "$sides" == dart || "$sides" == python ]] \
+        || die "the units run both sides: scripts/pc_side.sh status"
+    ok "all units run the $sides side"
     "$PY" "$LIVE/scripts/poke_selftest.py" sandbox >/dev/null \
         || die "workout-poke sandbox self-test failed"
     ok "workout-poke signed sandbox round trip"

@@ -75,6 +75,11 @@ if (( ${#py[@]} > 0 )); then
     run_bg python scripts/venv_python.sh -m pytest -o addopts="--strict-markers --strict-config -p screen_locker.tests.test_sync_fixtures" \
         -p no:sugar --no-cov -q --tb=short "${py[@]}"
 fi
+mapfile -t packages < <(printf '%s\n' "${changed[@]}" | sed -nE 's#^packages/([^/]+)/.*#\1#p' | sort -u)
+if (( ${#packages[@]} > 0 )); then
+    echo "push-gate: packages ran: ${packages[*]}"
+    run_bg packages scripts/test_packages.sh "${packages[@]}"
+fi
 if [[ "$(field .web)" == true ]]; then
     echo "push-gate: web ran: vitest coverage"
     run_bg web pnpm --dir web run coverage

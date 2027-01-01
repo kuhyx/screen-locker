@@ -1,6 +1,6 @@
 # `screen-locker` locks the screen until you log a workout
 
-`screen-locker` builds its lock screen with `Tkinter` and `systemd`.
+`screen-locker` builds its lock screen with Flutter and `systemd`.
 It tracks each workout and shares the sick days of the fleet.
 It also shares its state with `wake-alarm`.
 It sets a pace for your workouts.
@@ -8,6 +8,25 @@ It locks the screen until you log one.
 A checked workout from `RunnerUp` or `StrongLifts` lifts the lock.
 A workout that you log by hand lifts it too.
 A cap holds those logs back.
+
+## The PC runs Dart code, and you can go back to Python
+
+`bash install.sh` builds the Dart program into `~/.local/lib/screen_locker`.
+It needs Flutter for that.
+The `systemd` jobs run that program.
+`packages/screen_locker_pc` holds the checks, the sync and the servers.
+`packages/screen_locker_gate` holds the lock window.
+`packages/screen_locker_web` holds the web page.
+`screen_locker --help` lists what you can ask for.
+
+`screen_locker/` still holds the old Python code.
+Both use the same files.
+
+```bash
+bash scripts/pc_side.sh status   # it shows which code each job runs
+bash scripts/pc_side.sh python   # it picks the old code
+bash scripts/pc_side.sh dart     # it picks the new code
+```
 
 ## A sick day lifts the locks
 
@@ -133,15 +152,9 @@ The PC keeps the last data when it has no network.
 The workout app can log a run too.
 The source field of its `TCX` files holds `kuhy workout_app`.
 The PC first gives such a run its credit on some day.
-A week past that day, `runnerup-retire.timer` starts its work.
-That job takes one turn each day.
-The job keeps its tries up until you plug in the phone.
-It checks first that the `.workout_app_import.json` file of the app fits `processed/`.
-Then it backs up the `/sdcard/Documents/RunnerUp` folder to a new folder.
-It puts the backup in `~/data/cloud/RunnerUp/runnerup_phone_backup_<date>/`.
-Then it wipes `org.runnerup.free` from the phone.
-With no run from the app, it wipes nothing.
-The `--status` and `--dry-run` flags of `python3 -m screen_locker.runnerup_retire` change nothing.
+A week past that day, a job wiped the old app from the phone.
+The job did its work on 2026-11-19.
+It put the backup in `~/data/cloud/RunnerUp/runnerup_phone_backup_<date>/`.
 
 ## The tool sends each crash to a shared spot
 
@@ -158,10 +171,10 @@ The screen shows nothing.
 
 ## An MCP server lets Claude Code read the state
 
-`screen-locker` runs a **read-only** `MCP` server, `screen_locker._mcp`.
+`screen-locker` runs a **read-only** `MCP` server, `screen_locker mcp`.
 Claude Code and its child agents use it through tools with types.
 They read the state of your workouts and of each lock choice.
-They skip the `screen-locker-status` CLI and the `Tk` window.
+They skip the `CLI` and the lock window.
 
 - These **read-only** tools read the state:
   - `get_status` gives the full state at a glance.
@@ -174,14 +187,6 @@ They skip the `screen-locker-status` CLI and the `Tk` window.
   The tool logs a workout just from checked `RunnerUp` `TCX` data.
   It never logs one on the word of the one who asks.
   No tool shows the sync key or a `HMAC` key.
-
-You add the optional `mcp SDK` with `pip install -e '.[mcp]'`.
-The `CLI` and `systemd` use the `system-python` path, and that path lacks it.
-You set up the own `venv` that Claude Code starts once, with this script.
-
-```bash
-./scripts/setup_mcp.sh
-```
 
 The checked-in [`.mcp.json`](./.mcp.json) file adds the server to this repo.
 You start Claude Code in this repo once more.

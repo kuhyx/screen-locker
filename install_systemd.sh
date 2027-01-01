@@ -17,8 +17,7 @@ BONUS_SERVICE_NAME="earner-bonus.service"
 BONUS_PATH_NAME="earner-bonus.path"
 RUNNERUP_WATCH_NAME="runnerup-watch.service"
 WORKOUT_POKE_NAME="workout-poke.service"
-RETIRE_SERVICE_NAME="runnerup-retire.service"
-RETIRE_TIMER_NAME="runnerup-retire.timer"
+PROGRAM="$HOME/.local/lib/screen_locker/screen_locker"
 
 # Runtime dependencies. screen_lock.py imports tkinter at module scope. On Arch
 # the tkinter MODULE ships inside the `python` package, but the shared library
@@ -102,6 +101,11 @@ if [ -f "$USER_SERVICE_DIR/$SERVICE_NAME" ]; then
 	fi
 fi
 
+# The units name this program: without it they would be a lock that fails.
+if [[ ! -x "$PROGRAM" ]]; then
+	bash "$SCRIPT_DIR/scripts/build_pc.sh" "$(dirname "$PROGRAM")" || exit 1
+fi
+
 # Create user systemd directory if it doesn't exist
 mkdir -p "$USER_SERVICE_DIR"
 
@@ -140,7 +144,7 @@ cp "$SYNC_TIMER_FILE" "$USER_SERVICE_DIR/$SYNC_TIMER_NAME"
 # bonus at once instead of at the next 15-minute sync. The .path unit is
 # rendered from the earned_time registry, so it is generated, not copied.
 cp "$SCRIPT_DIR/$BONUS_SERVICE_NAME" "$USER_SERVICE_DIR/$BONUS_SERVICE_NAME"
-PYTHONPATH="$SCRIPT_DIR" python3 -m screen_locker._earner_units "$USER_SERVICE_DIR"
+"$PROGRAM" path-unit > "$USER_SERVICE_DIR/$BONUS_PATH_NAME"
 
 # The RunnerUp upload watch: a TCX landing in ~/data/cloud/RunnerUp starts
 # workout-sync at once instead of waiting for the next timer tick.
@@ -152,28 +156,16 @@ cp "$SCRIPT_DIR/$RUNNERUP_WATCH_NAME" "$USER_SERVICE_DIR/$RUNNERUP_WATCH_NAME"
 bash "$SCRIPT_DIR/scripts/workout_poke_keygen.sh"
 cp "$SCRIPT_DIR/$WORKOUT_POKE_NAME" "$USER_SERVICE_DIR/$WORKOUT_POKE_NAME"
 
-# The RunnerUp retirement: a week after the workout app's first credited run
-# it backs the old app's exports up and uninstalls it from the phone. A daily
-# timer, because the phone is not always attached; a no-op until then.
-cp "$SCRIPT_DIR/$RETIRE_SERVICE_NAME" "$USER_SERVICE_DIR/$RETIRE_SERVICE_NAME"
-cp "$SCRIPT_DIR/$RETIRE_TIMER_NAME" "$USER_SERVICE_DIR/$RETIRE_TIMER_NAME"
-
-# Update paths in the service file to use absolute paths
-REPO_ROOT="$SCRIPT_DIR"
-sed -i "s|WorkingDirectory=.*|WorkingDirectory=$REPO_ROOT|" "$USER_SERVICE_DIR/$SERVICE_NAME"
-sed -i "s|Environment=PYTHONPATH=.*|Environment=PYTHONPATH=$REPO_ROOT|" "$USER_SERVICE_DIR/$SERVICE_NAME"
-sed -i "s|ExecStart=/usr/bin/python3.*|ExecStart=/usr/bin/python3 -m screen_locker.screen_lock --production|" "$USER_SERVICE_DIR/$SERVICE_NAME"
-
 # Reload systemd daemon
 systemctl --user daemon-reload
 
 # Enable the service to start on login (one-shot, no periodic timer)
 systemctl --user enable "$SERVICE_NAME"
 
-# Timers: early bird re-check, periodic re-check, workout sync, the instant
-# bonus pass on ledger writes, and the daily RunnerUp retirement retry
+# Timers: early bird re-check, periodic re-check, workout sync, and the instant
+# bonus pass on ledger writes
 systemctl --user enable --now "$EARLY_BIRD_TIMER_NAME" "$LOCKER_TIMER_NAME" \
-	"$SYNC_TIMER_NAME" "$BONUS_PATH_NAME" "$RETIRE_TIMER_NAME"
+	"$SYNC_TIMER_NAME" "$BONUS_PATH_NAME"
 
 # Instant RunnerUp credit on upload, and the LAN workout poke listener
 # (restart picks up new code)
@@ -226,7 +218,7 @@ else
 	echo "  i3 autostart: not installed"
 	echo ""
 	echo "To add i3 startup hook (recommended), add this line to $I3_CONFIG:"
-	echo "  exec --no-startup-id /usr/bin/python3 -m screen_locker.screen_lock --production"
+	echo "  exec --no-startup-id $PROGRAM --production"
 fi
 
 # Immediately check if today's workout is done; block if not.
@@ -241,9 +233,9 @@ fi
 echo ""
 echo "=== Checking today's workout status ==="
 if [ -t 0 ] || [ "${SCREEN_LOCKER_ENFORCE_AFTER_INSTALL:-0}" = "1" ]; then
-	PYTHONPATH="$SCRIPT_DIR" python3 -m screen_locker.screen_lock --production
+	"$PROGRAM" --production
 else
 	echo "(non-interactive install: reporting status instead of enforcing)"
-	PYTHONPATH="$SCRIPT_DIR" python3 -m screen_locker.screen_lock --status || true
+	"$PROGRAM" --status || true
 	echo "Enforcement is armed via the systemd units installed above."
 fi

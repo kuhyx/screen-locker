@@ -7,7 +7,7 @@ Description=Screen Locker status web UI (localhost only)
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 -m screen_locker._web_server
+ExecStart=%h/.local/lib/screen_locker/screen_locker web
 Restart=always
 RestartSec=5s
 # steam-backlog-enforcer asks this server whether today has a workout before

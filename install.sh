@@ -41,6 +41,9 @@ readonly SCRIPT_DIR
 readonly REPO_DIR="$SCRIPT_DIR"
 readonly SYSTEMD_USER_DIR="$HOME/.config/systemd/user"
 readonly PROD_PYTHON="/usr/bin/python3"
+# The units run the Dart program here; Python stays as the way back
+# (scripts/pc_side.sh) and for the apps that still import it.
+readonly PC_DIR="$HOME/.local/lib/screen_locker"
 # The shared lock backend, developed in lockstep with this repo.
 readonly GATELOCK_DIR="$HOME/src/utils/gatelock"
 
@@ -106,6 +109,17 @@ fi
 source "$SCRIPT_DIR/scripts/disarm_guard.sh"
 refuse_if_disarmed
 
+# Before the units: they name this program, and a unit without its program is a
+# lock that does not lock. A failed build stops here and leaves the old one.
+echo "[3/4] Building the PC side into $PC_DIR..."
+source_tree="$(git -C "$REPO_DIR" rev-parse HEAD:packages)"
+if [[ "$(cat "$PC_DIR/source_tree" 2>/dev/null || true)" == "$source_tree" &&
+    -z "$(git -C "$REPO_DIR" status --porcelain -- packages)" ]]; then
+    echo "  packages/ has not changed since the last build; skipped."
+else
+    bash "$SCRIPT_DIR/scripts/build_pc.sh" "$PC_DIR"
+fi
+
 echo "[3/4] Installing systemd user units..."
 mkdir -p "$SYSTEMD_USER_DIR"
 shopt -s nullglob
@@ -114,12 +128,20 @@ for unit in "$SCRIPT_DIR"/*.service "$SCRIPT_DIR"/*.timer; do
     echo "  installed $(basename "$unit")"
 done
 shopt -u nullglob
+# Made from the list of the gates, so it is no file of this repo.
+"$PC_DIR/screen_locker" path-unit > "$SYSTEMD_USER_DIR/earner-bonus.path"
+# The old RunnerUp app was off the phone by 2026-11-19, so its timer is gone.
+if [[ -e "$SYSTEMD_USER_DIR/runnerup-retire.timer" ]]; then
+    systemctl --user disable --now runnerup-retire.timer
+    rm -f "$SYSTEMD_USER_DIR"/runnerup-retire.{timer,service}
+fi
 systemctl --user daemon-reload
 for timer in "$SCRIPT_DIR"/*.timer; do
     [[ -e "$timer" ]] || continue
     systemctl --user enable --now "$(basename "$timer")"
     echo "  enabled $(basename "$timer")"
 done
+systemctl --user enable --now earner-bonus.path
 # The status server has no timer: without this line a second PC had the unit but
 # never ran it, so its bar said "status server down" and the gaming budget
 # failed closed. restart, not start: a rerun must serve the code just installed.

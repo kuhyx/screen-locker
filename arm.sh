@@ -22,6 +22,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly SCRIPT_DIR
 readonly USER_UNIT_DIR="$HOME/.config/systemd/user"
+readonly PROGRAM="$HOME/.local/lib/screen_locker/screen_locker"
 
 # shellcheck source=scripts/disarm_guard.sh
 source "$SCRIPT_DIR/scripts/disarm_guard.sh"
@@ -85,13 +86,16 @@ main() {
 		refuse_if_disarmed
 	fi
 
+	# The units name this program: without it they would be a lock that fails.
+	[[ -x "$PROGRAM" ]] || bash "$SCRIPT_DIR/scripts/build_pc.sh" "$(dirname "$PROGRAM")"
+
 	echo "Installing units into $USER_UNIT_DIR"
 	mkdir -p "$USER_UNIT_DIR"
 	for unit in "${UNITS[@]}"; do
 		cp "$SCRIPT_DIR/$unit" "$USER_UNIT_DIR/$unit"
 	done
 	# Rendered from the earned_time registry rather than copied.
-	PYTHONPATH="$SCRIPT_DIR" python3 -m screen_locker._earner_units "$USER_UNIT_DIR"
+	"$PROGRAM" path-unit > "$USER_UNIT_DIR/earner-bonus.path"
 
 	systemctl --user daemon-reload
 

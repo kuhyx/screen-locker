@@ -32,6 +32,17 @@ weeks because a missing token `return`ed `[]` and real errors only logged at
 - **No escape hatch** — `# noqa` is banned repo-wide. If a failure really is
   benign, log it at `warning` and move on.
 
+## The PC side is Dart, Python is the way back
+
+The units run `~/.local/lib/screen_locker/screen_locker MODE` (built by `scripts/build_pc.sh`): every mode is in
+`packages/screen_locker_pc`, the lock window is `packages/screen_locker_gate`, the page `packages/screen_locker_web`.
+Both versions use the same files. Way back: `bash scripts/pc_side.sh python` (`dart` returns, `status` shows).
+
+- `screen_locker/` stays until nobody needs the way back: change both sides. The twin tests in
+  `packages/screen_locker_pc/test` compare them (words, exit codes, bytes of the files).
+- Never try a mode on the real home: `--sync-only`, `--apply-bonuses` and the lock write
+  `/etc/shutdown-schedule.conf` and pay bonuses. Use `test/twin_homes.dart`.
+
 ## The shutdown hour is derived, never incremented into
 
 `/etc/shutdown-schedule.conf` is recomputed from scratch by

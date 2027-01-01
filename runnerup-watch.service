@@ -2,10 +2,10 @@
 Description=Credit a RunnerUp run the moment its TCX upload lands (starts workout-sync)
 
 [Service]
-# Long-running inotify watcher on ~/data/cloud/RunnerUp: idle until dufs
-# finishes writing a *.tcx, then starts workout-sync.service. See the script
-# header for why this is not a .path unit.
-ExecStart=%h/src/screen-locker/scripts/runnerup_watch.sh
+# Long-running watcher on ~/data/cloud/RunnerUp: idle until dufs
+# finishes writing a *.tcx, then starts workout-sync.service. Not a .path unit:
+# that one cannot tell a finished file from one that is still being written.
+ExecStart=%h/.local/lib/screen_locker/screen_locker watch-runs
 Restart=always
 RestartSec=30
 
