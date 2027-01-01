@@ -55,7 +55,7 @@ dependencies:
       url: https://github.com/kuhyx/utils.git
       path: sickdays_dart
       ref: sickdays_dart-v0.1.0
-  xml: 7.4.0
+  xml: 7.0.1
 
 dev_dependencies:
   stream_channel: 2.1.4

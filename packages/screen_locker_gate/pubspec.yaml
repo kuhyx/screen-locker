@@ -40,9 +40,5 @@ dev_dependencies:
     sdk: flutter
   very_good_analysis: ^11.1.0
 
-dependency_overrides:
-  # flutter_svg of the design system caps it at 7.2.0; this lock draws no SVG.
-  xml: 7.4.0
-
 flutter:
   uses-material-design: true

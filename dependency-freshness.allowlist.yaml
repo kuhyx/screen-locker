@@ -3,21 +3,12 @@ exceptions:
   - ecosystem: pub
     package: xml
     pinned: "7.0.1"
-    latest_known: "7.2.0"
+    latest_known: "7.4.0"
     reason: >-
       design_system needs flutter_svg 2.5.1, and flutter_launcher_icons 0.14.4
       (its newest release) holds cli_util below 0.6. Together they cap
       vector_graphics_compiler at a release that needs xml <=7.0.1, so pub
-      cannot resolve 7.2.0 (2026-12-24). Clears when flutter_launcher_icons
-      takes cli_util 0.6.
+      cannot resolve 7.2.0 or 7.4.0 (2027-01-01). packages/screen_locker_pc and
+      its lock window take the same version: the gate keeps one entry for each
+      package. Clears when flutter_launcher_icons takes cli_util 0.6.
     blocked_by: "transitive:flutter_launcher_icons@0.14.4"
-  - ecosystem: pub
-    package: xml
-    pinned: "7.4.0"
-    latest_known: "7.4.0"
-    reason: >-
-      packages/screen_locker_gate overrides xml to 7.4.0 (the newest), which
-      screen_locker_pc reads the runs with: the SVG compiler behind the design
-      system caps it at <=7.2.0. The lock draws no SVG. The override goes when
-      the compiler takes 7.4.0.
-    blocked_by: "transitive:vector_graphics_compiler@1.3.10"
