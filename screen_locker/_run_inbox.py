@@ -21,8 +21,8 @@ Two checks, both reported:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import base64
+from dataclasses import dataclass
 import http.client
 import logging
 from pathlib import Path
