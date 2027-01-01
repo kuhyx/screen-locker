@@ -52,6 +52,9 @@ class TwinHomes {
   /// The warnings of the Dart side.
   final List<String> warnings = [];
 
+  /// What the Dart side said that it did.
+  final List<String> told = [];
+
   /// The home folder of the Dart side.
   late final LockerHome ours = homeAt('${_root.path}/dart');
 
@@ -64,6 +67,7 @@ class TwinHomes {
     code: '$path/code',
     clock: () => DateTime.fromMicrosecondsSinceEpoch((now * 1e6).round()),
     warn: warnings.add,
+    tell: told.add,
     keyFile: File('$path/hmac.key'),
   );
 

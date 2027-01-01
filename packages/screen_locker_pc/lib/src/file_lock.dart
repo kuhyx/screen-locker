@@ -22,3 +22,23 @@ Future<T> withFileLock<T>(File state, Future<T> Function() body) async {
     lock.close();
   }
 }
+
+/// [withFileLock], but without the lock when it cannot be taken: what [body]
+/// writes matters more. [warn] gets the reason.
+Future<T> withFileLockIfFree<T>(
+  File state,
+  Future<T> Function() body, {
+  required GateLog warn,
+}) async {
+  var started = false;
+  try {
+    return await withFileLock(state, () {
+      started = true;
+      return body();
+    });
+  } on FileSystemException catch (error) {
+    if (started) rethrow;
+    warn('${state.path} has no lock, two passes may write at once: $error');
+    return await body();
+  }
+}

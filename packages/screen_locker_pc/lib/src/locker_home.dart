@@ -14,6 +14,7 @@ class LockerHome {
     required this.code,
     this.clock = DateTime.now,
     this.warn = warnOnStderr,
+    this.tell = _onStderr,
     File? keyFile,
   }) : integrity = LogIntegrity(keyFile: keyFile, warn: warn);
 
@@ -28,6 +29,9 @@ class LockerHome {
 
   /// Where a warning goes.
   final GateLog warn;
+
+  /// Where a report goes of what was done.
+  final GateLog tell;
 
   /// What signs the entries.
   final LogIntegrity integrity;
@@ -51,6 +55,21 @@ class LockerHome {
 
   /// The rest days that were declared ahead.
   File get restDays => File('$code/rest_days.json');
+
+  /// What the shutdown of today has in it already.
+  File get shutdownBase => File('$code/shutdown_base.json');
+
+  /// How far a floor lifted the shutdown of today.
+  File get graceFloor => File('$code/grace_floor.json');
+
+  /// The weeks in a row with enough workouts.
+  File get extraBenefits => File('$code/extra_benefits_state.json');
+
+  /// The records that stay deleted in the sync.
+  File get syncTombstones => File('$code/sync_tombstones.json');
+
+  /// The name of this PC in the sync.
+  File get deviceId => File('$home/.local/share/screen_locker/.device_id');
 
   /// What the gates on the other PCs earned.
   File get gateFacts =>
@@ -78,3 +97,5 @@ class LockerHome {
   /// The local calendar day, the key of every file that is kept by day.
   Day today() => Day.of(clock());
 }
+
+void _onStderr(String text) => stderr.writeln('INFO: $text');

@@ -51,4 +51,6 @@ class _Fixed(_d.datetime):
     def now(cls, tz=None):
         return cls.fromtimestamp(_now, tz)
 _d.datetime = _Fixed
+import time as _t
+_t.time = lambda: _now
 ''';
