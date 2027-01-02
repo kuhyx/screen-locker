@@ -34,6 +34,7 @@ class RunCheck {
       );
     }
     final day = home.today();
+    await exports.readAhead([day]);
     final found = exports.endingOn(day);
     if (found.isEmpty) {
       final files = exports.named(day);

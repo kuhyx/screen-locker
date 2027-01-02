@@ -24,6 +24,7 @@ import 'package:screen_locker_pc/src/decision/lock_decision.dart';
 import 'package:screen_locker_pc/src/decision/lock_facts.dart';
 import 'package:screen_locker_pc/src/decision/source_health.dart';
 import 'package:screen_locker_pc/src/earned/gates.dart';
+import 'package:screen_locker_pc/src/earned/lock_answers.dart';
 import 'package:screen_locker_pc/src/earned/path_unit.dart';
 import 'package:screen_locker_pc/src/earned/shutdown_config.dart';
 import 'package:screen_locker_pc/src/earned/shutdown_target.dart';
@@ -82,13 +83,13 @@ class LockerParts {
   }) : run = run ?? commandsOf(home),
        inputs = inputs ?? DecisionInputs(home),
        ask = ask ?? (() => askNtp(home)),
-       _earned = EarnedTime(
-         focus:
-             focus ?? focusIn(FocusProjects(clock: home.clock, log: home.warn)),
-         lock: cs2 ?? lockDay,
-         clock: home.clock,
-         log: home.warn,
-       ) {
+       _locks = LockAnswers(cs2 ?? lockDay) {
+    _earned = EarnedTime(
+      focus: focus ?? focusIn(FocusProjects(clock: home.clock, log: home.warn)),
+      lock: _locks.read,
+      clock: home.clock,
+      log: home.warn,
+    );
     this.access = access?.call(degraded) ?? FirebaseAccess(home, degraded);
   }
 
@@ -99,7 +100,8 @@ class LockerParts {
   final RunCommand run;
 
   final ShutdownConfig? _config;
-  final EarnedTime _earned;
+  final LockAnswers _locks;
+  late final EarnedTime _earned;
 
   /// What the lock asks before it decides.
   final DecisionInputs inputs;
@@ -117,7 +119,7 @@ class LockerParts {
   late final ShutdownConfig config = _config ?? ShutdownConfig(home, run: run);
 
   /// The gates and their ledgers.
-  late final Gates gates = Gates(home, _earned, DayPools(home));
+  late final Gates gates = Gates(home, _earned, DayPools(home), locks: _locks);
 
   /// What today has earned.
   late final target = TargetReader(gates);

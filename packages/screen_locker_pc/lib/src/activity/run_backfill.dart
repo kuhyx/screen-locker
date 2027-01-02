@@ -33,8 +33,11 @@ class RunBackfill {
   Future<int> fillWeek() async {
     if (!_exports.isHere) return 0;
     final today = home.today();
+    final monday = today - (today.weekday - 1);
+    final days = [for (var day = monday; day <= today; day += 1) day];
+    await _exports.readAhead(days);
     var filled = 0;
-    for (var day = today - (today.weekday - 1); day <= today; day += 1) {
+    for (final day in days) {
       if (await fillDay(day)) filled++;
     }
     return filled;

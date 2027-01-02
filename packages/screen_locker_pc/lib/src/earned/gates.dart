@@ -9,6 +9,7 @@ import 'package:earned_time/earned_time.dart';
 import 'package:python_compat/python_compat.dart';
 import 'package:screen_locker_pc/src/days/day_pools.dart';
 import 'package:screen_locker_pc/src/earned/first_credits.dart';
+import 'package:screen_locker_pc/src/earned/lock_answers.dart';
 import 'package:screen_locker_pc/src/locker_home.dart';
 import 'package:screen_locker_pc/src/signed/gate_facts.dart';
 
@@ -20,7 +21,7 @@ bool isGate(Earner earner) =>
 /// Reads the gates. With `shared` off, only the ledgers of this PC count.
 class Gates {
   /// Creates it.
-  new(this.home, this.earned, this.pools)
+  new(this.home, this.earned, this.pools, {this._locks})
     : facts = GateFacts(home),
       _first = FirstCredits(earned);
 
@@ -37,6 +38,9 @@ class Gates {
   final GateFacts facts;
 
   final FirstCredits _first;
+
+  /// What the lock of cs2-guard says, if the rules ask it.
+  final LockAnswers? _locks;
 
   File get _key => home.integrity.keyFile;
 
@@ -61,6 +65,7 @@ class Gates {
   Future<int?> units(Earner earner, Day day, {bool shared = true}) async {
     final ledger = ledgerOf(earner);
     final off = await isOff(earner, day);
+    if (earner.name == cs2.name) await _locks?.refresh(day);
     // A row that is dated later today does not count yet.
     final isNow = earner.kind == EarnerKind.flat && day == home.today();
     final own = isNow
