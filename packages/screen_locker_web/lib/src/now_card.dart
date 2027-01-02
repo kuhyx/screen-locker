@@ -50,9 +50,17 @@ class NowCard extends StatelessWidget {
         FactRow(
           'Gaming',
           icon: Icons.sports_esports,
-          AppPill(
-            '${hoursOfPlay(hasWorkout: answer.hasWorkout)}h',
-            tone: answer.hasWorkout ? AppPillTone.success : AppPillTone.danger,
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: AppSpacing.xs,
+            children: [
+              AppDot(
+                tone: answer.hasWorkout ? AppTone.success : AppTone.danger,
+              ),
+              Flexible(
+                child: Text('${hoursOfPlay(hasWorkout: answer.hasWorkout)}h'),
+              ),
+            ],
           ),
         ),
         if (answer.isDegraded) ...[

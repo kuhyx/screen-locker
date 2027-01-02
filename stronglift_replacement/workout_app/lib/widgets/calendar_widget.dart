@@ -129,9 +129,7 @@ class WorkoutCalendar extends StatelessWidget {
                       child: AppDayCell(
                         '$day',
                         onTap: null,
-                        tone: worked
-                            ? AppPillTone.success
-                            : AppPillTone.neutral,
+                        tone: worked ? AppTone.success : AppTone.neutral,
                         muted: !worked,
                       ),
                     ),

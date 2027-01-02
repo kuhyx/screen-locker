@@ -21,15 +21,15 @@ class _SyncStatusBadge extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: switch (kind) {
           _SyncStatusKind.pending => const AppProgress.small(),
-          _SyncStatusKind.success => AppPill.icon(
+          _SyncStatusKind.success => Icon(
             Icons.check_circle,
-            label: spoken,
-            tone: AppPillTone.success,
+            color: context.statusColors.success,
+            semanticLabel: spoken,
           ),
-          _SyncStatusKind.error => AppPill.icon(
+          _SyncStatusKind.error => Icon(
             Icons.error,
-            label: spoken,
-            tone: AppPillTone.danger,
+            color: context.statusColors.danger,
+            semanticLabel: spoken,
           ),
         },
       ),

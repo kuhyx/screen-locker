@@ -90,7 +90,7 @@ class _WarmupCircle extends StatelessWidget {
         'W×$kWarmupReps',
         label: semanticLabel,
         onTap: tapped ? null : onTap,
-        tone: tapped ? AppPillTone.success : AppPillTone.neutral,
+        tone: tapped ? AppTone.success : AppTone.neutral,
         color: tapped ? null : colorScheme.outline,
         muted: !tapped,
         below: Text('$warmupWeight'),

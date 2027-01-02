@@ -74,10 +74,10 @@ class RepCircle extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final (tone, label) = switch (_state) {
-      RepCircleState.neutral => (AppPillTone.neutral, '$targetReps'),
-      RepCircleState.success => (AppPillTone.success, '$targetReps'),
-      RepCircleState.partial => (AppPillTone.warning, '$doneReps'),
-      RepCircleState.failed => (AppPillTone.danger, '0'),
+      RepCircleState.neutral => (AppTone.neutral, '$targetReps'),
+      RepCircleState.success => (AppTone.success, '$targetReps'),
+      RepCircleState.partial => (AppTone.warning, '$doneReps'),
+      RepCircleState.failed => (AppTone.danger, '0'),
     };
     return SizedBox.square(
       dimension: 52,

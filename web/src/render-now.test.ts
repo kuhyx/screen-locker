@@ -27,7 +27,7 @@ describe('renderNow', () => {
     const view = show(makeStatus())
     expect(view.getByText('🔓 Open')).toBeInTheDocument()
     expect(view.getByText('Scheduled')).toBeInTheDocument()
-    expect(view.getByText('6h')).toHaveClass('is-danger')
+    expect(view.getByText('6h')).toHaveClass('state-lock')
   })
 
   it('shows the earned budget once a workout is logged', () => {
@@ -40,7 +40,7 @@ describe('renderNow', () => {
         },
       }),
     )
-    expect(view.getByText('8h')).toHaveClass('is-success')
+    expect(view.getByText('8h')).toHaveClass('state-ok')
   })
 
   it('says the lock would fire when it would', () => {
