@@ -76,6 +76,7 @@ def parse_tcx_file(tcx_path: str) -> dict[str, Any] | None:
     multi-segment runs (pause/resume) are counted in full.
     """
     try:
+        # nosemgrep: use-defused-xml-parse - expat loads no external entities and caps expansion
         tree = ET.parse(tcx_path)
     except ET.ParseError as exc:
         _logger.warning(

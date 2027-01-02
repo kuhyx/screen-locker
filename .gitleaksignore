@@ -1,0 +1,5 @@
+# Reviewed, no live secret: Firebase client keys (public by design) and made-up values of tests and the poke test vector.
+e4824bb629636a51ba2c238ced64f3aac19f624e:stronglift_replacement/workout_app/lib/services/firebase_backend.dart:gcp-api-key:37
+be11a13509b5e7f09f5bd56990b5c7ff1ca40c04:screen_locker/tests/test_run_inbox.py:generic-api-key:41
+a826cfa166cc7511657a1ccbb7dc70e2610f3241:contracts/workout_poke_v1.json:generic-api-key:3
+eb4ff01e04da019a87f34249e507b682dce6510b:stronglift_replacement/workout_app/lib/services/firebase_backend.dart:gcp-api-key:24

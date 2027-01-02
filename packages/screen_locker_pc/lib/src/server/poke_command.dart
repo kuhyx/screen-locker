@@ -53,6 +53,7 @@ Future<PokeServer?> startPoke(
     final bind = flags.option('bind')!;
     server = await PokeServer.start(
       // The firewall lets in the home network only.
+      // nosemgrep: dart-bind-any-interface - every request needs an HMAC of the key
       bind.isEmpty ? InternetAddress.anyIPv4 : InternetAddress(bind),
       int.parse(flags.option('port')!),
       key: loadPokeKey(File(flags.option('key-file')!)),

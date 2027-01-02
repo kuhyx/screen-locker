@@ -55,6 +55,7 @@ Future<double?> askNtp(
       server,
       type: InternetAddressType.IPv4,
     ).timeout(limit);
+    // nosemgrep: dart-bind-any-interface - an NTP client socket, not a server
     socket = await RawDatagramSocket.bind(InternetAddress.anyIPv4, 0);
     final sentAt = secondsOf(home.clock());
     // Version 3, mode 3: a client.
