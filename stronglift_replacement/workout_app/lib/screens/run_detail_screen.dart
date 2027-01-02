@@ -50,11 +50,12 @@ class RunDetailScreen extends StatelessWidget {
           Positioned(
             left: AppSpacing.sm,
             top: top + AppSpacing.sm,
-            child: IconButton(
-              style: AppButton.filled(AppButtonTone.onImage),
-              tooltip: 'Back',
-              onPressed: () => Navigator.maybePop(context),
-              icon: const Icon(Icons.arrow_back, semanticLabel: 'Back'),
+            child: Tooltip(
+              message: 'Back',
+              child: OutlinedButton(
+                onPressed: () => Navigator.maybePop(context),
+                child: const Icon(Icons.arrow_back, semanticLabel: 'Back'),
+              ),
             ),
           ),
           Positioned(

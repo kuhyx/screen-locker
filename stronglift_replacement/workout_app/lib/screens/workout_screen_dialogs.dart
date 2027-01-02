@@ -22,7 +22,6 @@ extension _WorkoutScreenDialogs on _WorkoutScreenState {
             child: const Icon(Icons.close, semanticLabel: 'Cancel'),
           ),
           FilledButton(
-            style: AppButton.filled(AppButtonTone.success),
             onPressed: () => Navigator.pop(context, true),
             child: const Icon(Icons.done_all, semanticLabel: 'Finish'),
           ),
@@ -50,7 +49,6 @@ extension _WorkoutScreenDialogs on _WorkoutScreenState {
             child: const Icon(Icons.close, semanticLabel: 'Cancel'),
           ),
           FilledButton(
-            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => Navigator.pop(context, true),
             child: const Icon(Icons.restart_alt, semanticLabel: 'Reset'),
           ),

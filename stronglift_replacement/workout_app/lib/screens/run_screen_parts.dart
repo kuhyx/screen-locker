@@ -39,7 +39,6 @@ class _IssueButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final face = _issueFace(issue);
     if (face == null) return const SizedBox.shrink();
-    final tone = face.danger ? AppButtonTone.danger : AppButtonTone.warning;
     final key = Key('run_issue_${issue.name}');
     if (size != null) {
       // The whole screen's message (no location): a picture that takes a tap,
@@ -61,7 +60,6 @@ class _IssueButton extends StatelessWidget {
       child: IconButton(
         key: key,
         onPressed: onTap,
-        style: AppButton.tinted(tone),
         icon: Icon(face.icon, semanticLabel: issue.name),
       ),
     );
@@ -156,7 +154,6 @@ class _Controls extends StatelessWidget {
       String id,
       IconData icon,
       VoidCallback? onTap, {
-      AppButtonTone? tone,
       bool main = true,
     }) {
       final key = Key('run_$id');
@@ -164,19 +161,14 @@ class _Controls extends StatelessWidget {
       if (!main) {
         return OutlinedButton(key: key, onPressed: onTap, child: child);
       }
-      return FilledButton(
-        key: key,
-        style: tone == null ? null : AppButton.filled(tone),
-        onPressed: onTap,
-        child: child,
-      );
+      return FilledButton(key: key, onPressed: onTap, child: child);
     }
 
     // Advice to finish (stationary, vehicle speed, GPS lost, restored) only
     // makes this button pulse: the run ends on the modal's check, nowhere else.
     final finish = _PulsingFinish(
       pulsing: view.suggestion != null,
-      child: button('finish', Icons.stop, onFinish, tone: AppButtonTone.danger),
+      child: button('finish', Icons.stop, onFinish),
     );
     final buttons = switch (view.phase) {
       RunPhase.idle => [

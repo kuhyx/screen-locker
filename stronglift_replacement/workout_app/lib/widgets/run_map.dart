@@ -209,13 +209,12 @@ class _RunMapState extends State<RunMap> {
             bottom: AppSpacing.sm,
             child: AppTip(
               word: 'Follow',
-              child: IconButton(
-                style: AppButton.filled(AppButtonTone.onImage),
+              child: OutlinedButton(
                 onPressed: () {
                   setState(() => _follow = true);
                   _followLast();
                 },
-                icon: const Icon(
+                child: const Icon(
                   Icons.my_location,
                   semanticLabel: 'Follow position',
                 ),

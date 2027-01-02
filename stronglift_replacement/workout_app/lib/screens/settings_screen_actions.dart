@@ -35,7 +35,6 @@ extension _SettingsScreenActions on _SettingsScreenState {
             child: const Icon(Icons.close, semanticLabel: 'Cancel'),
           ),
           FilledButton(
-            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => Navigator.pop(context, true),
             child: const Icon(Icons.restart_alt, semanticLabel: 'Reset'),
           ),

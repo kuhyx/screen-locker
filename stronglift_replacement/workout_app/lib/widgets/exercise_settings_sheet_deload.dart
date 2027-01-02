@@ -133,7 +133,6 @@ class _DeloadRow extends StatelessWidget {
             ),
           ),
           OutlinedButton(
-            style: AppButton.tinted(AppButtonTone.danger),
             onPressed: canDeload ? onDeload : null,
             child: const Icon(Icons.trending_down, semanticLabel: 'Deload now'),
           ),
@@ -176,7 +175,6 @@ Future<bool> _confirmDeload(BuildContext context, ExerciseState s) async {
           child: const Icon(Icons.close, semanticLabel: 'Cancel'),
         ),
         FilledButton(
-          style: AppButton.filled(AppButtonTone.danger),
           onPressed: () => Navigator.pop(dialogContext, true),
           child: const Icon(Icons.trending_down, semanticLabel: 'Deload'),
         ),

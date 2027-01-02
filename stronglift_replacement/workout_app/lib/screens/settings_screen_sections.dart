@@ -170,7 +170,6 @@ List<Widget> _settingsActions({
     demo: AppDemo.undo,
     child: IconButton(
       onPressed: loading ? null : onReset,
-      style: AppButton.tinted(AppButtonTone.danger),
       icon: const Icon(Icons.restart_alt, semanticLabel: 'Reset defaults'),
     ),
   ),

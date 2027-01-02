@@ -84,9 +84,6 @@ class _WorkoutCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton(
-              style: hasActiveSession
-                  ? AppButton.filled(AppButtonTone.warning)
-                  : null,
               onPressed: hasActiveSession ? onResume : onStart,
               child: Icon(
                 Icons.play_arrow,

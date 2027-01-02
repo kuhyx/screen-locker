@@ -2,7 +2,6 @@
 /// No words (textgate): colour and two icons carry the whole question.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks whether to end the run. True only for the red check; the cross, the
@@ -24,7 +23,6 @@ Future<bool> showRunFinishDialog(BuildContext context) async {
           ),
           FilledButton(
             key: const Key('run_finish_confirm'),
-            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => answer(true),
             child: const Icon(Icons.check, semanticLabel: 'confirm'),
           ),

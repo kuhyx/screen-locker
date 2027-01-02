@@ -104,7 +104,6 @@ class BreakBanner extends StatelessWidget {
             _slot(
               visible: !finished,
               child: TextButton(
-                style: AppButton.tinted(AppButtonTone.danger),
                 onPressed: onReset,
                 child: const Icon(Icons.restart_alt, semanticLabel: 'Reset'),
               ),
@@ -113,7 +112,6 @@ class BreakBanner extends StatelessWidget {
             _slot(
               visible: !finished,
               child: FilledButton(
-                style: AppButton.filled(AppButtonTone.success),
                 onPressed: canFinish ? onFinish : null,
                 child: const Icon(Icons.done_all, semanticLabel: 'Finish'),
               ),

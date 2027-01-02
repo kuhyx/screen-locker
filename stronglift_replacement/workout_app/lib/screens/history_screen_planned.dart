@@ -61,7 +61,6 @@ extension _HistoryPlanned on _HistoryScreenState {
             child: const Icon(Icons.close, semanticLabel: 'KEEP'),
           ),
           FilledButton(
-            style: AppButton.filled(AppButtonTone.danger),
             onPressed: () => Navigator.of(context).pop(true),
             child: const Icon(Icons.delete_outline, semanticLabel: 'DELETE'),
           ),
@@ -163,7 +162,6 @@ class _PlannedWorkoutTile extends StatelessWidget {
             word: 'Delete',
             demo: AppDemo.remove,
             child: IconButton(
-              style: AppButton.tinted(AppButtonTone.danger),
               icon: const Icon(
                 Icons.delete_outline,
                 semanticLabel: 'Delete planned workout',
