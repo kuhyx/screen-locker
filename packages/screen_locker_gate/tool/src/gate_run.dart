@@ -57,6 +57,7 @@ class LockHome {
       '\n',
     );
     Process.runSync('chmod', ['755', '$_own/sudo']);
+    _writeAdb('');
     _endMorning();
   }
 
@@ -99,15 +100,18 @@ class LockHome {
 
   /// Plugs in a phone without a workout, so the lock asks for one at once. With
   /// no phone it waits ten minutes first.
-  void plugPhoneIn() {
+  void plugPhoneIn() => _writeAdb(r'nested\tdevice\n');
+
+  /// An adb that knows [devices]. The real one would leave a server behind that
+  /// never ends, one for each lock.
+  void _writeAdb(String devices) {
     final adb = File('$_own/bin/adb')
       ..createSync(recursive: true)
       ..writeAsStringSync(
         '#!/bin/bash\n'
         r'[[ "$1" == devices ]] || exit 1'
         '\n'
-        r"printf 'List of devices attached\nnested\tdevice\n'"
-        '\n',
+        "printf 'List of devices attached\\n$devices'\n",
       );
     Process.runSync('chmod', ['755', adb.path]);
   }
@@ -151,7 +155,12 @@ class LockHome {
       [
         '--map-root-user', '--mount', '--net', //
         '${_tool.path}/src/own_world.sh', _own, _real,
-        if (daysBack > 0) ...['faketime', '-f', '-${daysBack}d'],
+        // Not the `faketime` program: that one starts the lock as a child, and
+        // ends only when all that the lock has left behind has ended too.
+        if (daysBack > 0) ...[
+          'env', 'LD_PRELOAD=/usr/lib/faketime/libfaketime.so.1', //
+          'FAKETIME=-${daysBack}d',
+        ],
         ...switch (kind) {
           .python => [
             '/usr/bin/python3', '-c', _python, _site, //
