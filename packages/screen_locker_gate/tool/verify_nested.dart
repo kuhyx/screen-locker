@@ -148,6 +148,55 @@ Future<void> _broken(_Case at, Kind kind) async {
   await at.endsWell(run);
 }
 
+/// Between two keys of a hand that is in a hurry.
+const _hand = Duration(milliseconds: 400);
+
+// The window under the lock has the focus, so a lock that only holds the keys
+// gets none of them. The form says no to twenty minutes only when it has read
+// all five fields.
+Future<void> _typed(_Case at, Kind kind) async {
+  Future<void> keys(List<String> args) =>
+      Process.run('xdotool', args, environment: {'DISPLAY': at.screen.display});
+  Future<void> tabs(int count) =>
+      keys(['key', '--delay', '100', for (var i = 0; i < count; i++) 'Tab']);
+
+  at.home.plugPhoneIn();
+  final run = await at.start(kind);
+  await at.isLocked(run);
+  at.check(
+    'it asks for a workout',
+    isTrue: await at.comes(
+      () => run.said.any((line) => line.contains('No workout (')),
+      of: run,
+    ),
+  );
+  await Future<void>.delayed(_settle);
+  // From the new check over both sick buttons to the form.
+  await tabs(3);
+  await keys(['key', 'Return']);
+  await Future<void>.delayed(_settle);
+  for (final text in ['10:00', '10:20', 'hall', 'bus', '5']) {
+    // The form writes a letter a moment after its key. A Tab at once, faster
+    // than any hand, would leave the last one out.
+    await keys(['type', '--delay', '60', text]);
+    await Future<void>.delayed(_hand);
+    await tabs(1);
+    await Future<void>.delayed(_hand);
+  }
+  await at.shot('${kind.name}-typed');
+  // Over the other fields and the way back to the main button.
+  await tabs(16);
+  await keys(['key', 'Return']);
+  at.check(
+    'the form has read what was typed',
+    isTrue: await at.comes(
+      () => run.said.any((line) => line.contains('(currently 20)')),
+      of: run,
+    ),
+  );
+  await at.isLocked(run, 'after a workout that is too short');
+}
+
 Future<void> _crash(_Case at, Kind kind) async {
   final run = await at.start(kind);
   await at.isLocked(run);
@@ -274,6 +323,7 @@ const List<(String, _Body, List<Kind>)> _cases = [
   // The longest one comes first, as the whole takes at least as long as it.
   // The Python one finds no `holds` package on this PC.
   ('hold: a hold opens it', _hold, [Kind.dart]),
+  ('typed: the form reads what is typed', _typed, [Kind.dart]),
   ('trained: a signed workout opens it', _trained, Kind.values),
   ('crash: a dead lock frees all, the next tick locks', _crash, Kind.values),
   ('broken: a log that cannot be read keeps it', _broken, Kind.values),

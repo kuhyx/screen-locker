@@ -57,6 +57,27 @@ class LockHome {
       '\n',
     );
     Process.runSync('chmod', ['755', '$_own/sudo']);
+    _endMorning();
+  }
+
+  LockerHome get _home =>
+      LockerHome(folder.path, code: code, keyFile: File('$_own/hmac.key'));
+
+  /// Writes a signed morning down that is over. Without one, a lock that
+  /// starts from 5:00 to 11:00 waits three minutes for it, longer than a case.
+  void _endMorning() {
+    final day = DateTime.now().subtract(Duration(days: daysBack));
+    final row = <String, Object?>{
+      'date': day.toIso8601String().substring(0, 10),
+      'outcome': 'a test',
+      'exempt_until': '2000-01-01T00:00:00+00:00',
+    };
+    final home = _home;
+    home.morningSession
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        jsonEncode({...row, 'hmac': home.integrity.sign(row)}),
+      );
   }
 
   /// The folder of the Dart version.
@@ -76,6 +97,21 @@ class LockHome {
   /// The workouts.
   File get log => File('$code/log.json');
 
+  /// Plugs in a phone without a workout, so the lock asks for one at once. With
+  /// no phone it waits ten minutes first.
+  void plugPhoneIn() {
+    final adb = File('$_own/bin/adb')
+      ..createSync(recursive: true)
+      ..writeAsStringSync(
+        '#!/bin/bash\n'
+        r'[[ "$1" == devices ]] || exit 1'
+        '\n'
+        r"printf 'List of devices attached\nnested\tdevice\n'"
+        '\n',
+      );
+    Process.runSync('chmod', ['755', adb.path]);
+  }
+
   /// Writes the workout of today down, signed, as another program does.
   void train() {
     final now = DateTime.now().toUtc().subtract(Duration(days: daysBack));
@@ -85,16 +121,11 @@ class LockHome {
       'workout_data': {'type': 'runnerup_verified', 'source': 'a test'},
       'workout_id': 'runnerup_verified:$day',
     };
-    final home = LockerHome(
-      folder.path,
-      code: code,
-      keyFile: File('$_own/hmac.key'),
-    );
     File('$code/log.new')
       ..writeAsStringSync(
         jsonEncode({
           day: [
-            {...row, 'hmac': home.integrity.sign(row)},
+            {...row, 'hmac': _home.integrity.sign(row)},
           ],
         }),
       )
@@ -137,7 +168,7 @@ class LockHome {
         'XDG_RUNTIME_DIR': folder.path,
         'GATELOCK_RUNTIME_DIR': folder.path,
         'LC_ALL': 'C.UTF-8',
-        'PATH': '/usr/bin',
+        'PATH': '$_own/bin:/usr/bin',
         'PYTHONDONTWRITEBYTECODE': '1',
         'FAKETIME_DONT_FAKE_MONOTONIC': '1',
       },
