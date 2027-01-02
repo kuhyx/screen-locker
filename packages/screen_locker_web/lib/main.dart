@@ -9,6 +9,7 @@ void main() {
   drawSmoothly();
   runApp(
     MaterialApp(
+      builder: ClearFocus.builder,
       title: 'Screen Locker',
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),

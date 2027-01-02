@@ -252,9 +252,9 @@ class _WorkoutAppState extends State<WorkoutApp> with WidgetsBindingObserver {
               message: '',
               location: BannerLocation.topEnd,
               color: Theme.of(context).colorScheme.error,
-              child: child,
+              child: ClearFocus(child: child!),
             )
-          : child!,
+          : ClearFocus(child: child!),
     );
   }
 }
