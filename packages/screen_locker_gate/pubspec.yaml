@@ -20,7 +20,7 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: gatelock_window
-      ref: gatelock_window-v0.1.24
+      ref: gatelock_window-v0.1.26
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils

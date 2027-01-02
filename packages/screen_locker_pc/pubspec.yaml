@@ -23,7 +23,7 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: earned_time_dart
-      ref: earned_time_dart-v0.1.5
+      ref: earned_time_dart-v0.1.6
   focus_project:
     git:
       url: https://github.com/kuhyx/utils.git
@@ -38,7 +38,7 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: gatelock_dart
-      ref: gatelock_dart-v0.1.10
+      ref: gatelock_dart-v0.1.11
   holds:
     git:
       url: https://github.com/kuhyx/utils.git
