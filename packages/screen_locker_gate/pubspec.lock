@@ -102,11 +102,11 @@ packages:
     dependency: "direct main"
     description:
       path: design_system
-      ref: "design_system-v0.16.0"
-      resolved-ref: a0957c1b4b35a064bcbe8335c196680d672e603a
+      ref: "design_system-v0.16.1"
+      resolved-ref: "9471047a57fe659e457d71ddf25293b4ce469da6"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.16.0"
+    version: "0.16.1"
   earned_time:
     dependency: transitive
     description:
@@ -191,11 +191,11 @@ packages:
     dependency: "direct main"
     description:
       path: gatelock_window
-      ref: "gatelock_window-v0.1.23"
-      resolved-ref: "268b56bac332e89f79e2bebe7be613a46957b88b"
+      ref: "gatelock_window-v0.1.24"
+      resolved-ref: "9471047a57fe659e457d71ddf25293b4ce469da6"
       url: "https://github.com/kuhyx/utils.git"
     source: git
-    version: "0.1.23"
+    version: "0.1.24"
   holds:
     dependency: transitive
     description:
@@ -241,11 +241,11 @@ packages:
     dependency: "direct main"
     description:
       path: "kuhy_credit/flutter"
-      ref: "kuhy-credit-v0.4.28"
-      resolved-ref: a0957c1b4b35a064bcbe8335c196680d672e603a
+      ref: "kuhy-credit-v0.4.29"
+      resolved-ref: "9471047a57fe659e457d71ddf25293b4ce469da6"
       url: "https://github.com/kuhyx/utils"
     source: git
-    version: "0.4.28"
+    version: "0.4.29"
   kuhy_credit_dart:
     dependency: transitive
     description:
@@ -380,11 +380,11 @@ packages:
     dependency: "direct main"
     description:
       path: sickdays_picker
-      ref: "sickdays_picker-v0.1.14"
-      resolved-ref: a0957c1b4b35a064bcbe8335c196680d672e603a
+      ref: "sickdays_picker-v0.1.15"
+      resolved-ref: "9471047a57fe659e457d71ddf25293b4ce469da6"
       url: "https://github.com/kuhyx/utils.git"
     source: git
-    version: "0.1.14"
+    version: "0.1.15"
   sky_engine:
     dependency: transitive
     description: flutter
